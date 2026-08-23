@@ -43,6 +43,7 @@ import {
   Select,
   Switch,
   Textarea,
+  Toast,
 } from "@khamudom/lumen-ui-react";
 import {
   uploadImageToSupabase,
@@ -194,6 +195,7 @@ export function RecipeForm({
   };
 
   const [isUploadingImage, setIsUploadingImage] = useState(false);
+  const [formToast, setFormToast] = useState<string | null>(null);
 
   const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -201,13 +203,13 @@ export function RecipeForm({
 
     // Validate file type
     if (!file.type.startsWith("image/")) {
-      alert("Please select a valid image file");
+      setFormToast("Please select a valid image file");
       return;
     }
 
     // Validate file size (20MB limit)
     if (file.size > 20 * 1024 * 1024) {
-      alert("Image file size must be less than 20MB");
+      setFormToast("Image file size must be less than 20MB");
       return;
     }
 
@@ -233,7 +235,7 @@ export function RecipeForm({
       }));
     } catch (error) {
       console.error("Error uploading image:", error);
-      alert("Failed to upload image. Please try again.");
+      setFormToast("Failed to upload image. Please try again.");
     } finally {
       setIsUploadingImage(false);
     }
@@ -574,6 +576,14 @@ export function RecipeForm({
   return (
     <div className={styles.container}>
       <div className={styles.content}>
+        {formToast && (
+          <Toast
+            variant="danger"
+            title="Upload error"
+            description={formToast}
+            onClose={() => setFormToast(null)}
+          />
+        )}
         {/* Hero Section */}
         <div className={styles.header}>
           <Button
