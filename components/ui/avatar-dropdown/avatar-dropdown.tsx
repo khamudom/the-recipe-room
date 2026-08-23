@@ -11,12 +11,28 @@ import {
   DropdownItem,
   Separator,
 } from "@khamudom/lumen-ui-react";
+import { User as UserIcon } from "lucide-react";
+import type { User } from "@supabase/supabase-js";
 import { useAuth } from "../../../lib/auth-context";
 import styles from "./avatar-dropdown.module.css";
 
-const About = dynamic(() =>
-  import("../about/about").then((mod) => mod.About)
-);
+const About = dynamic(() => import("../about/about").then((mod) => mod.About));
+
+function firstLetter(value: unknown): string | null {
+  if (typeof value !== "string") return null;
+  const trimmed = value.trim();
+  return trimmed ? trimmed.charAt(0).toUpperCase() : null;
+}
+
+function getUserInitials(user: User): string {
+  return (
+    firstLetter(user.email) ??
+    firstLetter(user.user_metadata?.email) ??
+    firstLetter(user.user_metadata?.full_name) ??
+    firstLetter(user.user_metadata?.name) ??
+    "U"
+  );
+}
 
 export function AvatarDropdown() {
   const { user, signOut } = useAuth();
@@ -32,17 +48,16 @@ export function AvatarDropdown() {
     }
   };
 
-  const getInitials = (email: string) => email.charAt(0).toUpperCase();
-
   return (
     <div className={styles.dropdownContainer}>
       <Dropdown
         align="end"
         className={styles.lumenDropdown}
+        triggerShape="circle"
         trigger={
-          <Avatar size="md" aria-label="User menu">
-            <AvatarFallback>
-              {user?.email ? getInitials(user.email) : "?"}
+          <Avatar size="md" className={styles.avatar} aria-label="User menu">
+            <AvatarFallback className={styles.initials}>
+              {user ? getUserInitials(user) : <UserIcon size={20} aria-hidden="true" />}
             </AvatarFallback>
           </Avatar>
         }
@@ -85,6 +100,7 @@ export function AvatarDropdown() {
         open={isAboutModalOpen}
         onOpenChange={setIsAboutModalOpen}
         heading="About The Recipe Room"
+        className={styles.aboutDialog}
       >
         <About />
       </Dialog>
