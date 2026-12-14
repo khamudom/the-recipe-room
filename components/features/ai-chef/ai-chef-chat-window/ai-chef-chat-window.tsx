@@ -16,7 +16,6 @@ import {
   loadHistory,
   saveGuestChat,
   appendMessages,
-  listChats,
   readChat,
   summarize,
   type Chat,
@@ -38,18 +37,17 @@ function dateGroup(timestamp: number) {
 
 interface Props {
   owner: string;
-  open: boolean;
   onClose: () => void;
   buttonRef: RefObject<HTMLButtonElement | null>;
 }
 
-export function AIChefChatWindow({ owner, open, onClose, buttonRef }: Props) {
+export function AIChefChatWindow({ owner, onClose, buttonRef }: Props) {
   const guest = owner === "guest";
   const [chats, setChats] = useState<Summary[]>([]);
   const [active, setActive] = useState<Chat>();
   const activeId = active?.id;
   const saved = useRef(0);
-  const [busy, setBusy] = useState(true);
+  const [busy, setBusy] = useState(false);
   const [showHistory, setShowHistory] = useState(false);
   const [warning, setWarning] = useState("");
   const [input, setInput] = useState("");
@@ -61,33 +59,6 @@ export function AIChefChatWindow({ owner, open, onClose, buttonRef }: Props) {
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   const messages = active?.messages ?? [];
-
-  useEffect(() => {
-    let cancelled = false;
-    async function initialize() {
-      try {
-        const history = await loadHistory(owner);
-        if (cancelled) return;
-        setChats(history.chats);
-        const latest =
-          history.chats[0] && (await readChat(owner, history.chats[0]));
-        if (cancelled) return;
-        setActive(latest);
-        saved.current = latest?.messages.length ?? 0;
-        if (history.failed)
-          setWarning("Some browser chats could not be loaded or imported.");
-      } catch {
-        if (!cancelled)
-          setWarning("Couldn’t load chat history. Open History to retry.");
-      } finally {
-        if (!cancelled) setBusy(false);
-      }
-    }
-    initialize();
-    return () => {
-      cancelled = true;
-    };
-  }, [owner]);
 
   async function updateChat(id: string, messages: Message[]) {
     const chat = { id, updatedAt: Date.now(), messages };
@@ -114,8 +85,13 @@ export function AIChefChatWindow({ owner, open, onClose, buttonRef }: Props) {
     setShowHistory(true);
     setBusy(true);
     try {
-      setChats(await listChats(owner));
-      if (saved.current === messages.length) setWarning("");
+      const history = await loadHistory(owner);
+      setChats(history.chats);
+      if (saved.current === messages.length) {
+        setWarning(
+          history.failed ? "Some browser chats could not be loaded or imported." : ""
+        );
+      }
     } catch {
       setWarning("Couldn’t refresh history. Close History and try again.");
     } finally {
@@ -185,13 +161,9 @@ export function AIChefChatWindow({ owner, open, onClose, buttonRef }: Props) {
   // Adjust textarea height when input changes
   useEffect(() => {
     adjustTextareaHeight();
-  }, [input, open, showHistory]);
+  }, [input, showHistory]);
 
   useEffect(() => {
-    if (!open) {
-      setShowHistory(false);
-      return;
-    }
     const handleClickOutside = (event: MouseEvent) => {
       if (
         chatWindowRef.current &&
@@ -207,7 +179,7 @@ export function AIChefChatWindow({ owner, open, onClose, buttonRef }: Props) {
     return () => {
       document.removeEventListener("mousedown", handleClickOutside);
     };
-  }, [open, onClose, buttonRef]);
+  }, [onClose, buttonRef]);
 
   // Auto-scroll to bottom when messages change or loading starts, but not during streaming
   useEffect(() => {
@@ -215,7 +187,7 @@ export function AIChefChatWindow({ owner, open, onClose, buttonRef }: Props) {
     if (!streamingMessage) {
       messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
     }
-  }, [activeId, open, showHistory, loading, streamingMessage]);
+  }, [activeId, showHistory, loading, streamingMessage]);
 
   const handleSend = async () => {
     if (busy || loading || !input.trim()) return;
@@ -271,8 +243,6 @@ export function AIChefChatWindow({ owner, open, onClose, buttonRef }: Props) {
   const toggleMaximize = () => {
     setIsMaximized(!isMaximized);
   };
-
-  if (!open) return null;
 
   return (
     <div
