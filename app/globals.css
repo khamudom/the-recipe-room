@@ -57,7 +57,7 @@
 
   --font-size-category-card: clamp(16px, 2.5vw, 20px);
 
-  --font-size-chat: clamp(16px, 3vw, 18px);
+  --font-size-chat: 1rem;
 
   --font-size-button: 18px;
   --font-size-badge: 12px;
