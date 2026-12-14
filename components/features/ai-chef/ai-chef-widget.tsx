@@ -15,12 +15,10 @@ const AIChefChatWindow = dynamic(
 
 export function AIChefWidget() {
   const { user, loading } = useAuth();
-  const [hasOpened, setHasOpened] = useState(false);
   const [isChatOpen, setIsChatOpen] = useState(false);
   const buttonRef = useRef<HTMLButtonElement>(null);
 
   const handleAIChefClick = useCallback(() => {
-    setHasOpened(true);
     setIsChatOpen((open) => !open);
   }, []);
 
@@ -48,12 +46,11 @@ export function AIChefWidget() {
           }}
         />
       )}
-      {/* Let a reply finish saving even when the window is closed. */}
-      {hasOpened && !loading && (
+      {/* Each opening gets fresh state while pending replies save to their original chat. */}
+      {isChatOpen && !loading && (
         <AIChefChatWindow
           key={user?.id ?? "guest"}
           owner={user?.id ?? "guest"}
-          open={isChatOpen}
           onClose={handleCloseChat}
           buttonRef={buttonRef}
         />
