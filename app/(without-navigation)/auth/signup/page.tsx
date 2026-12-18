@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { AuthForm } from "@/components/features/auth/auth-form/auth-form";
-import styles from "./signup.module.css";
+import styles from "../auth.module.css";
 
 export default function SignUpPage() {
   const router = useRouter();
@@ -12,11 +12,11 @@ export default function SignUpPage() {
   };
 
   return (
-    <div className={styles.container}>
+    <div>
       <div className={styles.content}>
         <h1 className={`${styles.header} auth-header`}>Join The Recipe Room</h1>
         <p className={styles.subtitle}>
-          Create your account to start collecting and sharing recipes
+          Create a personal cookbook for your favorite recipes
         </p>
         <AuthForm mode="signup" onSuccess={handleSuccess} />
         <p className={styles.footer}>

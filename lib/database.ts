@@ -505,7 +505,7 @@ export const database = {
         ...rest,
         ...(prepTime !== undefined && { prep_time: prepTime }),
         ...(cookTime !== undefined && { cook_time: cookTime }),
-        ...(imagePath && { image_path: imagePath }), // Only include if imagePath exists
+        ...(imagePath !== undefined && { image_path: imagePath || null }),
         ...(featured !== undefined && isAdmin && { featured }),
         ...(featuredOrder !== undefined &&
           isAdmin && { featured_order: featuredOrder }),

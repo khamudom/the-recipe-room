@@ -59,3 +59,6 @@
 .retryButton:hover {
   background-color: #78350f;
 }
+.errorContainer .errorContent {background:var(--raised-paper);box-shadow:var(--paper-shadow);border:1px solid var(--foil);border-radius:var(--book-radius);}
+.errorContent .errorTitle {color:var(--wine);font:700 1.8rem var(--book-text);}
+.errorContent .retryButton {background:var(--binding);color:var(--cream);border-radius:2rem;}

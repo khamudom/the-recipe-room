@@ -8,7 +8,7 @@ import { ErrorBoundary } from "@/components/ui/error-boundary/error-boundary";
 import { RecipeCard } from "@/components/features/recipe/recipe-card/recipe-card";
 import { LoadingSpinner } from "@/components/ui/loading-spinner/loading-spinner";
 import type { Recipe } from "@/types/recipe";
-import styles from "./search-results.module.css";
+import styles from "@/components/features/cookbook/index-page.module.css";
 
 export function SearchResultsClient() {
   const router = useRouter();
@@ -19,23 +19,19 @@ export function SearchResultsClient() {
       ? rawQuery.charAt(0).toUpperCase() + rawQuery.slice(1)
       : "";
 
-  const {
-    data: recipes = [],
-    isLoading,
-    error,
-  } = useSearchRecipes(query);
+  const { data: recipes = [], isLoading, error } = useSearchRecipes(query);
 
   const handleRecipeClick = useCallback(
     (recipe: Recipe) => {
       router.push(`/recipe/${recipe.slug}`);
     },
-    [router]
+    [router],
   );
 
   const renderContent = () => {
     if (recipes.length > 0) {
       return (
-        <div className={styles.resultsGrid}>
+        <div className={styles.grid}>
           {recipes.map((recipe) => (
             <RecipeCard
               key={recipe.id}
@@ -48,12 +44,12 @@ export function SearchResultsClient() {
     }
 
     return (
-      <div className={styles.noResults}>
-        <h2>No recipes found</h2>
+      <div className={styles.empty}>
+        <h2>{query ? "No recipes found" : "Find a recipe"}</h2>
         <p>
           {query
             ? `No recipes found for "${query}". Try searching for different keywords.`
-            : "Enter a search term to find recipes."}
+            : "Search by title, ingredient or category."}
         </p>
       </div>
     );
@@ -77,7 +73,7 @@ export function SearchResultsClient() {
 
     if (error) {
       return (
-        <div className={styles.noResults}>
+        <div className={styles.empty}>
           <h2>Search Error</h2>
           <p>{error.message || "Something went wrong with your search"}</p>
         </div>
@@ -89,11 +85,9 @@ export function SearchResultsClient() {
 
   return (
     <ErrorBoundary>
-      <div className={styles.container}>
+      <div className="book-page">
         <div className={styles.content}>
-          <div className={styles.searchHeader}>
-            <h1 className="section-header">Search Results for {query}</h1>
-          </div>
+          <h1>{query ? `Results for “${query}”` : "Search Recipes"}</h1>
 
           <SearchControls initialQuery={query} />
 

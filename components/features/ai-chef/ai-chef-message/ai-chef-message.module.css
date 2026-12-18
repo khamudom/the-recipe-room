@@ -107,10 +107,24 @@
 }
 
 @keyframes blink {
-  0%, 50% {
+  0%,
+  50% {
     opacity: 1;
   }
-  51%, 100% {
+  51%,
+  100% {
     opacity: 0;
   }
+}
+
+.messageBubble.user {
+  background: var(--binding);
+  border-color: var(--wine);
+  box-shadow: var(--paper-shadow);
+}
+.messageBubble.ai {
+  background: var(--raised-paper);
+  border: 1px solid var(--foil);
+  color: var(--ink);
+  box-shadow: var(--paper-shadow);
 }

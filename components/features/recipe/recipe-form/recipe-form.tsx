@@ -13,15 +13,19 @@
 
 "use client";
 
+import { noteLimit } from "@/hooks/use-recipe-notes";
+import { Chapter } from "../../cookbook/chapter";
 import type React from "react";
 import { useState, useRef } from "react";
 import {
   Plus,
   X,
-  Upload,
-  ImageIcon,
-  Sparkles,
-  ArrowLeft,
+  Camera,
+  ScanLine,
+  Feather,
+  ShoppingBasket,
+  NotebookPen,
+  Save,
   FolderPlus,
   //Globe,
 } from "lucide-react";
@@ -65,10 +69,12 @@ const CATEGORY_OPTIONS = [
 interface RecipeFormProps {
   recipe?: Recipe | null;
   onSubmit: (
-    recipe: Omit<Recipe, "id" | "createdAt" | "userId" | "slug">
+    recipe: Omit<Recipe, "id" | "createdAt" | "userId" | "slug">,
+    privateNote?: string,
   ) => void;
   onCancel: () => void;
   isSubmitting?: boolean;
+  saveFailed?: boolean;
 }
 
 export function RecipeForm({
@@ -76,8 +82,10 @@ export function RecipeForm({
   onSubmit,
   onCancel,
   isSubmitting = false,
+  saveFailed,
 }: RecipeFormProps) {
   const { user } = useAuth();
+  const [privateNote, setPrivateNote] = useState("");
   const isAdmin = user?.id === process.env.NEXT_PUBLIC_ADMIN_USER_ID;
 
   // Initialize ingredient groups from existing recipe or create default structure
@@ -157,7 +165,13 @@ export function RecipeForm({
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!formData.title.trim() || !formData.category) return;
+    if (isUploadingImage || isSubmitting) return;
+    if (!formData.title.trim() || !formData.category) {
+      document
+        .getElementById(formData.title.trim() ? "category" : "title")
+        ?.focus();
+      return;
+    }
 
     // Filter out empty ingredients from all groups
     const filteredGroups = formData.ingredientGroups
@@ -177,21 +191,25 @@ export function RecipeForm({
 
     // Flatten ingredients for backward compatibility
     const flattenedIngredients = filteredGroups.flatMap(
-      (group) => group.ingredients
+      (group) => group.ingredients,
     );
 
     // Flatten instructions for backward compatibility
     const flattenedInstructions = filteredInstructionGroups.flatMap(
-      (group) => group.instructions
+      (group) => group.instructions,
     );
 
-    onSubmit({
-      ...formData,
-      ingredients: flattenedIngredients,
-      ingredientGroups: filteredGroups,
-      instructions: flattenedInstructions,
-      instructionGroups: filteredInstructionGroups,
-    });
+    onSubmit(
+      {
+        ...formData,
+        imagePath: formData.imagePath || (recipe?.imagePath ? "" : undefined),
+        ingredients: flattenedIngredients,
+        ingredientGroups: filteredGroups,
+        instructions: flattenedInstructions,
+        instructionGroups: filteredInstructionGroups,
+      },
+      privateNote.trim(),
+    );
   };
 
   const [isUploadingImage, setIsUploadingImage] = useState(false);
@@ -216,11 +234,6 @@ export function RecipeForm({
     setIsUploadingImage(true);
 
     try {
-      // Delete old image from storage if it exists
-      if (formData.imagePath && !isBase64Image(formData.image)) {
-        await deleteImageFromSupabase(formData.imagePath);
-      }
-
       // Upload new image to Supabase storage
       const uploadResult = await uploadImageToSupabase(file);
 
@@ -228,6 +241,15 @@ export function RecipeForm({
         throw new Error(uploadResult.error);
       }
 
+      // Only discard an unsaved upload. The persisted cover belongs to the
+      // original recipe until the edit mutation succeeds.
+      if (
+        formData.imagePath &&
+        formData.imagePath !== recipe?.imagePath &&
+        !isBase64Image(formData.image)
+      ) {
+        await deleteImageFromSupabase(formData.imagePath);
+      }
       setFormData((prev) => ({
         ...prev,
         image: uploadResult.url,
@@ -244,7 +266,11 @@ export function RecipeForm({
   const removeImage = async () => {
     try {
       // Delete image from storage if it exists and is not base64
-      if (formData.imagePath && !isBase64Image(formData.image)) {
+      if (
+        formData.imagePath &&
+        formData.imagePath !== recipe?.imagePath &&
+        !isBase64Image(formData.image)
+      ) {
         await deleteImageFromSupabase(formData.imagePath);
       }
 
@@ -281,7 +307,7 @@ export function RecipeForm({
     setFormData((prev) => ({
       ...prev,
       ingredientGroups: prev.ingredientGroups.filter(
-        (_, i) => i !== groupIndex
+        (_, i) => i !== groupIndex,
       ),
     }));
   };
@@ -290,7 +316,7 @@ export function RecipeForm({
     setFormData((prev) => ({
       ...prev,
       ingredientGroups: prev.ingredientGroups.map((group, i) =>
-        i === groupIndex ? { ...group, name } : group
+        i === groupIndex ? { ...group, name } : group,
       ),
     }));
   };
@@ -301,14 +327,14 @@ export function RecipeForm({
       ingredientGroups: prev.ingredientGroups.map((group, i) =>
         i === groupIndex
           ? { ...group, ingredients: [...group.ingredients, ""] }
-          : group
+          : group,
       ),
     }));
   };
 
   const removeIngredientFromGroup = (
     groupIndex: number,
-    ingredientIndex: number
+    ingredientIndex: number,
   ) => {
     setFormData((prev) => ({
       ...prev,
@@ -317,10 +343,10 @@ export function RecipeForm({
           ? {
               ...group,
               ingredients: group.ingredients.filter(
-                (_, j) => j !== ingredientIndex
+                (_, j) => j !== ingredientIndex,
               ),
             }
-          : group
+          : group,
       ),
     }));
   };
@@ -328,7 +354,7 @@ export function RecipeForm({
   const updateIngredientInGroup = (
     groupIndex: number,
     ingredientIndex: number,
-    value: string
+    value: string,
   ) => {
     setFormData((prev) => ({
       ...prev,
@@ -337,10 +363,10 @@ export function RecipeForm({
           ? {
               ...group,
               ingredients: group.ingredients.map((ing, j) =>
-                j === ingredientIndex ? value : ing
+                j === ingredientIndex ? value : ing,
               ),
             }
-          : group
+          : group,
       ),
     }));
   };
@@ -364,7 +390,7 @@ export function RecipeForm({
     setFormData((prev) => ({
       ...prev,
       instructionGroups: prev.instructionGroups.filter(
-        (_, i) => i !== groupIndex
+        (_, i) => i !== groupIndex,
       ),
     }));
   };
@@ -373,7 +399,7 @@ export function RecipeForm({
     setFormData((prev) => ({
       ...prev,
       instructionGroups: prev.instructionGroups.map((group, i) =>
-        i === groupIndex ? { ...group, name } : group
+        i === groupIndex ? { ...group, name } : group,
       ),
     }));
   };
@@ -384,14 +410,14 @@ export function RecipeForm({
       instructionGroups: prev.instructionGroups.map((group, i) =>
         i === groupIndex
           ? { ...group, instructions: [...group.instructions, ""] }
-          : group
+          : group,
       ),
     }));
   };
 
   const removeInstructionFromGroup = (
     groupIndex: number,
-    instructionIndex: number
+    instructionIndex: number,
   ) => {
     setFormData((prev) => ({
       ...prev,
@@ -400,10 +426,10 @@ export function RecipeForm({
           ? {
               ...group,
               instructions: group.instructions.filter(
-                (_, j) => j !== instructionIndex
+                (_, j) => j !== instructionIndex,
               ),
             }
-          : group
+          : group,
       ),
     }));
   };
@@ -411,7 +437,7 @@ export function RecipeForm({
   const updateInstructionInGroup = (
     groupIndex: number,
     instructionIndex: number,
-    value: string
+    value: string,
   ) => {
     setFormData((prev) => ({
       ...prev,
@@ -420,10 +446,10 @@ export function RecipeForm({
           ? {
               ...group,
               instructions: group.instructions.map((inst, j) =>
-                j === instructionIndex ? value : inst
+                j === instructionIndex ? value : inst,
               ),
             }
-          : group
+          : group,
       ),
     }));
   };
@@ -518,7 +544,7 @@ export function RecipeForm({
         (other, otherIdx) =>
           otherIdx !== idx &&
           other.toLowerCase().includes(ingLower) &&
-          other.length > ing.length + 3 // allow for "olive oil" vs "4 tablespoons olive oil"
+          other.length > ing.length + 3, // allow for "olive oil" vs "4 tablespoons olive oil"
       );
     });
 
@@ -552,10 +578,13 @@ export function RecipeForm({
   // Show AI analyzer if enabled
   if (showAIAnalyzer) {
     return (
-      <AIRecipeAnalyzer
-        onAnalysisComplete={handleAIAnalysisComplete}
-        onCancel={handleAIAnalyzerCancel}
-      />
+      <div className="book-page">
+        <Chapter />
+        <AIRecipeAnalyzer
+          onAnalysisComplete={handleAIAnalysisComplete}
+          onCancel={handleAIAnalyzerCancel}
+        />
+      </div>
     );
   }
 
@@ -569,195 +598,408 @@ export function RecipeForm({
   //   );
   // }
 
-  const CardLine = () => {
-    return <div className={styles.decorativeLine}></div>;
-  };
-
   return (
-    <div className={styles.container}>
-      <div className={styles.content}>
-        {formToast && (
-          <Toast
-            variant="danger"
-            title="Upload error"
-            description={formToast}
-            onClose={() => setFormToast(null)}
-          />
-        )}
-        {/* Hero Section */}
-        <div className={styles.header}>
-          <Button
-            type="button"
-            onClick={onCancel}
-            variant="ghost"
-            icon={<ArrowLeft />}
-            aria-label="Back"
-          />
-          <h1 className={`${styles.title} section-header`}>
-            {recipe ? "Edit Recipe" : "Add New Recipe"}
-          </h1>
-          <div className={styles.spacer}></div>
-        </div>
-
-        <form onSubmit={handleSubmit} className={styles.form}>
-          {/* AI Analysis Option - Only show for new recipes */}
-          {!recipe && (
-            <div className={`${styles.card} ${styles.aiCard}`}>
-              <div className={styles.cardHeader}>
-                <h3 className={styles.cardTitle}>AI Recipe Analysis</h3>
-                <CardLine />
-              </div>
-              <div className={styles.cardContent}>
-                <div className={styles.aiSection}>
-                  <div className={styles.aiDescription}>
-                    <Sparkles className={styles.aiIcon} />
-                    <div>
-                      <h4>Try AI Recipe Analysis</h4>
-                      <p>
-                        Upload a photo of your recipe and let our AI extract all
-                        the details automatically. Perfect for handwritten
-                        recipes, cookbook pages, or recipe cards!
-                      </p>
-                    </div>
-                  </div>
-                  <Button
-                    type="button"
-                    onClick={() => setShowAIAnalyzer(true)}
-                    icon={<Sparkles className={styles.buttonIcon} />}
-                  >
-                    Analyze Recipe Image
-                  </Button>
-                </div>
-
-                {/* <div className={styles.aiDivider}></div>
-                
-                <div className={styles.aiSection}>
-                  <div className={styles.aiDescription}>
-                    <Globe className={styles.aiIcon} />
-                    <div>
-                      <h4>Extract Recipe from URL</h4>
-                      <p>
-                        Enter a recipe webpage URL and our AI will automatically
-                        extract all the details for you.
-                      </p>
-                    </div>
-                  </div>
-                  <button
-                    disabled={true}
-                    type="button"
-                    onClick={() => setShowURLExtractor(true)}
-                    className={styles.aiButton}
-                  >
-                    <Globe className={styles.buttonIcon} />
-                    Extract from URL
-                  </button>
-                </div> */}
-              </div>
-            </div>
+    <div className={`book-page ${styles.editor}`}>
+      <div className="book-width">
+        <Chapter onBack={recipe ? onCancel : undefined} />
+        <section className="book-sheet">
+          {formToast && (
+            <Toast
+              variant="danger"
+              title="Upload error"
+              description={formToast}
+              onClose={() => setFormToast(null)}
+            />
           )}
-
-          {/* Recipe Image */}
-          <div className={styles.card}>
-            <div className={styles.cardHeader}>
-              <h3 className={styles.cardTitle}>Recipe Photo</h3>
-              <CardLine />
-            </div>
-            <div className={styles.cardContent}>
-              <div className={styles.imageUploadSection}>
-                {formData.image ? (
-                  <div className={styles.imagePreviewContainer}>
-                    <div className={styles.imagePreviewWrapper}>
-                      <Image
-                        src={formData.image || "/placeholder.svg"}
-                        alt="Recipe preview"
-                        fill
-                        className={styles.imagePreview}
-                        sizes="(max-width: 768px) 100vw, 400px"
-                      />
-                    </div>
-                    <button
-                      type="button"
-                      onClick={removeImage}
-                      className={styles.removeImageButton}
-                    >
-                      <X className={styles.buttonIcon} />
-                    </button>
-                  </div>
-                ) : (
-                  <div className={styles.uploadPlaceholder}>
-                    <ImageIcon className={styles.uploadIcon} />
-                    <p className={styles.uploadText}>No image selected</p>
-                  </div>
+          <header className={styles.heading}>
+            <h1>
+              <Feather aria-hidden="true" />
+              {recipe ? "Edit Recipe" : "Create Recipe"}
+            </h1>
+            <p>
+              {recipe
+                ? "Make this recipe your own."
+                : "Add a new recipe to your personal collection."}
+            </p>
+          </header>
+          <form onSubmit={handleSubmit} className={styles.form}>
+            <div className={styles.intro}>
+              <div className={styles.photo}>
+                <input
+                  hidden
+                  ref={fileInputRef}
+                  type="file"
+                  accept="image/*"
+                  onChange={handleImageUpload}
+                  aria-label="Recipe photo"
+                />
+                <button
+                  type="button"
+                  disabled={isUploadingImage || isSubmitting}
+                  onClick={() => fileInputRef.current?.click()}
+                >
+                  {formData.image ? (
+                    <Image
+                      src={formData.image}
+                      alt="Recipe preview"
+                      fill
+                      sizes="(max-width:600px) 35vw, 280px"
+                    />
+                  ) : (
+                    <Camera size={36} />
+                  )}
+                  <strong>
+                    {isUploadingImage
+                      ? "Uploading…"
+                      : formData.image
+                        ? "Change Photo"
+                        : "Add a Photo"}
+                  </strong>
+                  {!formData.image && (
+                    <em>Take a photo or choose from your library</em>
+                  )}
+                </button>
+                {formData.image && (
+                  <button
+                    type="button"
+                    className={styles.removePhoto}
+                    onClick={removeImage}
+                    aria-label="Remove photo"
+                    disabled={isUploadingImage || isSubmitting}
+                  >
+                    <X />
+                  </button>
                 )}
-                <div className={styles.uploadControls}>
-                  <input
-                    ref={fileInputRef}
-                    type="file"
-                    accept="image/*"
-                    onChange={handleImageUpload}
-                    className={styles.hiddenInput}
+              </div>
+              <div className={styles.fields}>
+                <div className={styles.inputGrid}>
+                  <Input
+                    id="title"
+                    label="Recipe Title"
+                    pattern={String.raw`.*\S.*`}
+                    title="Enter a recipe title"
+                    value={formData.title}
+                    onChange={(e) =>
+                      setFormData((prev) => ({
+                        ...prev,
+                        title: e.target.value,
+                      }))
+                    }
+                    placeholder="e.g., Chicken Alfredo"
+                    className={styles.inputGroup}
+                    required
                   />
+                  <Select
+                    id="category"
+                    label="Category"
+                    value={formData.category}
+                    onChange={(e) =>
+                      setFormData((prev) => ({
+                        ...prev,
+                        category: e.target.value,
+                      }))
+                    }
+                    placeholder="Select category"
+                    options={CATEGORY_OPTIONS}
+                    className={styles.inputGroup}
+                    required
+                  />
+                </div>
+
+                {/* Admin-only featured recipe toggle */}
+                {isAdmin && (
+                  <Switch
+                    id="featured"
+                    checked={formData.featured}
+                    onChange={(e) =>
+                      setFormData((prev) => ({
+                        ...prev,
+                        featured: e.target.checked,
+                      }))
+                    }
+                    label={formData.featured ? "Featured" : "Mark as featured"}
+                    helperText="Featured recipes appear on the homepage"
+                    className={styles.inputGroup}
+                  />
+                )}
+
+                {/* Admin-only featured order input */}
+                {isAdmin && formData.featured && (
+                  <Input
+                    id="featuredOrder"
+                    type="number"
+                    min={1}
+                    label="Featured Order"
+                    value={formData.featuredOrder || ""}
+                    onChange={(e) =>
+                      setFormData((prev) => ({
+                        ...prev,
+                        featuredOrder: e.target.value
+                          ? parseInt(e.target.value)
+                          : undefined,
+                      }))
+                    }
+                    placeholder="e.g., 1 (first), 2 (second), etc."
+                    helperText="Lower numbers appear first. Leave empty for default order."
+                    className={styles.inputGroup}
+                  />
+                )}
+
+                <div className={styles.metaGrid}>
+                  <Input
+                    id="servings"
+                    type="text"
+                    label="Servings"
+                    value={formData.servings}
+                    onChange={(e) =>
+                      setFormData((prev) => ({
+                        ...prev,
+                        servings: e.target.value,
+                      }))
+                    }
+                    placeholder="4–6"
+                    className={styles.inputGroup}
+                  />
+
+                  <Input
+                    id="prepTime"
+                    label="Prep Time"
+                    value={formData.prepTime}
+                    onChange={(e) =>
+                      setFormData((prev) => ({
+                        ...prev,
+                        prepTime: e.target.value,
+                      }))
+                    }
+                    placeholder="30 min"
+                    className={styles.inputGroup}
+                  />
+                  <Input
+                    id="cookTime"
+                    label="Cook Time"
+                    value={formData.cookTime}
+                    onChange={(e) =>
+                      setFormData((prev) => ({
+                        ...prev,
+                        cookTime: e.target.value,
+                      }))
+                    }
+                    placeholder="45 min"
+                    className={styles.inputGroup}
+                  />
+                </div>
+              </div>
+            </div>
+            {!recipe && (
+              <button
+                type="button"
+                className={styles.scan}
+                disabled={isUploadingImage || isSubmitting}
+                onClick={() => {
+                  setShowAIAnalyzer(true);
+                  window.scrollTo(0, 0);
+                }}
+              >
+                <ScanLine /> Import a recipe from photos
+              </button>
+            )}
+            <div className={styles.columns}>
+              {/* Ingredients - Grouped with add/remove functionality */}
+              <div className="book-panel">
+                <div className={styles.cardHeader}>
+                  <h2>
+                    <ShoppingBasket /> Ingredients
+                  </h2>
+                </div>
+                <div className={styles.cardContent}>
+                  {formData.ingredientGroups.map((group, groupIndex) => (
+                    <div key={groupIndex} className={styles.ingredientGroup}>
+                      <div className={styles.groupHeader}>
+                        <input
+                          aria-label={`Ingredient group ${groupIndex + 1} name`}
+                          value={group.name}
+                          onChange={(e) =>
+                            updateIngredientGroupName(
+                              groupIndex,
+                              e.target.value,
+                            )
+                          }
+                          placeholder="Group name (e.g., 'Avocado Topping')"
+                          className={styles.groupNameInput}
+                        />
+                        {formData.ingredientGroups.length > 1 && (
+                          <button
+                            type="button"
+                            aria-label={`Remove ingredient group ${groupIndex + 1}`}
+                            onClick={() => removeIngredientGroup(groupIndex)}
+                            className={styles.removeGroupButton}
+                          >
+                            <X className={styles.buttonIcon} />
+                          </button>
+                        )}
+                      </div>
+
+                      {group.ingredients.map((ingredient, ingredientIndex) => (
+                        <div key={ingredientIndex} className={styles.listItem}>
+                          <input
+                            aria-label={`Ingredient ${ingredientIndex + 1} in group ${groupIndex + 1}`}
+                            value={ingredient}
+                            onChange={(e) =>
+                              updateIngredientInGroup(
+                                groupIndex,
+                                ingredientIndex,
+                                e.target.value,
+                              )
+                            }
+                            placeholder={`Ingredient ${ingredientIndex + 1}...`}
+                            className={styles.input}
+                          />
+                          {group.ingredients.length > 1 && (
+                            <button
+                              type="button"
+                              aria-label={`Remove ingredient ${ingredientIndex + 1} in group ${groupIndex + 1}`}
+                              onClick={() =>
+                                removeIngredientFromGroup(
+                                  groupIndex,
+                                  ingredientIndex,
+                                )
+                              }
+                              className={styles.removeButton}
+                            >
+                              <X className={styles.buttonIcon} />
+                            </button>
+                          )}
+                        </div>
+                      ))}
+
+                      <Button
+                        type="button"
+                        onClick={() => addIngredientToGroup(groupIndex)}
+                        variant="outline"
+                        className={styles.addIngredientButton}
+                        icon={<Plus className={styles.buttonIcon} />}
+                      >
+                        Add Ingredient
+                      </Button>
+                    </div>
+                  ))}
+
                   <Button
                     type="button"
-                    onClick={() => fileInputRef.current?.click()}
-                    disabled={isUploadingImage}
-                    loading={isUploadingImage}
-                    icon={
-                      !isUploadingImage ? (
-                        <Upload className={styles.buttonIcon} />
-                      ) : undefined
-                    }
+                    onClick={addIngredientGroup}
+                    variant="outline"
+                    className={styles.addGroupButton}
+                    icon={<FolderPlus className={styles.buttonIcon} />}
                   >
-                    {isUploadingImage
-                      ? "Uploading..."
-                      : formData.image
-                      ? "Change Image"
-                      : "Upload Image"}
+                    Add Ingredient Group
+                  </Button>
+                </div>
+              </div>
+
+              {/* Instructions - Grouped with add/remove functionality */}
+              <div className="book-panel">
+                <div className={styles.cardHeader}>
+                  <h2>
+                    <NotebookPen /> Instructions
+                  </h2>
+                </div>
+                <div className={styles.cardContent}>
+                  {formData.instructionGroups.map((group, groupIndex) => (
+                    <div key={groupIndex} className={styles.ingredientGroup}>
+                      <div className={styles.groupHeader}>
+                        <input
+                          aria-label={`Instruction group ${groupIndex + 1} name`}
+                          value={group.name}
+                          onChange={(e) =>
+                            updateInstructionGroupName(
+                              groupIndex,
+                              e.target.value,
+                            )
+                          }
+                          placeholder="Group name (e.g., 'Preheat & Prep')"
+                          className={styles.groupNameInput}
+                        />
+                        {formData.instructionGroups.length > 1 && (
+                          <button
+                            type="button"
+                            aria-label={`Remove instruction group ${groupIndex + 1}`}
+                            onClick={() => removeInstructionGroup(groupIndex)}
+                            className={styles.removeGroupButton}
+                          >
+                            <X className={styles.buttonIcon} />
+                          </button>
+                        )}
+                      </div>
+
+                      {group.instructions.map(
+                        (instruction, instructionIndex) => (
+                          <div
+                            key={instructionIndex}
+                            className={styles.listItem}
+                          >
+                            <div className={styles.stepNumber}>
+                              {instructionIndex + 1}
+                            </div>
+                            <textarea
+                              aria-label={`Step ${instructionIndex + 1} in group ${groupIndex + 1}`}
+                              value={instruction}
+                              onChange={(e) =>
+                                updateInstructionInGroup(
+                                  groupIndex,
+                                  instructionIndex,
+                                  e.target.value,
+                                )
+                              }
+                              placeholder={`Step ${instructionIndex + 1}...`}
+                              className={styles.textarea}
+                            />
+                            {group.instructions.length > 1 && (
+                              <button
+                                type="button"
+                                aria-label={`Remove step ${instructionIndex + 1} in group ${groupIndex + 1}`}
+                                onClick={() =>
+                                  removeInstructionFromGroup(
+                                    groupIndex,
+                                    instructionIndex,
+                                  )
+                                }
+                                className={styles.removeButton}
+                              >
+                                <X className={styles.buttonIcon} />
+                              </button>
+                            )}
+                          </div>
+                        ),
+                      )}
+
+                      <Button
+                        type="button"
+                        onClick={() => addInstructionToGroup(groupIndex)}
+                        variant="outline"
+                        className={styles.addIngredientButton}
+                        icon={<Plus className={styles.buttonIcon} />}
+                      >
+                        Add Step
+                      </Button>
+                    </div>
+                  ))}
+
+                  <Button
+                    type="button"
+                    onClick={addInstructionGroup}
+                    variant="outline"
+                    className={styles.addGroupButton}
+                    icon={<FolderPlus className={styles.buttonIcon} />}
+                  >
+                    Add Instruction Group
                   </Button>
                 </div>
               </div>
             </div>
-          </div>
-
-          {/* Basic Info */}
-          <div className={styles.card}>
-            <div className={styles.cardHeader}>
-              <h3 className={styles.cardTitle}>Recipe Details</h3>
-              <CardLine />
-            </div>
-            <div className={styles.cardContent}>
-              <div className={styles.inputGrid}>
-                <Input
-                  id="title"
-                  label="Recipe Title *"
-                  value={formData.title}
-                  onChange={(e) =>
-                    setFormData((prev) => ({
-                      ...prev,
-                      title: e.target.value,
-                    }))
-                  }
-                  placeholder="Enter recipe title..."
-                  className={styles.inputGroup}
-                  required
-                />
-                <Select
-                  id="category"
-                  label="Category *"
-                  value={formData.category}
-                  onChange={(e) =>
-                    setFormData((prev) => ({
-                      ...prev,
-                      category: e.target.value,
-                    }))
-                  }
-                  placeholder="Select category"
-                  options={CATEGORY_OPTIONS}
-                  className={styles.inputGroup}
-                  required
-                />
-              </div>
-
+            <details className="book-panel" open={!!formData.description}>
+              <summary>
+                <NotebookPen /> Recipe Description <em>(optional)</em>
+              </summary>
               <Textarea
                 id="description"
                 label="Description"
@@ -771,285 +1013,41 @@ export function RecipeForm({
                 placeholder="Describe your recipe..."
                 className={styles.inputGroup}
               />
-
-              {/* Admin-only featured recipe toggle */}
-              {isAdmin && (
-                <Switch
-                  id="featured"
-                  checked={formData.featured}
-                  onChange={(e) =>
-                    setFormData((prev) => ({
-                      ...prev,
-                      featured: e.target.checked,
-                    }))
-                  }
-                  label={
-                    formData.featured ? "⭐ Featured" : "Mark as featured"
-                  }
-                  helperText="Featured recipes appear on the homepage"
-                  className={styles.inputGroup}
-                />
-              )}
-
-              {/* Admin-only featured order input */}
-              {isAdmin && formData.featured && (
-                <Input
-                  id="featuredOrder"
-                  type="number"
-                  min={1}
-                  label="Featured Order"
-                  value={formData.featuredOrder || ""}
-                  onChange={(e) =>
-                    setFormData((prev) => ({
-                      ...prev,
-                      featuredOrder: e.target.value
-                        ? parseInt(e.target.value)
-                        : undefined,
-                    }))
-                  }
-                  placeholder="e.g., 1 (first), 2 (second), etc."
-                  helperText="Lower numbers appear first. Leave empty for default order."
-                  className={styles.inputGroup}
-                />
-              )}
-
-              <div className={styles.metaGrid}>
-                <Input
-                  id="prepTime"
-                  label="Prep Time"
-                  value={formData.prepTime}
-                  onChange={(e) =>
-                    setFormData((prev) => ({
-                      ...prev,
-                      prepTime: e.target.value,
-                    }))
-                  }
-                  placeholder="e.g., 30 minutes"
-                  className={styles.inputGroup}
-                />
-                <Input
-                  id="cookTime"
-                  label="Cook Time"
-                  value={formData.cookTime}
-                  onChange={(e) =>
-                    setFormData((prev) => ({
-                      ...prev,
-                      cookTime: e.target.value,
-                    }))
-                  }
-                  placeholder="e.g., 45 minutes"
-                  className={styles.inputGroup}
-                />
-                <Input
-                  id="servings"
-                  type="text"
-                  label="Servings"
-                  value={formData.servings}
-                  onChange={(e) =>
-                    setFormData((prev) => ({
-                      ...prev,
-                      servings: e.target.value,
-                    }))
-                  }
-                  placeholder="e.g., 4-6 people"
-                  className={styles.inputGroup}
-                />
-              </div>
+            </details>
+            {!recipe && (
+              <details className="book-panel">
+                <summary>
+                  <Feather /> Recipe Notes <em>(optional)</em>
+                </summary>
+                <label>
+                  Private note
+                  <textarea
+                    rows={4}
+                    value={privateNote}
+                    maxLength={noteLimit}
+                    placeholder="Add a tip, memory, or variation…"
+                    onChange={(e) => setPrivateNote(e.target.value)}
+                  />
+                </label>
+                <p>Only you can see this note in your recipe journal.</p>
+              </details>
+            )}
+            {saveFailed && (
+              <p role="alert">
+                We couldn’t save this recipe. Your entries are still here.
+                Please try again.
+              </p>
+            )}
+            <div className={styles.submitButtons}>
+              <button type="button" onClick={onCancel} disabled={isSubmitting}>
+                Cancel
+              </button>
+              <button type="submit" disabled={isSubmitting || isUploadingImage}>
+                <Save /> {isSubmitting ? "Saving…" : "Save Recipe"}
+              </button>
             </div>
-          </div>
-
-          {/* Ingredients - Grouped with add/remove functionality */}
-          <div className={styles.card}>
-            <div className={styles.cardHeader}>
-              <h3 className={styles.cardTitle}>Ingredients</h3>
-              <CardLine />
-            </div>
-            <div className={styles.cardContent}>
-              {formData.ingredientGroups.map((group, groupIndex) => (
-                <div key={groupIndex} className={styles.ingredientGroup}>
-                  <div className={styles.groupHeader}>
-                    <input
-                      value={group.name}
-                      onChange={(e) =>
-                        updateIngredientGroupName(groupIndex, e.target.value)
-                      }
-                      placeholder="Group name (e.g., 'Avocado Topping')"
-                      className={styles.groupNameInput}
-                    />
-                    {formData.ingredientGroups.length > 1 && (
-                      <button
-                        type="button"
-                        onClick={() => removeIngredientGroup(groupIndex)}
-                        className={styles.removeGroupButton}
-                      >
-                        <X className={styles.buttonIcon} />
-                      </button>
-                    )}
-                  </div>
-
-                  {group.ingredients.map((ingredient, ingredientIndex) => (
-                    <div key={ingredientIndex} className={styles.listItem}>
-                      <input
-                        value={ingredient}
-                        onChange={(e) =>
-                          updateIngredientInGroup(
-                            groupIndex,
-                            ingredientIndex,
-                            e.target.value
-                          )
-                        }
-                        placeholder={`Ingredient ${ingredientIndex + 1}...`}
-                        className={styles.input}
-                      />
-                      {group.ingredients.length > 1 && (
-                        <button
-                          type="button"
-                          onClick={() =>
-                            removeIngredientFromGroup(
-                              groupIndex,
-                              ingredientIndex
-                            )
-                          }
-                          className={styles.removeButton}
-                        >
-                          <X className={styles.buttonIcon} />
-                        </button>
-                      )}
-                    </div>
-                  ))}
-
-                  <Button
-                    type="button"
-                    onClick={() => addIngredientToGroup(groupIndex)}
-                    variant="outline"
-                    className={styles.addIngredientButton}
-                    icon={<Plus className={styles.buttonIcon} />}
-                  >
-                    Add Ingredient
-                  </Button>
-                </div>
-              ))}
-
-              <Button
-                type="button"
-                onClick={addIngredientGroup}
-                variant="outline"
-                className={styles.addGroupButton}
-                icon={<FolderPlus className={styles.buttonIcon} />}
-              >
-                Add Ingredient Group
-              </Button>
-            </div>
-          </div>
-
-          {/* Instructions - Grouped with add/remove functionality */}
-          <div className={styles.card}>
-            <div className={styles.cardHeader}>
-              <h3 className={styles.cardTitle}>Instructions</h3>
-              <CardLine />
-            </div>
-            <div className={styles.cardContent}>
-              {formData.instructionGroups.map((group, groupIndex) => (
-                <div key={groupIndex} className={styles.ingredientGroup}>
-                  <div className={styles.groupHeader}>
-                    <input
-                      value={group.name}
-                      onChange={(e) =>
-                        updateInstructionGroupName(groupIndex, e.target.value)
-                      }
-                      placeholder="Group name (e.g., 'Preheat & Prep')"
-                      className={styles.groupNameInput}
-                    />
-                    {formData.instructionGroups.length > 1 && (
-                      <button
-                        type="button"
-                        onClick={() => removeInstructionGroup(groupIndex)}
-                        className={styles.removeGroupButton}
-                      >
-                        <X className={styles.buttonIcon} />
-                      </button>
-                    )}
-                  </div>
-
-                  {group.instructions.map((instruction, instructionIndex) => (
-                    <div key={instructionIndex} className={styles.listItem}>
-                      <div className={styles.stepNumber}>
-                        {instructionIndex + 1}
-                      </div>
-                      <textarea
-                        value={instruction}
-                        onChange={(e) =>
-                          updateInstructionInGroup(
-                            groupIndex,
-                            instructionIndex,
-                            e.target.value
-                          )
-                        }
-                        placeholder={`Step ${instructionIndex + 1}...`}
-                        className={styles.textarea}
-                      />
-                      {group.instructions.length > 1 && (
-                        <button
-                          type="button"
-                          onClick={() =>
-                            removeInstructionFromGroup(
-                              groupIndex,
-                              instructionIndex
-                            )
-                          }
-                          className={styles.removeButton}
-                        >
-                          <X className={styles.buttonIcon} />
-                        </button>
-                      )}
-                    </div>
-                  ))}
-
-                  <Button
-                    type="button"
-                    onClick={() => addInstructionToGroup(groupIndex)}
-                    variant="outline"
-                    className={styles.addIngredientButton}
-                    icon={<Plus className={styles.buttonIcon} />}
-                  >
-                    Add Step
-                  </Button>
-                </div>
-              ))}
-
-              <Button
-                type="button"
-                onClick={addInstructionGroup}
-                variant="outline"
-                className={styles.addGroupButton}
-                icon={<FolderPlus className={styles.buttonIcon} />}
-              >
-                Add Instruction Group
-              </Button>
-            </div>
-          </div>
-
-          {/* Submit Buttons */}
-          <div className={styles.submitButtons}>
-            <Button
-              type="button"
-              variant="outline"
-              onClick={onCancel}
-              disabled={isSubmitting}
-            >
-              Cancel
-            </Button>
-            <Button type="submit" loading={isSubmitting}>
-              {isSubmitting
-                ? recipe
-                  ? "Updating..."
-                  : "Saving..."
-                : recipe
-                ? "Update Recipe"
-                : "Save Recipe"}
-            </Button>
-          </div>
-        </form>
+          </form>
+        </section>
       </div>
     </div>
   );

@@ -1,145 +1,57 @@
-.sectionTitle {
-  margin-bottom: 1.5rem;
-  text-align: center;
+.categoriesSection {
+  scroll-margin-top: 1rem;
 }
-
+.sectionTitle {
+  font: 700 clamp(1.38rem, 4vw, 2rem) / 1.1 var(--book-text);
+  color: var(--wine-deep);
+  margin-bottom: 0.8rem;
+}
 .categoriesGrid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-  gap: 1rem;
-  margin: auto;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--book-gap);
 }
-
 .categoryCard {
-  background-color: #fefcf3;
-  border: 2px solid #fbbf24;
-  border-radius: 0.5rem;
-  padding: 1.5rem;
-  text-align: center;
-  text-decoration: none;
-  transition: all 0.2s ease;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.75rem;
-  outline: none;
-  cursor: pointer;
-  font-family: inherit;
-  font-size: inherit;
-  line-height: inherit;
-  color: inherit;
+  display: grid;
   position: relative;
-  /* Touch optimizations */
-  -webkit-tap-highlight-color: transparent;
-  touch-action: manipulation;
-  user-select: none;
+  cursor: pointer;
+  grid-template-columns: auto 1fr;
+  text-align: left;
+  column-gap: 1rem;
+  padding: 1rem;
+  background: var(--raised-paper);
+  border-radius: var(--book-radius);
+  box-shadow: var(--paper-shadow);
+  border: 1px solid var(--cream);
+  color: var(--wine-deep);
+  font: 600 1.2rem/1.1 var(--book-text);
 }
-
-.categoryCard:hover {
-  box-shadow: 0 20px 25px rgba(0, 0, 0, 0.1);
-  transform: translateY(var(--translate-y-2));
-  border-color: #f59e0b;
-}
-
-/* Immediate feedback for touch devices */
-.categoryCard:active {
-  transform: translateY(var(--translate-y-2)) scale(0.98);
-  transition: transform 0.05s ease;
-}
-
-.categoryCard:focus-visible {
-  outline: 3px solid #f59e0b;
-  outline-offset: 2px;
-  box-shadow: 0 20px 25px rgba(0, 0, 0, 0.1);
-  transform: translateY(var(--translate-y-2));
-}
-
-.categoryCard:disabled {
-  cursor: not-allowed;
-  opacity: 0.7;
-  transform: none;
-}
-
-.categoryCard.loading {
-  pointer-events: none;
-}
-
 .categoryIcon {
-  width: 2rem;
-  height: 2rem;
-  color: var(--primary-color);
-  transition: transform 0.2s ease;
+  align-self: center;
+  grid-row: span 2;
+  color: var(--wine);
 }
-
-.categoryCard:hover .categoryIcon {
-  transform: scale(1.1) rotate(-10deg);
-}
-
-.categoryCard.loading .categoryIcon {
-  animation: pulse 1.5s ease-in-out infinite;
-}
-
-.loadingOverlay {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background-color: rgba(254, 252, 243, 0.8);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 0.5rem;
-  backdrop-filter: blur(2px);
-}
-
-.loadingSpinner {
-  width: 1.5rem;
-  height: 1.5rem;
-  border: 2px solid #fbbf24;
-  border-top: 2px solid transparent;
-  border-radius: 50%;
-  animation: spin 1s linear infinite;
-}
-
-@keyframes spin {
-  0% {
-    transform: rotate(0deg);
-  }
-  100% {
-    transform: rotate(360deg);
-  }
-}
-
-@keyframes pulse {
-  0%,
-  100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.5;
-  }
-}
-
-.categoryTitle {
-  color: var(--color-heading);
-}
-
-.decorativeLine {
-  width: 8rem;
-  height: 4px;
-  background: var(--color-decorative-line-primary);
-  margin: 0 auto 0.5rem;
-  margin-bottom: 2rem;
-}
-
 .categoryCount {
-  margin-top: 0.5rem;
+  font: 400 1rem/1.15 var(--book-text);
+  color: var(--ink);
 }
-
-@media (max-width: 480px) {
+.categoryCard:hover {
+  border-color: var(--gold);
+}
+.categoryCard.loading {
+  opacity: 0.65;
+  cursor: progress;
+}
+@media (max-width: 760px) {
   .categoriesGrid {
-    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .categoryCard {
+    font-size: 1rem;
+    column-gap: 0.6rem;
+    padding: 0.7rem;
+  }
+  .categoryCount {
+    font-size: 0.9rem;
   }
 }

@@ -393,3 +393,48 @@
     max-width: 300px;
   }
 }
+.container .header {
+  padding: 1.4rem 0.7rem 0;
+  max-width: 48rem;
+  margin-bottom: 0.6rem;
+}
+.container .content {
+  padding: 1rem;
+}
+.container .title {
+  font: 700 clamp(1.45rem, 5vw, 2.3rem) var(--book-text);
+}
+.container .description,
+.container .uploadSection,
+.container .analyzeSection,
+.container .tips,
+.container .pricing {
+  background: var(--raised-paper);
+  border-radius: var(--book-radius);
+  box-shadow: var(--paper-shadow);
+  margin-bottom: 1rem;
+  padding: 1rem;
+}
+.container .dragDropArea {
+  border-color: var(--gold);
+  background: var(--page-texture);
+}
+.container .uploadPlaceholder span,
+.container .uploadPlaceholder p,
+.container .tips li {
+  color: var(--ink);
+}
+.container .uploadIcon {
+  color: var(--wine);
+}
+.container .uploadButton,
+.container .analyzeButton {
+  background: var(--binding);
+  color: var(--cream);
+  font: 600 1.1rem var(--book-text);
+  border-radius: 2rem;
+  min-height: 44px;
+}
+.container .uploadControls {
+  flex-wrap: wrap;
+}

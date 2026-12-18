@@ -1,0 +1,223 @@
+.header {
+  position: relative;
+  isolation: isolate;
+  color: var(--cream);
+  background: var(--binding);
+  height: clamp(12rem, 48vw, 21rem);
+  --mast-size: clamp(1.65rem, 8vw, 4.25rem);
+}
+.header:has([role="menu"]) {
+  z-index: 11;
+}
+.header > img {
+  object-fit: cover;
+  object-position: 50% 16%;
+  z-index: -1;
+}
+.tools {
+  position: absolute;
+  inset: clamp(0.6rem, 2vw, 1.3rem) 3% auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  z-index: 3;
+  pointer-events: none;
+}
+.tools > * {
+  pointer-events: auto;
+}
+.tools > div:only-child {
+  margin-inline-start: auto;
+}
+.tools > button,
+.tools > a {
+  color: var(--cream);
+  border: 1px solid var(--foil);
+  background: var(--binding);
+  border-radius: 50%;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  box-shadow: var(--paper-shadow);
+}
+.logo {
+  display: block;
+  position: absolute;
+  top: 4%;
+  left: 36%;
+  width: 48%;
+}
+.header blockquote {
+  position: absolute;
+  right: 4%;
+  width: 42%;
+  top: 46%;
+  text-align: center;
+  font: italic 700 clamp(0.96rem, 3.6vw, 1.9rem) / 1.06 var(--book-title);
+  text-wrap: balance;
+}
+.header blockquote svg {
+  display: block;
+  margin: 0.18em auto 0;
+  width: 1.7em;
+  color: var(--gold);
+}
+.journal blockquote {
+  text-shadow: 0 1px 5px #300;
+  color: var(--cream);
+}
+.journal cite {
+  display: block;
+  font-size: 0.78em;
+  margin-top: 0.32em;
+}
+.journal blockquote svg {
+  color: var(--foil);
+}
+.bar {
+  height: 5.7rem;
+  --mast-size: 2.05rem;
+  border-bottom: 2px solid var(--foil);
+}
+.bar + :global(.book-sheet) {
+  margin-top: 1.25rem;
+}
+.bar .logo {
+  left: 20%;
+  width: 60%;
+  top: 50%;
+  transform: translateY(-50%);
+}
+.nav {
+  display: flex;
+  justify-content: space-evenly;
+  align-items: stretch;
+  background: var(--raised-paper);
+  border-top: 1px solid #d8ab71;
+  box-shadow: 0 -3px 16px #85430f18;
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 9;
+  padding-bottom: env(safe-area-inset-bottom);
+  border-radius: 1.4rem 1.4rem 0 0;
+}
+.nav > * {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  min-width: 18%;
+  min-height: 4rem;
+  font: 600 clamp(0.8rem, 2vw, 1rem) / 1 var(--book-text);
+  background: transparent;
+  border: 0;
+  color: var(--ink);
+  cursor: pointer;
+}
+.nav [aria-current],
+.nav > *:hover {
+  color: var(--wine);
+  box-shadow: inset 0 3px var(--wine);
+}
+.nav > :nth-child(3) svg {
+  background: var(--binding);
+  color: var(--cream);
+  border-radius: 50%;
+}
+@media (min-width: 900px) {
+  .nav {
+    inset: auto 1rem 1rem auto;
+    display: grid;
+    gap: 0.15rem;
+    padding: 0.5rem;
+    border-radius: 2rem;
+    border: 1px solid var(--foil);
+  }
+  .nav > * {
+    min-width: 4.5rem;
+    font-size: 0.94rem;
+    min-height: 3.75rem;
+    border-radius: 1.3rem;
+  }
+  .nav [aria-current],
+  .nav > *:hover {
+    box-shadow: none;
+    background: #efd8b7;
+  }
+  .header:not(.bar) {
+    --mast-size: 4.15rem;
+  }
+  .header:not(.bar) > img {
+    object-position: 50% 10%;
+  }
+}
+@media (max-width: 410px) {
+  .tools > button,
+  .tools > a {
+    width: 36px;
+    height: 36px;
+  }
+  .logo {
+    left: 35%;
+  }
+  .header blockquote {
+    right: 2%;
+    width: 44%;
+  }
+}
+@media (min-width: 900px) {
+  .header:not(.bar) {
+    height: clamp(21rem, 30vw, 26rem);
+  }
+  .header:not(.bar) > img {
+    object-position: 50% 12%;
+  }
+  .journal blockquote {
+    right: 11%;
+    width: 34%;
+    top: 48%;
+  }
+  .header.journal blockquote {
+    text-shadow: 0 2px 5px #43030a;
+  }
+}
+
+@media (max-width: 500px) {
+  .bar:has(.tools > [role="group"]) {
+    --mast-size: clamp(1.35rem, 6.8vw, 2rem);
+    height: clamp(4.75rem, 19vw, 5.7rem);
+  }
+  .bar:has(.tools > [role="group"]) .logo {
+    left: 16%;
+    width: 52%;
+  }
+}
+
+/* Keep Milo and his props to the left of the masthead and quote. */
+.header.scene {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 2.2;
+  min-height: 12rem;
+  container-type: inline-size;
+}
+.header.scene > img {
+  object-position: 35% top;
+}
+.header.scene .logo {
+  width: 34%;
+  left: 52%;
+  top: 6%;
+  --mast-size: clamp(1.6rem, 9cqw, 5rem);
+}
+.header.scene blockquote {
+  width: 42%;
+  right: 6%;
+  top: 41%;
+  font-size: clamp(0.95rem, 3.95cqw, 2.25rem);
+}

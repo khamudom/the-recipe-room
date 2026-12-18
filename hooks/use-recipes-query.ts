@@ -1,10 +1,10 @@
 "use client";
 
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useInfiniteQuery, useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { database } from "@/lib/database";
 import { supabase } from "@/lib/supabase";
 import { ERROR_MESSAGES } from "@/lib/constants";
-import type { Recipe } from "@/types/recipe";
+import type { Recipe, RecipeSummary } from "@/types/recipe";
 import { recipeKeys } from "@/lib/recipe-keys";
 
 export { recipeKeys };
@@ -231,5 +231,50 @@ export function useRecipesWithUser() {
     queryFn: () => database.getRecipes(supabase),
     staleTime: 5 * 60 * 1000,
     gcTime: 10 * 60 * 1000,
+  });
+}
+
+export function useCookbookCount(owner?: string) {
+  return useQuery({
+    queryKey: [...recipeKeys.lists(), "count", owner],
+    enabled: !!owner,
+    queryFn: async () => {
+      const { count, error } = await supabase
+        .from("recipes")
+        .select("id", { count: "exact", head: true })
+        .eq("user_id", owner!);
+      if (error) throw error;
+      return count;
+    },
+  });
+}
+
+// Home only needs card fields. Keep public and personal shelves in distinct caches.
+export function useCookbookShelf(owner: string | undefined, enabled: boolean) {
+  return useInfiniteQuery({
+    queryKey: [...recipeKeys.lists(), "shelf", owner ?? "public"],
+    enabled,
+    initialPageParam: 0,
+    queryFn: async ({ pageParam }) => {
+      const limit = 12;
+      const query = supabase
+        .from("recipes")
+        .select("id,slug,title,description,image,category", { count: "exact" })
+        .order("created_at", { ascending: false })
+        .order("id")
+        .range(pageParam, pageParam + limit - 1);
+      const { data, count, error } = await (owner
+        ? query.eq("user_id", owner)
+        : query.or("featured.eq.true,by_admin.eq.true"));
+      if (error) throw error;
+      const items: RecipeSummary[] = data;
+      const offset = pageParam + items.length;
+      return {
+        items,
+        count,
+        next: items.length && count !== null && offset < count ? offset : undefined,
+      };
+    },
+    getNextPageParam: (page) => page.next,
   });
 }

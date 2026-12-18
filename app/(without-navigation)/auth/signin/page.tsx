@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { AuthForm } from "@/components/features/auth/auth-form/auth-form";
-import styles from "./signin.module.css";
+import styles from "../auth.module.css";
 
 type AuthMode = "signin" | "signup" | "forgot-password";
 
@@ -11,7 +11,7 @@ type AuthMode = "signin" | "signup" | "forgot-password";
 const AUTH_CONTENT = {
   signup: {
     title: "Join The Recipe Room",
-    subtitle: "Create an account to start sharing your favorite recipes",
+    subtitle: "Create a personal cookbook for your favorite recipes",
   },
   "forgot-password": {
     title: "Reset Your Password",
@@ -38,7 +38,7 @@ export default function SignInPage() {
   const currentContent = AUTH_CONTENT[mode];
 
   return (
-    <div className={styles.container}>
+    <div>
       <div className={styles.content}>
         <h1 className={`${styles.header} auth-header`}>
           {currentContent.title}

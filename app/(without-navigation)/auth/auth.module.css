@@ -1,0 +1,63 @@
+.auth {
+  background:
+    linear-gradient(#3d120638, #40190a55),
+    url(/assets/cookbook/room.webp) center/cover fixed;
+  padding: 0 0 6rem;
+}
+.cover {
+  max-width: 48rem;
+  margin: auto;
+}
+.cover > header {
+  height: clamp(12rem, 46vw, 22rem);
+  --mast-size: clamp(1.65rem, 8vw, 3.9rem);
+}
+.cover header blockquote {
+  font-size: clamp(1rem, 3.4vw, 1.68rem);
+}
+.content {
+  max-width: 25rem;
+  text-align: center;
+  margin: auto;
+}
+.content .header {
+  font: 700 clamp(1.8rem, 4vw, 2.5rem) / 1.15 var(--book-text);
+  letter-spacing: normal;
+}
+.subtitle {
+  font: italic 600 1.25rem/1.16 var(--book-title);
+  margin: 0.35rem auto 1.25rem;
+}
+.footer,
+.links {
+  margin-top: 1rem;
+}
+.link,
+.linkButton {
+  color: var(--wine);
+  text-decoration: underline;
+}
+.form {
+  display: grid;
+  gap: 1rem;
+  text-align: left;
+}
+.field {
+  position: relative;
+}
+.auth .field input {
+  padding-right: 4rem;
+}
+.eyeButton {
+  background: none;
+  border: 0;
+  position: absolute;
+  bottom: 0;
+  right: 0.5rem;
+  min-height: 44px;
+  color: var(--wine);
+  cursor: pointer;
+}
+.button {
+  width: 100%;
+}

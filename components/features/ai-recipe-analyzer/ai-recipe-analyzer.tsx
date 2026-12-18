@@ -185,9 +185,9 @@ export function AIRecipeAnalyzer({
             const imageProgress = Math.min(
               Math.floor(
                 ((progressIndex - 1) / (progressUpdates.length - 2)) *
-                  imageData.length
+                  imageData.length,
               ),
-              imageData.length - 1
+              imageData.length - 1,
             );
             setCurrentImageIndex(imageProgress);
           }
@@ -212,12 +212,12 @@ export function AIRecipeAnalyzer({
         // Handle specific HTTP status codes with user-friendly messages
         if (response.status === 413) {
           throw new Error(
-            "Image file(s) are too large. Please reduce the image size or try uploading fewer images. Each image should be under 20MB."
+            "Image file(s) are too large. Please reduce the image size or try uploading fewer images. Each image should be under 20MB.",
           );
         }
 
         throw new Error(
-          errorData.error || `HTTP error! status: ${response.status}`
+          errorData.error || `HTTP error! status: ${response.status}`,
         );
       }
 
@@ -248,7 +248,7 @@ export function AIRecipeAnalyzer({
           if (uploadResult.error) {
             console.warn(
               "Failed to upload image to storage:",
-              uploadResult.error
+              uploadResult.error,
             );
             // Continue with base64 image if upload fails
           } else {
@@ -292,21 +292,20 @@ export function AIRecipeAnalyzer({
           onClick={onCancel}
           icon={<ArrowLeft />}
           className={styles.cancelButton}
-          aria-label="Cancel"
+          aria-label="Back to recipe editor"
         />
         <h1 className={`${styles.title} page-header`}>
           <Sparkles className={styles.sparklesIcon} />
-          AI Recipe Analyzer
+          Import Recipe
         </h1>
       </div>
 
       <div className={styles.content}>
         <div className={styles.description}>
           <p>
-            Upload one or more photos of a recipe (from a cookbook, handwritten
-            note, or any recipe image) and our AI will automatically extract the
-            recipe details for you. Multiple images will be combined
-            intelligently.
+            Choose one or more photos of a recipe. Chef Milo will fill in the
+            form for you to review. This replaces your current entries and uses
+            the first photo as the cover.
           </p>
         </div>
 
@@ -323,7 +322,7 @@ export function AIRecipeAnalyzer({
             {imageData.length === 0 ? (
               <div className={styles.uploadPlaceholder}>
                 <ImageIcon className={styles.uploadIcon} />
-                <p>Drag & drop images here or click to browse</p>
+                <p>Drag photos here or use Choose Images below</p>
                 <span>Supports JPG, PNG, GIF up to 20MB each</span>
                 <span>You can upload multiple images</span>
               </div>
@@ -348,6 +347,7 @@ export function AIRecipeAnalyzer({
                     </div>
                     <button
                       type="button"
+                      aria-label={`Remove image ${index + 1}`}
                       onClick={() => removeImage(index)}
                       className={styles.removeButton}
                       disabled={isAnalyzing}
@@ -400,7 +400,7 @@ export function AIRecipeAnalyzer({
           </div>
 
           {error && (
-            <div className={styles.error}>
+            <div role="alert" className={styles.error}>
               <AlertCircle className={styles.errorIcon} />
               {error}
             </div>
@@ -413,7 +413,11 @@ export function AIRecipeAnalyzer({
             disabled={imageData.length === 0 || isAnalyzing}
             className={styles.analyzeButton}
             loading={isAnalyzing}
-            icon={!isAnalyzing ? <Sparkles className={styles.buttonIcon} /> : undefined}
+            icon={
+              !isAnalyzing ? (
+                <Sparkles className={styles.buttonIcon} />
+              ) : undefined
+            }
           >
             {isAnalyzing ? "Analyzing Recipe..." : "Analyze Recipe"}
           </Button>

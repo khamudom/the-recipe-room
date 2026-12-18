@@ -1,180 +1,54 @@
-import { useEffect, useState, useRef } from "react";
-import { usePathname, useRouter } from "next/navigation";
+import { useLayoutEffect, useRef } from "react";
+import { usePathname } from "next/navigation";
 
-export type TransitionType = "slide" | "fade" | "slideFromLeft";
+// Left-to-right order in the cookbook navigation, including guest alternatives.
+const navigationOrder = new Map([
+  ["/", 0],
+  ["/my-recipes", 1],
+  ["/search", 1],
+  ["/add", 2],
+  ["/collections", 3],
+  ["/profile", 4],
+  ["/auth/signin", 4],
+]);
 
-interface UsePageTransitionOptions {
-  onTransitionStart?: () => void;
-  onTransitionEnd?: () => void;
-  transitionType?: TransitionType;
+function entersFromLeft(from: string, to: string, lastPath: string | null) {
+  const previous = navigationOrder.get(from);
+  const next = navigationOrder.get(to);
+  if (previous !== undefined && next !== undefined) return next < previous;
+
+  // Returning from a detail page to its list or Home.
+  const depth = (path: string) => path.split("/").filter(Boolean).length;
+  return to === lastPath || depth(to) < depth(from);
 }
 
-export function usePageTransition(options: UsePageTransitionOptions = {}) {
+export function usePageTransition() {
   const pathname = usePathname();
-  const router = useRouter();
-  const [isTransitioning, setIsTransitioning] = useState(false);
-  const [transitionType, setTransitionType] = useState<TransitionType>("slide");
-  const [isClient, setIsClient] = useState(false);
-  const [isBackButton, setIsBackButton] = useState(false);
-  const previousPathRef = useRef(pathname);
-  const navigationHistoryRef = useRef<string[]>([]);
-  const {
-    onTransitionStart,
-    onTransitionEnd,
-    transitionType: defaultType = "slide",
-  } = options;
+  const previousPath = useRef(pathname);
+  const lastPath = useRef<string | null>(null);
+  const content = useRef<HTMLDivElement>(null);
 
-  // Ensure hook only runs on client side
-  useEffect(() => {
-    setIsClient(true);
-  }, []);
-
-  // Listen for browser back/forward button usage
-  useEffect(() => {
-    if (!isClient) return;
-
-    const handlePopState = () => {
-      setIsBackButton(true);
-      // Reset the flag after a short delay
-      setTimeout(() => setIsBackButton(false), 100);
-    };
-
-    window.addEventListener("popstate", handlePopState);
-
-    return () => {
-      window.removeEventListener("popstate", handlePopState);
-    };
-  }, [isClient]);
-
-  // Track navigation history for better back button detection
-  useEffect(() => {
-    if (!isClient) return;
-
-    // Add current path to history
-    navigationHistoryRef.current.push(pathname);
-
-    // Keep only last 10 entries to prevent memory issues
-    if (navigationHistoryRef.current.length > 10) {
-      navigationHistoryRef.current = navigationHistoryRef.current.slice(-10);
-    }
-  }, [pathname, isClient]);
-
-  useEffect(() => {
-    if (!isClient) return;
-
-    if (pathname !== previousPathRef.current) {
-      // If back button was pressed, force slide from left
-      const isBackNavigation =
-        isBackButton ||
-        isBackNavigationTo(
-          pathname,
-          previousPathRef.current,
-          navigationHistoryRef.current
-        );
-      const newTransitionType = isBackNavigation
-        ? "slideFromLeft"
-        : defaultType;
-
-      setTransitionType(newTransitionType);
-      setIsTransitioning(true);
-      onTransitionStart?.();
-
-      const timer = setTimeout(() => {
-        setIsTransitioning(false);
-        onTransitionEnd?.();
-        previousPathRef.current = pathname;
-      }, 150);
-
-      return () => clearTimeout(timer);
-    }
-  }, [
-    pathname,
-    defaultType,
-    onTransitionStart,
-    onTransitionEnd,
-    isClient,
-    isBackButton,
-  ]);
-
-  const navigateWithTransition = (href: string, type?: TransitionType) => {
-    if (!isClient) {
-      router.push(href);
+  useLayoutEffect(() => {
+    const from = previousPath.current;
+    if (from === pathname) return;
+    const fromLeft = entersFromLeft(from, pathname, lastPath.current);
+    lastPath.current = from;
+    previousPath.current = pathname;
+    const page = content.current;
+    if (!page?.animate || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       return;
     }
 
-    setTransitionType(type || defaultType);
-    setIsTransitioning(true);
-    onTransitionStart?.();
+    const offset = fromLeft ? "-100%" : "100%";
+    const animation = page.animate(
+      [
+        { transform: `translateX(${offset})`, opacity: 0.8 },
+        { transform: "none", opacity: 1 },
+      ],
+      { duration: 300, easing: "cubic-bezier(0.22, 1, 0.36, 1)" }
+    );
+    return () => animation.cancel();
+  }, [pathname]);
 
-    setTimeout(() => {
-      router.push(href);
-    }, 150);
-  };
-
-  return {
-    isTransitioning: isClient ? isTransitioning : false,
-    transitionType,
-    navigateWithTransition,
-  };
-}
-
-// Enhanced helper function to determine if navigation is going back
-function isBackNavigationTo(
-  newPath: string,
-  oldPath: string,
-  history: string[]
-): boolean {
-  // Check if the new path exists earlier in the navigation history
-  const currentIndex = history.indexOf(newPath);
-  const previousIndex = history.indexOf(oldPath);
-
-  // If the new path appears earlier in history than the old path, it's likely back navigation
-  if (
-    currentIndex !== -1 &&
-    previousIndex !== -1 &&
-    currentIndex < previousIndex
-  ) {
-    return true;
-  }
-
-  const newPathSegments = newPath.split("/").filter(Boolean);
-  const oldPathSegments = oldPath.split("/").filter(Boolean);
-
-  // If new path has fewer segments, it's likely back navigation
-  if (newPathSegments.length < oldPathSegments.length) {
-    return true;
-  }
-
-  // If we're going from a detail page to a list page, it's likely back navigation
-  if (oldPath.includes("/recipe/") && newPath === "/") {
-    return true;
-  }
-
-  if (oldPath.includes("/category/") && newPath === "/") {
-    return true;
-  }
-
-  if (oldPath.includes("/add") && newPath === "/") {
-    return true;
-  }
-
-  if (oldPath.includes("/search") && newPath === "/") {
-    return true;
-  }
-
-  if (oldPath.includes("/auth/") && newPath === "/") {
-    return true;
-  }
-
-  // Check for browser back button usage by looking at the navigation type
-  // This is a heuristic based on common navigation patterns
-  if (typeof window !== "undefined" && window.history && window.history.state) {
-    // If we're going to a path that was recently visited, it might be back navigation
-    const recentPaths = history.slice(-3); // Last 3 paths
-    if (recentPaths.includes(newPath) && !recentPaths.includes(oldPath)) {
-      return true;
-    }
-  }
-
-  return false;
+  return content;
 }

@@ -1,48 +1,94 @@
 "use client";
 
-import { useCallback } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { RecipeForm } from "@/components/features/recipe/recipe-form/recipe-form";
 import { ErrorBoundary } from "@/components/ui/error-boundary/error-boundary";
 import { ProtectedRoute } from "@/components/layout/protected-route/protected-route";
 import { useCreateRecipe } from "@/hooks/use-recipes-query";
+import { useChangeNote, noteLimit } from "@/hooks/use-recipe-notes";
+import { Chapter } from "@/components/features/cookbook/chapter";
+import { useAuth } from "@/lib/auth-context";
 import type { Recipe } from "@/types/recipe";
 
-export default function AddRecipePage() {
+function AddRecipe() {
   const router = useRouter();
-
-  const createRecipeMutation = useCreateRecipe({
-    onSuccess: (newRecipe) => {
-      router.replace(`/recipe/${newRecipe.slug}`);
-    },
-  });
-
-  const handleAddRecipe = useCallback(
-    async (recipe: Omit<Recipe, "id" | "createdAt" | "userId" | "slug">) => {
-      try {
-        await createRecipeMutation.mutateAsync(recipe);
-        // Navigation will be handled by the onSuccess callback
-      } catch (error) {
-        console.error("Error creating recipe:", error);
-        // Error is handled by the mutation hook
-      }
-    },
-    [createRecipeMutation]
+  const create = useCreateRecipe();
+  const note = useChangeNote();
+  const [saved, setSaved] = useState<{ recipe: Recipe; body: string } | null>(
+    null,
   );
 
-  const handleCancel = useCallback(() => {
-    router.push("/");
-  }, [router]);
+  async function finish(recipe: Recipe, body: string) {
+    if (body.trim()) {
+      try {
+        await note.mutateAsync({ kind: "add", recipeId: recipe.id, body });
+      } catch {
+        setSaved({ recipe, body });
+        return;
+      }
+    }
+    router.replace("/recipe/" + recipe.slug + (body.trim() ? "#notes" : ""));
+  }
 
+  if (saved)
+    return (
+      <div className="book-page">
+        <div className="book-width">
+          <Chapter />
+          <section className="book-sheet">
+            <h1>Recipe saved</h1>
+            <p role="alert">
+              Your recipe was saved, but your private note wasn’t. Retry below
+              or copy the note before leaving.
+            </p>
+            <label>
+              Private note
+              <textarea
+                rows={6}
+                maxLength={noteLimit}
+                value={saved.body}
+                disabled={note.isPending}
+                onChange={(e) => setSaved({ ...saved, body: e.target.value })}
+              />
+            </label>
+            <button
+              className="book-action"
+              disabled={!saved.body.trim() || note.isPending}
+              onClick={() => finish(saved.recipe, saved.body)}
+            >
+              Retry Note
+            </button>
+            <button
+              className="book-action"
+              disabled={note.isPending}
+              onClick={() => finish(saved.recipe, "")}
+            >
+              Continue Without Note
+            </button>
+          </section>
+        </div>
+      </div>
+    );
+  return (
+    <RecipeForm
+      recipe={null}
+      onSubmit={(recipe, body = "") =>
+        create.mutate(recipe, { onSuccess: (created) => finish(created, body) })
+      }
+      onCancel={() => router.push("/")}
+      saveFailed={create.isError}
+      isSubmitting={create.isPending || create.isSuccess || note.isPending}
+    />
+  );
+}
+
+export default function AddRecipePage() {
+  const { user } = useAuth();
   return (
     <ProtectedRoute>
       <ErrorBoundary>
-        <RecipeForm
-          recipe={null}
-          onSubmit={handleAddRecipe}
-          onCancel={handleCancel}
-          isSubmitting={createRecipeMutation.isPending}
-        />
+        <AddRecipe key={user?.id} />
       </ErrorBoundary>
     </ProtectedRoute>
   );

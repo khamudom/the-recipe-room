@@ -1,10 +1,17 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <g fill="white" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
-    <!-- Book cover -->
-    <rect x="10" y="8" width="44" height="48" rx="4" />
-    <!-- Spine -->
-    <path d="M18 8 v 48" />
-    <!-- Page indentation -->
-    <path d="M50 14 v 40" />
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="358 147 560 560" fill="#fff5da">
+  <rect x="358" y="147" width="560" height="560" rx="92" fill="#690419"/>
+  <g id="recipe-box">
+    <path d="M455 409l-17-137q-2-31 29-35l265-34q32-4 33 27l-275 28q-39 3-35 46l6 105Z"/>
+    <path d="M473 409l-5-108q-2-28 26-31l289-28q35-3 29 35l-280 13q-34 1-41 36l-13 83Z"/>
+    <path fill-rule="evenodd" d="M490 409l15-81q5-23 30-25l283-13q33-1 26 29l-25 90H696q-11 0-14 12c-12 39-77 39-89 0q-2-12-14-12Z
+      M554 353c53-43 130 14 225-18q4 0 1 3c-61 46-157-16-225 17q-2 0-1-2Z
+      M564 387c58-40 125 9 191-15q4 0 1 3c-41 37-129-13-190 14q-4 1-2-2Z"/>
+    <path d="M450 358h-15q-20 0-25 15q-21 51 15 51m428-71q14 3 19 18q19 48-15 48" fill="none" stroke="#fff5da" stroke-width="12"/>
+    <path d="M411 374c-27 59 9 53 8 135v88q0 46 47 46h343q48 0 48-46v-88c0-80 35-78 8-132M402 399q-5 25 23 25h155c15 58 100 58 116 0h154q27 0 23-25" fill="none" stroke="#fff5da" stroke-width="16" stroke-linejoin="round"/>
+    <g fill="#efbb50">
+      <path d="M639 602c-24-26-55-43-55-69 0-33 38-40 55-10 17-30 55-23 55 10 0 26-32 43-55 69Z"/>
+      <path d="M569 567q-10-6-18-5-28 16-42 12 13-22 42-19l-24-8q-28 10-49-3 20-17 49 0l23 8q-32-16-37-34 29 5 43 38Z"/>
+      <path d="M709 567q10-6 18-5 28 16 42 12-13-22-42-19l24-8q28 10 49-3-20-17-49 0l-23 8q32-16 37-34-29 5-43 38Z"/>
+    </g>
   </g>
-</svg> 
+</svg>

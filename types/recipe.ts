@@ -60,3 +60,5 @@ export interface MultiImageAnalysisResponse {
   processingTime: number;
   imageCount?: number;
 }
+
+export type RecipeSummary = Pick<Recipe, "id" | "slug" | "title" | "description" | "image" | "category">;

@@ -1,0 +1,18 @@
+.notice {
+  max-width: 50rem;
+  margin: auto;
+  text-align: center;
+}
+.notice h1 {
+  font: 700 clamp(1.8rem, 4vw, 2.5rem) var(--book-text);
+}
+.notice p {
+  margin: 0.7rem auto 1rem;
+  max-width: 38ch;
+}
+.notice section a {
+  display: block;
+  margin: 1rem auto;
+  color: var(--wine);
+  text-decoration: underline;
+}
