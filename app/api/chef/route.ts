@@ -1,12 +1,17 @@
-import { NextRequest } from "next/server";
+import type { NextRequest } from "next/server";
 import OpenAI from "openai";
-
-const openai = new OpenAI({
-  apiKey: process.env.OPENAI_API_KEY,
-});
+import { getCurrentUser } from "@/lib/auth-helpers";
 
 export async function POST(req: NextRequest) {
   try {
+    const user = await getCurrentUser();
+    if (!user || user.is_anonymous) {
+      return new Response("Sign in to chat with Chef Milo.", { status: 401 });
+    }
+
+    const openai = new OpenAI({
+      apiKey: process.env.OPENAI_API_KEY,
+    });
     const { message, conversationHistory = [] } = await req.json();
 
     // Build messages array with system message, conversation history, and current message

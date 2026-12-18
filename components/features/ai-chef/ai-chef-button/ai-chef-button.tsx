@@ -3,15 +3,18 @@ import Image from "next/image";
 import styles from "./ai-chef-button.module.css";
 
 interface Props {
-  onClick: () => void;
+  onClick: React.MouseEventHandler<HTMLButtonElement>;
+  disabled?: boolean;
 }
 
 export const AIChefButton = forwardRef<HTMLButtonElement, Props>(
-  ({ onClick }, ref) => {
+  ({ onClick, disabled }, ref) => {
     return (
       <button
         ref={ref}
+        type="button"
         onClick={onClick}
+        disabled={disabled}
         className={styles.chefButton}
         aria-label="Chat with Chef Milo"
         title="Chat with Chef Milo"

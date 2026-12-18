@@ -147,7 +147,7 @@ The Recipe Room includes an AI-powered feature that can automatically extract re
 
 ### AI Chef Assistant
 
-Chat with Chef Milo, your virtual cooking assistant! Get help with:
+Sign in to chat with Chef Milo, your virtual cooking assistant! Get help with:
 
 - Cooking techniques and step-by-step instructions
 - Ingredient substitutions and measurements
@@ -198,7 +198,8 @@ Chat with Chef Milo, your virtual cooking assistant! Get help with:
 
 ### AI Chef Assistant
 
-- Click the floating chef button to open the chat interface
+- Sign in and select Chef Milo to open the chat interface
+- Guests who select Chef Milo receive a sign-in notification instead of opening the chat
 - Ask any cooking-related questions
 - Get personalized advice and recommendations
 - Close the chat when you're done
@@ -306,6 +307,7 @@ The application integrates with OpenAI's GPT-4 for two main features:
 
 ### AI Chef Assistant (GPT-4)
 
+- Requires a signed-in account for chat and saved conversation history
 - Provides cooking advice and techniques
 - Answers questions about ingredients and substitutions
 - Offers meal planning suggestions

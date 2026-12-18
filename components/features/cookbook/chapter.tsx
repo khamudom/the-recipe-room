@@ -84,7 +84,7 @@ export function Chapter({
 }
 
 export function BookNavigation() {
-  const { user } = useAuth();
+  const { user, loading } = useAuth();
   const { setOpen } = useChef();
   const path = usePathname();
   if (isStandalonePage(path)) return null;
@@ -118,7 +118,7 @@ export function BookNavigation() {
         <CirclePlus />
         Add Recipe
       </Link>
-      <button onClick={() => setOpen(true)}>
+      <button type="button" disabled={loading} onClick={(event) => setOpen(true, event.currentTarget)}>
         <ChefHat />
         Chef Milo
       </button>

@@ -15,7 +15,6 @@ import { Button, Textarea } from "@khamudom/lumen-ui-react";
 import { sendMessageToAIStream } from "../utils/openai";
 import {
   loadHistory,
-  saveGuestChat,
   appendMessages,
   readChat,
   summarize,
@@ -43,7 +42,6 @@ interface Props {
 }
 
 export function AIChefChatWindow({ owner, onClose, buttonRef }: Props) {
-  const guest = owner === "guest";
   const [chats, setChats] = useState<Summary[]>([]);
   const [active, setActive] = useState<Chat>();
   const activeId = active?.id;
@@ -74,8 +72,7 @@ export function AIChefChatWindow({ owner, onClose, buttonRef }: Props) {
     const chat = { id, updatedAt: Date.now(), messages };
     setActive(chat);
     try {
-      if (guest) saveGuestChat(chat);
-      else await appendMessages(owner, chat, saved.current);
+      await appendMessages(owner, chat, saved.current);
       saved.current = messages.length;
       setChats((previous) => [
         summarize(chat),
@@ -84,9 +81,7 @@ export function AIChefChatWindow({ owner, onClose, buttonRef }: Props) {
       setWarning("");
     } catch {
       setWarning(
-        guest
-          ? "Couldn’t save this chat. Check your browser storage."
-          : "Changes haven’t been saved to your account. Check your connection or reopen the chat from History.",
+        "Changes haven’t been saved to your account. Check your connection or reopen the chat from History.",
       );
     }
   }
@@ -134,11 +129,7 @@ export function AIChefChatWindow({ owner, onClose, buttonRef }: Props) {
 
   async function removeChat(id: string) {
     if (
-      !window.confirm(
-        guest
-          ? "Delete this chat from this browser?"
-          : "Delete this chat from your account on all devices?",
-      )
+      !window.confirm("Delete this chat from your account on all devices?")
     )
       return;
     setBusy(true);
@@ -333,9 +324,7 @@ export function AIChefChatWindow({ owner, onClose, buttonRef }: Props) {
           </div>
           <p className={styles.notice}>
             {chats.length
-              ? guest
-                ? "Saved in this browser"
-                : "Saved to your account"
+              ? "Saved to your account"
               : "Your chats will appear here after you send a message."}
           </p>
           <div className={styles.list}>
