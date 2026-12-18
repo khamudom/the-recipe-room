@@ -53,10 +53,6 @@ function localHistory(owner: string) {
   return { chats, failed };
 }
 
-export function saveGuestChat(chat: Chat) {
-  localStorage.setItem(prefix("guest") + chat.id, JSON.stringify(chat));
-}
-
 function removeLocalChat(owner: string, id: string) {
   localStorage.removeItem(prefix(owner) + id);
 }
@@ -88,14 +84,6 @@ export async function appendMessages(
 
 const pageSize = 100;
 export async function readChat(owner: string, summary: Summary): Promise<Chat> {
-  if (owner === "guest") {
-    const chat = localHistory(owner).chats.find(
-      (item) => item.id === summary.id
-    );
-    if (!chat) throw new Error("Chat unavailable");
-    return chat;
-  }
-
   const messages: Message[] = [];
   while (true) {
     const { data, error } = await supabase
@@ -119,7 +107,6 @@ export async function readChat(owner: string, summary: Summary): Promise<Chat> {
 }
 
 export async function listChats(owner: string): Promise<Summary[]> {
-  if (owner === "guest") return localHistory(owner).chats.map(summarize);
   const chats: Summary[] = [];
   while (true) {
     const { data, error } = await supabase
@@ -143,8 +130,6 @@ export async function listChats(owner: string): Promise<Summary[]> {
 
 export async function loadHistory(owner: string) {
   const local = localHistory(owner);
-  if (owner === "guest")
-    return { chats: local.chats.map(summarize), failed: local.failed };
   let failed = local.failed;
   for (const chat of local.chats) {
     try {
@@ -172,7 +157,6 @@ export async function loadHistory(owner: string) {
 }
 
 export async function deleteChat(owner: string, id: string) {
-  if (owner === "guest") return removeLocalChat(owner, id);
   const { error } = await supabase
     .from("chat_sessions")
     .delete()

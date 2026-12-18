@@ -36,7 +36,7 @@ No standalone library, favorites, collections, settings, assistant, journal or c
 - **Reads and writes.** Most pages use `hooks/use-recipes-query.ts` → `lib/database.ts` directly via Supabase. Keep `lib/recipe-keys.ts`, mutation invalidations, count refresh, sign-out clear and sign-in/update invalidation. Default cache freshness is five minutes with ten-minute garbage collection. Search covers title, description, category and both legacy and grouped ingredient paths. Check search results across identities.
 - **Form.** Required title and category, description, cover upload/preview/removal, free-text prep, cook and servings, named ingredient and instruction groups with add/remove rows and groups. Empty entries are filtered. Preserve flattened arrays alongside grouped tables and fallback rendering for older records. Preserve admin-only featured toggle and numeric order, and existing admin ID checks. Local state only, no durable recipe drafts found.
 - **Analysis.** New recipes allow file selection or drag/drop, multi-image preview/removal, progress, cancel, errors and review in the editor. The analyzer attempts to store the first scan as the image. Distinguish source scans from dish photography. Keep correction possible before saving. Current progress messages are timed estimates.
-- **Chef.** Lazy floating overlay for guests and members. Fresh session per opening, maximize/restore, close, new conversation, history selection, deletion, save retry, warnings, Markdown messages and streamed text. Keep pending responses with their original chat. Guest data uses browser storage. Preserve owner-specific browser history import and the `chef-gusto:v1:` namespace, Supabase `chat_sessions`, `chat_messages`, owner policies and `append_chef_messages`. Chat receives conversation text and has no cookbook tools.
+- **Chef.** Lazy chat overlay for signed-in members only. Guests receive a sign-in notification without opening the window. Fresh session per opening, maximize/restore, close, new conversation, history selection, deletion, save retry, warnings, Markdown messages and streamed text. Keep pending responses with their original chat. Preserve owner-specific browser history import and the `chef-gusto:v1:` namespace, Supabase `chat_sessions`, `chat_messages`, owner policies and `append_chef_messages`. Chat receives conversation text and has no cookbook tools.
 
 ## All seven API routes
 
@@ -48,7 +48,7 @@ No standalone library, favorites, collections, settings, assistant, journal or c
 | `/api/upload-image` | Authenticated multipart POST file, 20 MB limit, public URL and path in recipe-images storage. DELETE accepts JSON path. Keep legacy base64 display. |
 | `/api/analyze-recipe` | POST imageData string or array, GPT-4o extraction, multi-image combination and structured recipe response. |
 | `/api/extract-recipe-url` | POST url, fetch page and extract with GPT-4o. URLRecipeExtractor exists but its RecipeForm integration is commented out. Keep dormant. |
-| `/api/chef` | POST message and conversationHistory, OpenAI GPT-4o streaming plain text. Keep the provider and wire format. |
+| `/api/chef` | Authenticated POST message and conversationHistory (401 for guests), OpenAI GPT-4o streaming plain text. Keep the provider and wire format. |
 
 ## Rendering and deployment
 

@@ -24,13 +24,18 @@ export function AIChefWidget() {
   const buttonRef = useRef<HTMLButtonElement>(null);
 
   const handleCloseChat = useCallback(() => setOpen(false), [setOpen]);
+  const canShowChat = isChatOpen && !loading && !!user && !user.is_anonymous;
 
   return (
     <>
       {standalone && (
-        <AIChefButton ref={buttonRef} onClick={() => setOpen(!isChatOpen)} />
+        <AIChefButton
+          ref={buttonRef}
+          onClick={(event) => setOpen(!isChatOpen, event.currentTarget)}
+          disabled={loading}
+        />
       )}
-      {isChatOpen && (
+      {canShowChat && (
         <div
           className="ai-chef-overlay"
           onClick={handleCloseChat}
@@ -48,10 +53,10 @@ export function AIChefWidget() {
         />
       )}
       {/* Each opening gets fresh state while pending replies save to their original chat. */}
-      {isChatOpen && !loading && (
+      {canShowChat && (
         <AIChefChatWindow
-          key={user?.id ?? "guest"}
-          owner={user?.id ?? "guest"}
+          key={user.id}
+          owner={user.id}
           onClose={handleCloseChat}
           buttonRef={buttonRef}
         />
