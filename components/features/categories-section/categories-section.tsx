@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useState } from "react";
+import { useAuth } from "@/lib/auth-context";
 import { useRouter } from "next/navigation";
 import { CATEGORIES, CATEGORY_ICONS, CATEGORY_SLUGS } from "@/lib/constants";
 import {
@@ -38,7 +39,8 @@ export function CategoriesSection({
 }: CategoriesSectionProps) {
   const router = useRouter();
   const queryClient = useQueryClient();
-  const { data: categoryCounts = {}, isLoading } = useCategoryCounts();
+  const { user } = useAuth();
+  const { data: categoryCounts = {}, isLoading, isError } = useCategoryCounts();
   const [loadingCategory, setLoadingCategory] = useState<string | null>(null);
 
   const handleCategoryClick = useCallback(
@@ -50,7 +52,7 @@ export function CategoriesSection({
       const slug = CATEGORY_SLUGS[category as keyof typeof CATEGORY_SLUGS];
       router.push(`/category/${slug}`);
     },
-    [router]
+    [router],
   );
 
   const handleCategoryHover = useCallback(
@@ -67,13 +69,13 @@ export function CategoriesSection({
         gcTime: 10 * 60 * 1000,
       });
     },
-    [queryClient]
+    [queryClient],
   );
 
   return (
     <section id="categories" className={styles.categoriesSection}>
       <h2 className={`${styles.sectionTitle} section-header`}>{title}</h2>
-      <div className={styles.decorativeLine}></div>
+
       <div className={styles.categoriesGrid}>
         {CATEGORIES.map((category) => {
           const IconComponent =
@@ -96,19 +98,17 @@ export function CategoriesSection({
               disabled={isCardLoading}
             >
               <IconComponent
-                className={`${styles.categoryIcon} ${
-                  isCardLoading ? styles.loadingIcon : ""
-                }`}
+                aria-hidden="true"
+                className={styles.categoryIcon}
               />
               <span className={styles.categoryTitle}>{category}</span>
               <span className={`${styles.categoryCount} card-meta`}>
-                {isLoading ? "..." : `${count} recipe${count === 1 ? "" : "s"}`}
+                {isError
+                  ? ""
+                  : isLoading
+                    ? "..."
+                    : `${count} ${user ? "of yours" : count === 1 ? "recipe" : "recipes"}`}
               </span>
-              {isCardLoading && (
-                <div className={styles.loadingOverlay}>
-                  <div className={styles.loadingSpinner}></div>
-                </div>
-              )}
             </button>
           );
         })}

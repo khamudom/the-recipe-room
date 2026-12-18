@@ -1,0 +1,32 @@
+.brand {
+  text-align: center;
+  color: var(--cream);
+  text-shadow: 0 2px 5px var(--wine-deep);
+  font-size: var(--mast-size, clamp(1.85rem, 9.3vw, 5.5rem));
+}
+.name {
+  margin: 0 auto;
+  width: 2.9em;
+  max-width: 100%;
+  font-size: inherit;
+  filter: drop-shadow(0 2px 3px #41000980);
+}
+.name img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.brand p {
+  font: italic 600 max(0.94rem, 0.395em) / 1.04 var(--book-title);
+}
+@media (min-width: 900px) {
+  .brand {
+    font-size: var(--mast-size, clamp(4rem, 6.6vw, 5.65rem));
+  }
+  .brand p {
+    font-size: 0.35em;
+  }
+  .brand br {
+    display: none;
+  }
+}

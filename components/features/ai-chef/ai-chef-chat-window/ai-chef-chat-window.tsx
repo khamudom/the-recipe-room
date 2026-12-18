@@ -1,3 +1,4 @@
+import Image from "next/image";
 import React, { useState, useRef, useEffect, RefObject } from "react";
 import {
   X,
@@ -58,6 +59,15 @@ export function AIChefChatWindow({ owner, onClose, buttonRef }: Props) {
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
+  useEffect(() => {
+    const previous = document.activeElement;
+    textareaRef.current?.focus();
+    return () => {
+      if (previous instanceof HTMLElement)
+        previous.focus({ preventScroll: true });
+    };
+  }, []);
+
   const messages = active?.messages ?? [];
 
   async function updateChat(id: string, messages: Message[]) {
@@ -76,7 +86,7 @@ export function AIChefChatWindow({ owner, onClose, buttonRef }: Props) {
       setWarning(
         guest
           ? "Couldn’t save this chat. Check your browser storage."
-          : "Changes haven’t been saved to your account. Check your connection or reopen the chat from History."
+          : "Changes haven’t been saved to your account. Check your connection or reopen the chat from History.",
       );
     }
   }
@@ -89,7 +99,9 @@ export function AIChefChatWindow({ owner, onClose, buttonRef }: Props) {
       setChats(history.chats);
       if (saved.current === messages.length) {
         setWarning(
-          history.failed ? "Some browser chats could not be loaded or imported." : ""
+          history.failed
+            ? "Some browser chats could not be loaded or imported."
+            : "",
         );
       }
     } catch {
@@ -125,7 +137,7 @@ export function AIChefChatWindow({ owner, onClose, buttonRef }: Props) {
       !window.confirm(
         guest
           ? "Delete this chat from this browser?"
-          : "Delete this chat from your account on all devices?"
+          : "Delete this chat from your account on all devices?",
       )
     )
       return;
@@ -226,7 +238,7 @@ export function AIChefChatWindow({ owner, onClose, buttonRef }: Props) {
       await updateChat(id, [...pending, { sender: "ai", text: fullResponse }]);
     } catch (error) {
       console.error("Error sending message:", error);
-      setWarning("Chef Gusto couldn’t reply. Please try again.");
+      setWarning("Chef Milo couldn’t reply. Please try again.");
     } finally {
       setStreamingMessage("");
       setLoading(false);
@@ -247,10 +259,29 @@ export function AIChefChatWindow({ owner, onClose, buttonRef }: Props) {
   return (
     <div
       className={`${styles.chatWindow} ${isMaximized ? styles.maximized : ""}`}
+      role="dialog"
+      aria-modal="true"
+      aria-label="Chef Milo’s Kitchen"
+      onKeyDown={(event) => {
+        if (event.key === "Escape") onClose();
+        if (event.key !== "Tab") return;
+        const controls = event.currentTarget.querySelectorAll<HTMLElement>(
+          "button:enabled, textarea:enabled, a[href]",
+        );
+        const first = controls[0];
+        const last = controls[controls.length - 1];
+        if (event.shiftKey && event.target === first) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && event.target === last) {
+          event.preventDefault();
+          first.focus();
+        }
+      }}
       ref={chatWindowRef}
     >
       <div className={styles.header}>
-        <h3>Chef Gusto&apos;s Kitchen Chat</h3>
+        <h3>Chef Milo&apos;s Kitchen</h3>
         <div className={styles.headerActions}>
           <Button
             variant="ghost"
@@ -291,9 +322,7 @@ export function AIChefChatWindow({ owner, onClose, buttonRef }: Props) {
         </p>
       )}
       {busy ? (
-        <p role="status" className={styles.notice}>
-          Loading chats…
-        </p>
+        <LoadingSpinner label="Loading chats…" />
       ) : showHistory ? (
         <section className={styles.history} aria-label="Chat history">
           <div className={styles.actions}>
@@ -351,6 +380,34 @@ export function AIChefChatWindow({ owner, onClose, buttonRef }: Props) {
       ) : (
         <>
           <div className={styles.messages}>
+            {!messages.length && (
+              <div className={styles.introduction}>
+                <Image
+                  src="/assets/cookbook/milo.webp"
+                  width={84}
+                  height={84}
+                  alt=""
+                />
+                <p>Welcome to my kitchen! What shall we cook today?</p>
+                <div className={styles.prompts}>
+                  {[
+                    "Help me plan dinner",
+                    "Suggest a substitution",
+                    "Explain a cooking technique",
+                  ].map((prompt) => (
+                    <button
+                      key={prompt}
+                      onClick={() => {
+                        setInput(prompt + ": ");
+                        textareaRef.current?.focus();
+                      }}
+                    >
+                      {prompt}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
             {messages.map((msg, index) => (
               <AIChefMessage key={index} sender={msg.sender} text={msg.text} />
             ))}
@@ -365,7 +422,7 @@ export function AIChefChatWindow({ owner, onClose, buttonRef }: Props) {
               <div className={styles.loadingContainer}>
                 <LoadingSpinner
                   size="medium"
-                  text="Chef is thinking..."
+                  label="Chef is thinking..."
                   centered={false}
                   animationPath="/assets/lottie/chat-bubble/Animation - 1751394047556.json"
                 />
@@ -387,7 +444,7 @@ export function AIChefChatWindow({ owner, onClose, buttonRef }: Props) {
               placeholder="How can I help?"
               className={styles.input}
               rows={1}
-              aria-label="Message Chef Gusto"
+              aria-label="Message Chef Milo"
             />
             <div className={styles.actions}>
               <Button variant="ghost" disabled={loading} onClick={openHistory}>

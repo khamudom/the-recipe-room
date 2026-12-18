@@ -2,7 +2,8 @@
 
 import { useCallback, useState } from "react";
 import { useRouter, useParams, useSearchParams } from "next/navigation";
-import { AlertDialog, Button } from "@khamudom/lumen-ui-react";
+import { Notice } from "@/components/features/cookbook/notice";
+import { AlertDialog } from "@khamudom/lumen-ui-react";
 import { RecipeDetail } from "@/components/features/recipe/recipe-detail/recipe-detail";
 import { ErrorBoundary } from "@/components/ui/error-boundary/error-boundary";
 import { LoadingSpinner } from "@/components/ui/loading-spinner/loading-spinner";
@@ -52,29 +53,18 @@ function RecipeDetailContent() {
     }
   }, [router, searchParams]);
 
-  if (isLoading) {
+  if (isLoading)
     return (
-      <div style={{ padding: "10%" }}>
+      <div className="book-page">
         <LoadingSpinner />
       </div>
     );
-  }
-
-  if (error) {
+  if (error || !recipe)
     return (
-      <div
-        style={{
-          padding: "2rem",
-          textAlign: "center",
-          maxWidth: "400px",
-          margin: "0 auto",
-        }}
-      >
-        <p>Failed to load recipe. Please try again.</p>
-        <Button onClick={handleBack}>Back to Recipes</Button>
-      </div>
+      <Notice title="Recipe unavailable">
+        This recipe couldn’t be found or is no longer available.
+      </Notice>
     );
-  }
 
   return (
     recipe && (

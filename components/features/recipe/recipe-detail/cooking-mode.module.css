@@ -1,0 +1,322 @@
+.mode {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(100%, 64rem);
+  height: min(100dvh, 60rem);
+  max-width: 100%;
+  max-height: 100dvh;
+  border: 1px solid var(--foil);
+  padding: 0;
+  background: var(--page-texture);
+  color: var(--ink);
+  overflow: hidden;
+  overscroll-behavior: contain;
+  font: 1.125rem/1.35 var(--book-text);
+  overflow-wrap: anywhere;
+}
+.mode[open] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+.mode::backdrop {
+  background: #260812db;
+}
+.mode button,
+.mode summary,
+.mode label {
+  cursor: pointer;
+}
+.bar,
+.footer,
+.progress,
+.list summary,
+.step h3,
+.mode button,
+.progress label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+}
+.bar {
+  position: relative;
+  background: var(--binding);
+  padding: calc(0.4rem + env(safe-area-inset-top)) 0 0.25rem;
+  --mast-size: clamp(1.65rem, 5vw, 2.2rem);
+  border-bottom: 2px solid var(--foil);
+}
+.bar button,
+.footer button:first-child,
+.done > button:not(:global(.book-action)) {
+  color: var(--wine);
+  background: transparent;
+  border: 1px solid var(--gold);
+  border-radius: 2rem;
+  font: 600 1.1rem var(--book-text);
+  min-height: 44px;
+  padding: 0.45rem 1rem;
+}
+.bar button {
+  position: absolute;
+  right: 3%;
+  color: var(--cream);
+  border-color: var(--foil);
+  width: 44px;
+  padding: 0;
+}
+.scroll {
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.banner {
+  position: relative;
+  isolation: isolate;
+  min-height: clamp(9rem, 32vw, 14rem);
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  background: var(--wine-deep);
+}
+.banner > img:first-child {
+  object-fit: cover;
+  z-index: -2;
+}
+.banner::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(
+    90deg,
+    transparent 4%,
+    #32030755 30%,
+    #400511e8 62%,
+    #510714ef
+  );
+}
+.milo {
+  position: absolute;
+  bottom: 0;
+  left: 1%;
+  max-height: 97%;
+  width: 46%;
+  object-fit: contain;
+  object-position: left bottom;
+  height: auto;
+}
+.banner > div {
+  width: 56%;
+  padding: 1.2rem 4% 2rem 0;
+  text-align: center;
+  color: var(--cream);
+}
+.mode .banner h2 {
+  color: var(--cream);
+  font: italic 700 clamp(1.55rem, 4.6vw, 3rem) / 1 var(--book-title);
+  text-shadow: 0 2px 4px #300;
+  text-wrap: balance;
+}
+.banner span {
+  display: block;
+  color: var(--foil);
+  margin-top: 0.4rem;
+}
+.paper {
+  position: relative;
+  background: var(--page-texture);
+  border-radius: 2rem 2rem 0 0;
+  border-top: 2px solid var(--foil);
+  margin-top: -1.1rem;
+  padding: 0.75rem var(--book-gutter) 2rem;
+}
+.progress {
+  justify-content: space-between;
+  gap: 0.25rem;
+}
+.mode .progress h2,
+.mode .done h2 {
+  font: italic 700 clamp(1.7rem, 5vw, 2.5rem) / 1.1 var(--book-title);
+  color: var(--wine);
+  outline: none;
+  box-shadow: none;
+}
+.progress label {
+  position: relative;
+  min-height: 44px;
+  padding: 0 0.45rem;
+}
+.progress label:focus-within {
+  outline: var(--book-focus);
+}
+.mode .progress select {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+  height: 100%;
+}
+.mode progress {
+  display: block;
+  width: 100%;
+  height: 0.5rem;
+  border: none;
+  border-radius: 1rem;
+  background: #efd6b3;
+  accent-color: var(--wine);
+  overflow: hidden;
+  margin: 0.35rem 0 1.25rem;
+}
+.mode progress::-webkit-progress-bar {
+  background: #efd6b3;
+}
+.mode progress::-webkit-progress-value {
+  background: var(--binding);
+  border-radius: 1rem;
+}
+.pages {
+  display: grid;
+  gap: var(--book-gap);
+  align-items: start;
+}
+.step h3,
+.list summary {
+  justify-content: start;
+  color: var(--wine);
+  font: 700 1.4rem var(--book-text);
+}
+.step h3 svg {
+  flex-shrink: 0;
+}
+.step p {
+  font: 500 clamp(1.5rem, 3.3vw, 2.05rem) / 1.33 var(--book-text);
+  white-space: pre-line;
+  margin: 0.7rem 0;
+}
+.next {
+  border-top: 1px solid #cca068;
+  padding-top: 0.8rem;
+  margin-top: 1.2rem;
+  color: #664432;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.next strong {
+  color: var(--wine);
+  margin-right: 0.5rem;
+}
+.list summary {
+  min-height: 44px;
+}
+.list summary span {
+  margin-left: auto;
+  font-size: 1rem;
+}
+.list summary::after {
+  content: "+";
+}
+.list[open] summary::after {
+  content: "−";
+}
+.list ul {
+  list-style: none;
+  padding: 0;
+}
+.list h3 {
+  color: var(--wine);
+  margin-top: 0.55rem;
+}
+.list label {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  padding: 0.65rem 0;
+  min-height: 44px;
+}
+.list input {
+  width: 1.25rem;
+  height: 1.25rem;
+  flex-shrink: 0;
+  accent-color: var(--wine);
+}
+.list input:checked + span {
+  text-decoration: line-through;
+  color: #755642;
+}
+.footer {
+  gap: clamp(0.55rem, 3vw, 2rem);
+  border-top: 1px solid #debc87;
+  background: var(--raised-paper);
+  padding: 0.85rem 0.5rem calc(0.85rem + env(safe-area-inset-bottom));
+}
+.footer button[type="button"] {
+  min-height: 50px;
+  min-width: 30%;
+  padding-inline: clamp(0.6rem, 3vw, 2rem);
+}
+.done {
+  max-width: 30rem;
+  margin: auto;
+  text-align: center;
+}
+.done > button {
+  margin-inline: auto;
+}
+.done > svg {
+  color: var(--gold);
+  width: 4rem;
+}
+.done p,
+.done form {
+  margin: 0.8rem 0;
+}
+.done form {
+  text-align: left;
+}
+.done form strong {
+  display: none;
+}
+.done form button[type="submit"] {
+  width: 100%;
+}
+@media (min-width: 760px) {
+  .mode {
+    border-radius: 1.5rem;
+    height: min(94dvh, 58rem);
+    width: min(94vw, 64rem);
+  }
+  .pages:has(.list) {
+    grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+  }
+}
+@media (max-width: 370px) {
+  .footer button[type="button"] {
+    font-size: 1rem;
+    gap: 0.15rem;
+  }
+}
+@media (min-width: 760px) and (max-height: 900px) {
+  .banner {
+    min-height: 21dvh;
+  }
+  .bar {
+    --mast-size: 1.6rem;
+  }
+}
+@media (max-height: 540px) {
+  .banner {
+    display: none;
+  }
+  .paper {
+    margin: 0;
+    border: none;
+  }
+  .bar {
+    --mast-size: 1.35rem;
+  }
+  .footer {
+    padding-block: 0.3rem;
+  }
+}

@@ -1,5 +1,6 @@
 "use client";
 
+import { LoadingSpinner } from "@/components/ui/loading-spinner/loading-spinner";
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "../../../lib/auth-context";
@@ -32,7 +33,7 @@ export function ProtectedRoute({ children, fallback }: ProtectedRouteProps) {
           color: "var(--primary-color)",
         }}
       >
-        Loading...
+        <LoadingSpinner />
       </div>
     );
   }

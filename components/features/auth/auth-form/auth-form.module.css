@@ -1,131 +1,48 @@
 .container {
-  max-width: 400px;
-  margin: 0 auto;
-  padding: 2rem;
-  background: #f8f6f1;
-  border: 2px solid var(--primary-color);
-  border-radius: 8px;
-  box-shadow: 0 4px 8px rgba(139, 69, 19, 0.2);
+  text-align: left;
 }
-
-.title {
-  text-align: center;
-  color: var(--primary-color);
-  margin-bottom: 1.5rem;
-}
-
 .form {
-  display: flex;
-  flex-direction: column;
+  display: grid;
   gap: 1rem;
 }
-
 .field {
   position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
 }
-
-.label {
-  color: var(--primary-color);
-  font-weight: 600;
-  font-size: 0.9rem;
-}
-
-.input {
-  padding: 0.75rem;
-  border: 2px solid #d2b48c;
-  border-radius: var(--radius-small);
-  background: #fff;
-  font-size: 1rem;
-  transition: border-color 0.2s ease;
-  color: var(--primary-color);
-  width: 100%;
-}
-
-.input:focus {
-  outline: none;
-  border-color: var(--primary-color);
-  box-shadow: 0 0 0 2px rgba(139, 69, 19, 0.1);
-}
-
-.button {
-  margin-top: 0.5rem;
-}
-
-.error {
-  padding: 0.75rem;
-  background: #fee;
-  border: 1px solid #fcc;
-  border-radius: var(--radius-small);
-  color: #c33;
-  font-size: 0.9rem;
-}
-
-.message {
-  padding: 0.75rem;
-  background: #efe;
-  border: 1px solid #cfc;
-  border-radius: var(--radius-small);
-  color: #363;
-  font-size: 0.9rem;
-}
-
-.passwordField {
-  position: relative;
-}
-
-.passwordInput {
+.container .field input {
   padding-right: 3rem;
 }
-
 .eyeButton {
+  cursor: pointer;
+  display: grid;
+  place-items: center;
   position: absolute;
-  right: 0.75rem;
-  bottom: 0.6rem;
+  bottom: 0;
+  right: 0;
+  width: 44px;
+  height: 44px;
+  color: var(--wine);
   background: none;
   border: none;
-  cursor: pointer;
-  color: var(--primary-color);
-  padding: 0.25rem;
-  border-radius: var(--radius-small);
-  transition: color 0.2s ease;
 }
-
-.eyeButton:hover {
-  color: #a0522d;
-}
-
-.eyeButton:focus {
-  outline: none;
-  box-shadow: 0 0 0 2px rgba(139, 69, 19, 0.1);
-}
-
-.links {
-  margin-top: 1.5rem;
+.links,
+.guestSection {
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
   align-items: center;
+  margin-top: 0.6rem;
 }
-
 .guestSection {
-  margin-top: 1rem;
-  padding-top: 1rem;
-  border-top: 1px solid #d2b48c;
-  display: flex;
-  justify-content: center;
+  border-top: 1px solid var(--foil);
+  padding-top: 0.5rem;
 }
-
-.guestButton {
-  color: var(--primary-color);
-  font-weight: 500;
-  text-decoration: none;
-  transition: color 0.2s ease;
+.links button,
+.guestSection button {
+  font: 600 1.05rem var(--book-text);
+  color: var(--wine);
+  min-height: 40px;
+  white-space: normal;
 }
-
-.guestButton:hover {
-  color: #a0522d;
+.links button:hover,
+.guestSection button:hover {
   text-decoration: underline;
 }

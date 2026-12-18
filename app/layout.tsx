@@ -1,54 +1,57 @@
 import type React from "react";
 import type { Metadata } from "next";
-import {
-  Playfair_Display,
-  Crimson_Text,
-  Cormorant_Garamond,
-  EB_Garamond,
-} from "next/font/google";
+import localFont from "next/font/local";
+import { ChefProvider } from "@/components/features/ai-chef/chef-context";
 import "./globals.css";
 import { AuthProvider } from "../lib/auth-context";
 import { ExposeSupabase } from "@/components/dev/ExposeSupabase";
 import { ReactQueryProvider } from "@/components/providers/ReactQueryProvider";
 import { LumenProvider } from "@/components/providers/LumenProvider";
+import { BookNavigation } from "@/components/features/cookbook/chapter";
 import { PageTransition } from "@/components/ui/page-transition/page-transition";
 import { ServiceWorkerUpdateHandler } from "@/components/ui/service-worker-update-handler/service-worker-update-handler";
 import { LazyAIChefWidget } from "@/components/features/ai-chef/lazy-ai-chef-widget";
 import { OverlayScrollLock } from "@/components/providers/overlay-scroll-lock";
 
-const playfair = Playfair_Display({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800", "900"],
+const playfair = localFont({
+  src: "./fonts/playfair-display-latin-wght-normal.woff2",
+  weight: "400 900",
   variable: "--font-playfair",
-  display: "swap",
 });
 
-const crimson = Crimson_Text({
-  subsets: ["latin"],
-  weight: ["400", "600", "700"],
+const crimson = localFont({
+  src: [
+    { path: "./fonts/crimson-text-latin-400-normal.woff2", weight: "400" },
+    { path: "./fonts/crimson-text-latin-600-normal.woff2", weight: "600" },
+    { path: "./fonts/crimson-text-latin-700-normal.woff2", weight: "700" },
+  ],
   variable: "--font-crimson",
-  display: "swap",
 });
 
-const cormorant = Cormorant_Garamond({
-  subsets: ["latin"],
-  weight: ["300", "400", "500", "600", "700"],
+const cormorant = localFont({
+  src: [
+    {
+      path: "./fonts/cormorant-garamond-latin-wght-normal.woff2",
+      weight: "300 700",
+    },
+    {
+      path: "./fonts/cormorant-garamond-latin-wght-italic.woff2",
+      weight: "300 700",
+      style: "italic",
+    },
+  ],
   variable: "--font-cormorant",
-  display: "swap",
-});
-
-const ebGaramond = EB_Garamond({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
-  variable: "--font-eb-garamond",
-  display: "swap",
 });
 
 export const metadata: Metadata = {
   title: "The Recipe Room",
-  description: "A vintage-style recipe collection app",
+  description: "Your personal cookbook for the recipes you love.",
   icons: {
-    icon: "/favrecipebox.webp",
+    icon: [
+      { url: "/icons/favicon-32.png", sizes: "32x32", type: "image/png" },
+      { url: "/favicon.svg", sizes: "any", type: "image/svg+xml" },
+    ],
+    apple: "/icons/apple-icon-180.png",
   },
   manifest: "/manifest.json",
 };
@@ -61,7 +64,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${playfair.variable} ${crimson.variable} ${cormorant.variable} ${ebGaramond.variable}`}
+      className={`${playfair.variable} ${crimson.variable} ${cormorant.variable}`}
     >
       <head>
         <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -73,11 +76,14 @@ export default function RootLayout({
           <LumenProvider>
             <AuthProvider>
               {process.env.NODE_ENV === "development" && <ExposeSupabase />}
-              <PageTransition>
-                <main>{children}</main>
-              </PageTransition>
-              <OverlayScrollLock />
-              <LazyAIChefWidget />
+              <ChefProvider>
+                <PageTransition>
+                  <main>{children}</main>
+                </PageTransition>
+                <OverlayScrollLock />
+                <BookNavigation />
+                <LazyAIChefWidget />
+              </ChefProvider>
               <ServiceWorkerUpdateHandler />
             </AuthProvider>
           </LumenProvider>

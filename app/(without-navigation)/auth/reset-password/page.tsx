@@ -9,7 +9,7 @@ import {
   Input,
 } from "@khamudom/lumen-ui-react";
 import { supabase } from "../../../../lib/supabase";
-import styles from "./reset-password.module.css";
+import styles from "../auth.module.css";
 
 export default function ResetPasswordPage() {
   const router = useRouter();
@@ -59,7 +59,7 @@ export default function ResetPasswordPage() {
   };
 
   return (
-    <div className={styles.container}>
+    <div>
       <div className={styles.content}>
         <h1 className={`${styles.header} auth-header`}>Set New Password</h1>
         <p className={styles.subtitle}>Enter your new password below</p>
@@ -122,7 +122,12 @@ export default function ResetPasswordPage() {
             </Alert>
           )}
 
-          <Button type="submit" loading={loading} fullWidth className={styles.button}>
+          <Button
+            type="submit"
+            loading={loading}
+            fullWidth
+            className={styles.button}
+          >
             {loading ? "Updating..." : "Update Password"}
           </Button>
         </form>

@@ -278,3 +278,65 @@ button.maximizeButton:hover:not(:disabled) {
 .history > button svg {
   margin-inline-end: 0.25rem;
 }
+
+.introduction {
+  text-align: center;
+  padding: 1rem;
+  font: italic 600 1.4rem/1.15 var(--book-title);
+  color: var(--wine);
+}
+
+.introduction img {
+  border: 2px solid var(--foil);
+  border-radius: 50%;
+}
+.chatWindow {
+  background: var(--raised-paper);
+  border: 1px solid var(--gold);
+  height: min(42rem, 78dvh);
+  box-shadow: 0 14px 50px #38180944;
+  overflow: hidden;
+}
+.header {
+  background: var(--binding);
+}
+.header h3 {
+  font: 700 1.38rem var(--book-text);
+}
+.messages {
+  background: var(--page-texture);
+}
+.actions .sendButton {
+  background: var(--binding);
+  border-radius: 2rem;
+  color: var(--cream);
+}
+.prompts {
+  display: flex;
+  justify-content: center;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+  margin-top: 1rem;
+}
+.prompts button {
+  background: var(--raised-paper);
+  color: var(--wine);
+  border: 1px solid var(--gold);
+  border-radius: 2rem;
+  cursor: pointer;
+  padding: 0.45rem 0.9rem;
+  font: 600 1rem var(--book-text);
+}
+.prompts button:hover {
+  background: var(--cream);
+}
+@media (max-width: 768px) {
+  .chatWindow {
+    height: min(82dvh, 42rem);
+    max-height: calc(100dvh - 2rem);
+    bottom: 1rem;
+  }
+  .introduction {
+    padding: 0.25rem;
+  }
+}

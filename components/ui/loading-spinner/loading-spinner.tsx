@@ -1,91 +1,75 @@
 "use client";
 
-import Lottie from "lottie-react";
+import dynamic from "next/dynamic";
 import React, { useEffect, useState } from "react";
 import { lottieCache, LottieAnimationData } from "@/lib/lottie-cache";
 import styles from "./loading-spinner.module.css";
 
+const Lottie = dynamic(() => import("lottie-react"), { ssr: false });
+
 interface LoadingSpinnerProps {
   size?: "small" | "medium" | "large";
-  text?: string;
+  label?: string;
   centered?: boolean;
   animationPath?: string;
 }
 
 export function LoadingSpinner({
   size = "medium",
-  text = "",
+  label = "Loading",
   centered = true,
   animationPath = "/assets/lottie/Animation - 1751255045745.json",
 }: LoadingSpinnerProps) {
-  const [animationData, setAnimationData] = useState<LottieAnimationData | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
+  const [animationData, setAnimationData] =
+    useState<LottieAnimationData | null>(null);
+  const [reduced, setReduced] = useState(false);
 
   useEffect(() => {
-    const loadAnimation = async () => {
-      try {
-        setIsLoading(true);
-        setError(null);
-        
-        // Check if animation is already cached
-        const cached = lottieCache.getCachedAnimation(animationPath);
-        if (cached) {
-          setAnimationData(cached);
-          setIsLoading(false);
-          return;
-        }
+    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const update = () => setReduced(media.matches);
+    update();
+    media.addEventListener("change", update);
+    return () => media.removeEventListener("change", update);
+  }, []);
 
-        // Load and cache the animation
-        const data = await lottieCache.preloadAnimation(animationPath);
-        setAnimationData(data);
-        setIsLoading(false);
-      } catch (err) {
-        console.warn("Failed to load Lottie animation");
-        setError(err instanceof Error ? err.message : "Failed to load animation");
-        setIsLoading(false);
-      }
+  useEffect(() => {
+    if (reduced) return;
+    let active = true;
+    const cached = lottieCache.getCachedAnimation(animationPath);
+    setAnimationData(cached ?? null);
+    if (!cached) {
+      lottieCache.preloadAnimation(animationPath).then(
+        (data) => {
+          if (active) setAnimationData(data);
+        },
+        () => console.warn("Failed to load Lottie animation"),
+      );
+    }
+    return () => {
+      active = false;
     };
+  }, [animationPath, reduced]);
 
-    loadAnimation();
-  }, [animationPath]);
-
-  // Show nothing while loading to prevent flash
-  if (isLoading) {
-    return (
-      <div className={`${styles.container} ${centered ? styles.centered : ""}`}>
-        <div className={`${styles.spinnerContainer} ${styles[size]}`}>
-          {/* Empty div to maintain layout */}
-        </div>
-        {text && <p className={styles.text}>{text}</p>}
-      </div>
-    );
-  }
-
-  // Show error state with fallback spinner
-  if (error) {
-    return (
-      <div className={`${styles.container} ${centered ? styles.centered : ""}`}>
-        <div className={`${styles.spinnerContainer} ${styles[size]}`}>
-          <div className={styles.fallbackSpinner}></div>
-        </div>
-        {text && <p className={styles.text}>{text}</p>}
-      </div>
-    );
-  }
-
-  // Show Lottie animation
   return (
-    <div className={`${styles.container} ${centered ? styles.centered : ""}`}>
-      <div className={`${styles.spinnerContainer} ${styles[size]}`}>
-        <Lottie
-          animationData={animationData}
-          loop={true}
-          autoplay={true}
-          className={styles.animation}
-        />
+    <div
+      role="status"
+      aria-label={label}
+      className={`${styles.container} ${centered ? styles.centered : ""}`}
+    >
+      <div aria-hidden="true" className={`${styles.spinnerContainer} ${styles[size]}`}>
+        {reduced ? (
+          <span className={styles.dots} />
+        ) : animationData ? (
+          <Lottie
+            animationData={animationData}
+            loop
+            autoplay
+            className={styles.animation}
+          />
+        ) : (
+          <div className={styles.fallbackSpinner} />
+        )}
       </div>
-      {text && <p className={styles.text}>{text}</p>}
     </div>
   );
-} 
+}

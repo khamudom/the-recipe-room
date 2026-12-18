@@ -1,0 +1,43 @@
+.content {
+  max-width: 73rem;
+  margin: auto;
+  padding: 1.5rem var(--book-gutter);
+}
+.content h1 {
+  font: italic 700 clamp(2.15rem, 5.5vw, 3.6rem) / 1.07 var(--book-title);
+  text-align: center;
+  color: var(--wine);
+  margin-bottom: 1.2rem;
+}
+.content h1::after {
+  content: "";
+  display: block;
+  width: 6rem;
+  margin: 0.68rem auto 0;
+  height: 0.35rem;
+  border-radius: 50%;
+  border-top: 3px solid var(--gold);
+}
+.grid {
+  margin-top: 1.6rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(17rem, 100%), 1fr));
+  gap: 1.3rem;
+}
+.empty {
+  max-width: 32rem;
+  margin: 2rem auto;
+  text-align: center;
+  padding: 2rem 1rem;
+  background: var(--raised-paper);
+  box-shadow: var(--paper-shadow);
+  border-radius: var(--book-radius);
+}
+.empty > * + * {
+  margin-top: 1rem;
+}
+.empty img {
+  max-width: 100%;
+  height: auto;
+  border-radius: var(--book-radius);
+}

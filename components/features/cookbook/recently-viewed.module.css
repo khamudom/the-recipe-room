@@ -1,0 +1,70 @@
+.preview {
+  border: 1px solid #dfba84;
+  box-shadow:
+    inset 0 0 0 3px #fff7e5,
+    var(--paper-shadow);
+}
+.heading,
+.heading a,
+.empty a {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: var(--wine);
+}
+.heading {
+  margin-bottom: 0.9rem;
+}
+.heading > svg {
+  width: clamp(1.6rem, 4vw, 2.35rem);
+  height: auto;
+  flex: none;
+}
+.heading p {
+  font: italic 1.1rem/1.3 var(--book-text);
+  color: var(--ink);
+}
+.heading a,
+.full button:not([aria-pressed]),
+.empty a {
+  background: transparent;
+  border: 0;
+  color: var(--wine);
+  font: 600 1.08rem var(--book-text);
+  min-height: 44px;
+  cursor: pointer;
+}
+.heading a,
+.heading button {
+  margin-left: auto;
+  flex: none;
+  gap: 0.05rem;
+}
+.heading a:hover,
+.empty a:hover,
+.full button:hover {
+  text-decoration: underline;
+}
+.empty {
+  text-align: center;
+  padding: 1rem 0;
+}
+.empty a {
+  justify-content: center;
+}
+.full .heading {
+  flex-wrap: wrap;
+  text-align: left;
+}
+@media (max-width: 440px) {
+  .preview .heading h2 {
+    font-size: clamp(1.07rem, 5.4vw, 1.4rem);
+  }
+  .heading p,
+  .heading a {
+    font-size: 0.98rem;
+  }
+  .heading {
+    gap: 0.3rem;
+  }
+}

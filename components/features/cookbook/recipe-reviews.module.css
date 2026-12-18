@@ -1,0 +1,167 @@
+.meta,
+.rating,
+.stars,
+.score,
+.choose,
+.controls,
+.byline,
+.reviews h2 {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.meta,
+.byline {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  color: var(--wine);
+  font-weight: 600;
+}
+.meta {
+  margin-top: 0.35rem;
+}
+.rating {
+  color: var(--wine);
+  font: 600 1.08rem var(--book-text);
+  min-height: 44px;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+.rating:hover {
+  text-decoration: underline;
+}
+.stars {
+  gap: 0.12em;
+  color: #ad6313;
+  font-size: 1.26rem;
+}
+.stars > span {
+  position: relative;
+  display: block;
+}
+.stars > span > span {
+  position: absolute;
+  left: 0;
+  inset-block: 0;
+  overflow: hidden;
+  color: #eea32b;
+}
+.stars svg {
+  display: block;
+  width: 1em;
+  height: 1em;
+  stroke-width: 1.5;
+  stroke: #ad6313;
+}
+.score {
+  margin: 0.55rem 0 0.2rem;
+  color: var(--wine);
+}
+.reviews h2,
+.choose {
+  justify-content: center;
+}
+.reviews h2 svg {
+  width: clamp(1.5rem, 6vw, 3.8rem);
+  color: var(--gold);
+  flex: none;
+}
+.reviews h2 svg:last-child {
+  transform: scaleX(-1);
+}
+.reviews .info {
+  font-style: italic;
+  margin: 0.65rem 0;
+}
+.reviews ul {
+  max-width: 52rem;
+  margin-inline: auto;
+}
+.reviews li:only-child {
+  width: min(100%, 36rem);
+  margin: auto;
+}
+.reviews li footer {
+  flex-wrap: wrap;
+}
+.reviews li footer small {
+  font-size: 1rem;
+}
+.editor fieldset {
+  border: 0;
+  padding: 0;
+  min-width: 0;
+  text-align: center;
+  color: var(--wine);
+}
+.editor legend {
+  font: italic 700 1.5rem var(--book-title);
+  margin: auto;
+}
+.choose {
+  gap: 0;
+}
+.choose label {
+  position: relative;
+  cursor: pointer;
+  width: clamp(44px, 12vw, 54px);
+  height: 52px;
+  place-items: center;
+}
+.choose label input[type="radio"] {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  height: 100%;
+  min-height: 0;
+  padding: 0;
+  cursor: pointer;
+}
+.choose label:has(:focus-visible) {
+  outline: var(--book-focus);
+  border-radius: 0.5rem;
+}
+.choose svg {
+  width: 78%;
+  height: auto;
+  color: #efa82f;
+  stroke: #a35510;
+  stroke-width: 1.3;
+  pointer-events: none;
+}
+.editor textarea {
+  resize: vertical;
+}
+.editor small {
+  font-size: 1rem;
+  line-height: 1.35;
+}
+.controls {
+  justify-content: flex-end;
+  flex-wrap: wrap;
+}
+@media (max-width: 440px) {
+  .reviews h2 {
+    font-size: 1.65rem;
+  }
+  .rating {
+    font-size: 1rem;
+  }
+  .stars {
+    font-size: 1.08rem;
+  }
+  .controls button {
+    flex: auto;
+  }
+}
+.editor label.publish {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  cursor: pointer;
+}
+.publish input[type="checkbox"] {
+  width: 1.25rem;
+  height: 1.25rem;
+  accent-color: var(--wine);
+}

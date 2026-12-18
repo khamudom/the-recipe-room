@@ -2,7 +2,12 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Alert, AlertDescription, Button, Input } from "@khamudom/lumen-ui-react";
+import {
+  Alert,
+  AlertDescription,
+  Button,
+  Input,
+} from "@khamudom/lumen-ui-react";
 import { supabase } from "../../../../lib/supabase";
 import styles from "./auth-form.module.css";
 
@@ -123,9 +128,7 @@ export function AuthForm({ mode, onSuccess, onModeChange }: AuthFormProps) {
 
   return (
     <div className={styles.container}>
-      <h2 className={`${styles.title} auth-card-title`}>
-        {currentContent.title}
-      </h2>
+      <h2 className="sr-only">{currentContent.title}</h2>
       <form onSubmit={handleSubmit} className={styles.form}>
         <Input
           id="email"
@@ -201,17 +204,18 @@ export function AuthForm({ mode, onSuccess, onModeChange }: AuthFormProps) {
         </Button>
       </form>
       <div className={styles.links}>
-        {currentLinks.map((link, index) => (
-          <Button
-            key={`${link.mode}-${index}`}
-            type="button"
-            variant="ghost"
-            className={styles.linkButton}
-            onClick={() => handleModeChange(link.mode)}
-          >
-            {link.text}
-          </Button>
-        ))}
+        {onModeChange &&
+          currentLinks.map((link, index) => (
+            <Button
+              key={`${link.mode}-${index}`}
+              type="button"
+              variant="ghost"
+              className={styles.linkButton}
+              onClick={() => handleModeChange(link.mode)}
+            >
+              {link.text}
+            </Button>
+          ))}
       </div>
       <div className={styles.guestSection}>
         <Button

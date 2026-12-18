@@ -1,34 +1,35 @@
 "use client";
 
-import React, { useCallback, useRef, useState } from "react";
+import React, { useCallback, useRef } from "react";
 import { useAuth } from "@/lib/auth-context";
+import { usePathname } from "next/navigation";
+import { useChef } from "./chef-context";
 import dynamic from "next/dynamic";
+import { isStandalonePage } from "../cookbook/chapter";
 import { AIChefButton } from "./ai-chef-button/ai-chef-button";
 
 const AIChefChatWindow = dynamic(
   () =>
     import("./ai-chef-chat-window/ai-chef-chat-window").then(
-      (mod) => mod.AIChefChatWindow
+      (mod) => mod.AIChefChatWindow,
     ),
-  { ssr: false }
+  { ssr: false },
 );
 
 export function AIChefWidget() {
   const { user, loading } = useAuth();
-  const [isChatOpen, setIsChatOpen] = useState(false);
+  const { open: isChatOpen, setOpen } = useChef();
+  const path = usePathname();
+  const standalone = isStandalonePage(path);
   const buttonRef = useRef<HTMLButtonElement>(null);
 
-  const handleAIChefClick = useCallback(() => {
-    setIsChatOpen((open) => !open);
-  }, []);
-
-  const handleCloseChat = useCallback(() => {
-    setIsChatOpen(false);
-  }, []);
+  const handleCloseChat = useCallback(() => setOpen(false), [setOpen]);
 
   return (
     <>
-      <AIChefButton ref={buttonRef} onClick={handleAIChefClick} />
+      {standalone && (
+        <AIChefButton ref={buttonRef} onClick={() => setOpen(!isChatOpen)} />
+      )}
       {isChatOpen && (
         <div
           className="ai-chef-overlay"

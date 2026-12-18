@@ -1,5 +1,6 @@
 "use client";
 
+import { LoadingSpinner } from "@/components/ui/loading-spinner/loading-spinner";
 import { useCallback } from "react";
 import { useRouter, useParams } from "next/navigation";
 import { RecipeForm } from "@/components/features/recipe/recipe-form/recipe-form";
@@ -7,7 +8,8 @@ import { ErrorBoundary } from "@/components/ui/error-boundary/error-boundary";
 import { ProtectedRoute } from "@/components/layout/protected-route/protected-route";
 import { useRecipeBySlug, useUpdateRecipe } from "@/hooks/use-recipes-query";
 import type { Recipe } from "@/types/recipe";
-import styles from "./edit.module.css";
+import { Notice } from "@/components/features/cookbook/notice";
+import { deleteImageFromSupabase } from "@/lib/image-upload";
 
 export default function EditRecipePage() {
   const router = useRouter();
@@ -20,7 +22,7 @@ export default function EditRecipePage() {
 
   const handleUpdateRecipe = useCallback(
     async (
-      updatedRecipe: Omit<Recipe, "id" | "createdAt" | "userId" | "slug">
+      updatedRecipe: Omit<Recipe, "id" | "createdAt" | "userId" | "slug">,
     ) => {
       try {
         if (!recipe) return;
@@ -28,13 +30,20 @@ export default function EditRecipePage() {
           id: recipe.id,
           recipe: updatedRecipe,
         });
+        if (
+          recipe.imagePath &&
+          updatedRecipe.imagePath !== undefined &&
+          updatedRecipe.imagePath !== recipe.imagePath
+        ) {
+          await deleteImageFromSupabase(recipe.imagePath);
+        }
         router.replace(`/recipe/${recipe.slug}?from=edit`);
       } catch (error) {
         console.error("Error updating recipe:", error);
         // Error is handled by the mutation hook
       }
     },
-    [recipe, updateRecipeMutation, router]
+    [recipe, updateRecipeMutation, router],
   );
 
   const handleCancel = useCallback(() => {
@@ -46,31 +55,18 @@ export default function EditRecipePage() {
     }
   }, [recipe, router]);
 
-  if (isLoading) {
+  if (isLoading)
     return (
-      <div className={styles.container}>
-        <div className={styles.loadingText}>Loading recipe...</div>
+      <div className="book-page">
+        <LoadingSpinner label="Loading recipe…" />
       </div>
     );
-  }
-
-  if (error || !recipe) {
+  if (error || !recipe)
     return (
-      <div className={styles.errorContainer}>
-        <div className={styles.errorContent}>
-          <p className={styles.errorMessage}>
-            {error?.message || "Recipe not found"}
-          </p>
-          <button
-            onClick={() => router.push("/")}
-            className={styles.backButton}
-          >
-            Back to Recipes
-          </button>
-        </div>
-      </div>
+      <Notice title="Recipe unavailable">
+        We couldn’t open this recipe for editing.
+      </Notice>
     );
-  }
 
   return (
     <ProtectedRoute>
@@ -79,6 +75,7 @@ export default function EditRecipePage() {
           recipe={recipe}
           onSubmit={handleUpdateRecipe}
           onCancel={handleCancel}
+          saveFailed={updateRecipeMutation.isError}
           isSubmitting={updateRecipeMutation.isPending}
         />
       </ErrorBoundary>

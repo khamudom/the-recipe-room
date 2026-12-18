@@ -1,0 +1,33 @@
+import { supabase } from "@/lib/supabase";
+import type { RecipeSummary } from "@/types/recipe";
+
+export const pageSize = 24;
+export const sortOptions = [
+  { value: "newest", label: "Recently Added" },
+  { value: "title", label: "Alphabetical" },
+  { value: "cooked", label: "Recently Cooked" },
+  { value: "rating", label: "Highest Rated" },
+] as const;
+export type LibraryPage = { count: number; items: RecipeSummary[] };
+export type LibraryFilter = {
+  term: string;
+  category: string;
+  sort: (typeof sortOptions)[number]["value"];
+  page: number;
+};
+
+export async function getLibraryPage(
+  filter: LibraryFilter,
+  signal: AbortSignal,
+): Promise<LibraryPage> {
+  const { data, error } = await supabase
+    .rpc("my_recipe_page", {
+      search_term: filter.term,
+      category_filter: filter.category,
+      sort_by: filter.sort,
+      page_number: filter.page,
+    })
+    .abortSignal(signal);
+  if (error) throw error;
+  return data;
+}

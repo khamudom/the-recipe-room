@@ -27,14 +27,14 @@ import { useParams, useRouter } from "next/navigation";
 import { ErrorBoundary } from "@/components/ui/error-boundary/error-boundary";
 import { RecipeCard } from "@/components/features/recipe/recipe-card/recipe-card";
 import { LoadingSkeleton } from "@/components/ui/loading-skeleton/loading-skeleton";
-import { ArrowLeft } from "lucide-react";
+import { Chapter } from "@/components/features/cookbook/chapter";
 import { useRecipesByCategoryWithUser } from "@/hooks/use-recipes-query";
 import { Button } from "@khamudom/lumen-ui-react";
 import { useAuth } from "@/lib/auth-context";
 import Image from "next/image";
 import type { Recipe } from "@/types/recipe";
 import { CATEGORY_FROM_SLUG } from "@/lib/constants";
-import styles from "./category.module.css";
+import styles from "@/components/features/cookbook/index-page.module.css";
 
 export default function CategoryPage() {
   const params = useParams();
@@ -54,7 +54,7 @@ export default function CategoryPage() {
     (recipe: Recipe) => {
       router.push(`/recipe/${recipe.slug}`);
     },
-    [router]
+    [router],
   );
 
   const handleBack = useCallback(() => {
@@ -65,49 +65,10 @@ export default function CategoryPage() {
     router.push("/add");
   }, [router]);
 
-  // Handle invalid category slug
-  if (!category) {
-    return (
-      <ErrorBoundary>
-        <div className={styles.container}>
-          <div className={styles.content}>
-            <div className={`${styles.header} glass-morphism-bottom`}>
-              <div className={styles.headerContent}>
-                <Button
-                  onClick={() => router.push("/")}
-                  variant="ghost"
-                  icon={<ArrowLeft className={styles.buttonIcon} />}
-                  aria-label="Back to home"
-                />
-                <h1 className={`${styles.mainTitle} page-header`}>
-                  Category Not Found
-                </h1>
-              </div>
-            </div>
-            <div className={styles.resultsContainer}>
-              <div className={styles.emptyState}>
-                <h3 className={styles.emptyTitle}>Invalid Category</h3>
-                <p className={styles.emptyText}>
-                  The category &ldquo;{categorySlug}&rdquo; was not found.
-                </p>
-                <Button
-                  onClick={() => router.push("/")}
-                  className={styles.addButton}
-                >
-                  Back to Home
-                </Button>
-              </div>
-            </div>
-          </div>
-        </div>
-      </ErrorBoundary>
-    );
-  }
-
   const renderContent = () => {
     if (isSuccess && recipes.length > 0) {
       return (
-        <div className={styles.recipeGrid}>
+        <div className={styles.grid}>
           {recipes.map((recipe) => (
             <RecipeCard
               key={recipe.id}
@@ -122,12 +83,12 @@ export default function CategoryPage() {
     // Show empty state if no recipes are found
     if (isSuccess && recipes.length === 0) {
       return (
-        <div className={styles.emptyState}>
+        <div className={styles.empty}>
           <Image
-            src="/assets/no-recipe.webp"
-            alt="No recipes found"
+            src="/assets/cookbook/pen.webp"
+            alt=""
             width={400}
-            height={400}
+            height={200}
             sizes="(max-width: 768px) 300px, 400px"
             quality={85}
             loading="lazy"
@@ -139,7 +100,7 @@ export default function CategoryPage() {
           {user ? (
             <Button
               onClick={onAddRecipe}
-              className={styles.addButton}
+              className="book-action"
               aria-label="Add new recipe"
             >
               Add Recipe
@@ -147,7 +108,7 @@ export default function CategoryPage() {
           ) : (
             <Button
               onClick={() => router.push("/auth/signin")}
-              className={styles.addButton}
+              className="book-action"
               aria-label="Sign in to add recipe"
             >
               Sign In to Add Recipe
@@ -169,11 +130,9 @@ export default function CategoryPage() {
     // Show error state
     if (error) {
       return (
-        <div className={styles.emptyState}>
-          <h3 className={styles.emptyTitle}>Error Loading Recipes</h3>
-          <p className={styles.emptyText}>
-            {error?.message || "Something went wrong"}
-          </p>
+        <div className={styles.empty}>
+          <h3>Error Loading Recipes</h3>
+          <p>{error?.message || "Something went wrong"}</p>
         </div>
       );
     }
@@ -184,22 +143,20 @@ export default function CategoryPage() {
 
   return (
     <ErrorBoundary>
-      <div className={styles.container}>
+      <div className="book-page">
+        <Chapter onBack={handleBack} />
         <div className={styles.content}>
-          <div className={`${styles.header} glass-morphism-bottom`}>
-            <div className={styles.headerContent}>
-              <Button
-                onClick={handleBack}
-                variant="ghost"
-                icon={<ArrowLeft className={styles.buttonIcon} />}
-                aria-label="Back"
-              />
-              <h1 className={`${styles.mainTitle} page-header`}>
-                {category} Recipes
-              </h1>
+          <h1>{category ? `${category} Recipes` : "Category Not Found"}</h1>
+          {category ? (
+            renderResults()
+          ) : (
+            <div className={styles.empty}>
+              <p>The category “{categorySlug}” was not found.</p>
+              <Button onClick={() => router.push("/")} className="book-action">
+                Back to Home
+              </Button>
             </div>
-          </div>
-          <div className={styles.resultsContainer}>{renderResults()}</div>
+          )}
         </div>
       </div>
     </ErrorBoundary>
