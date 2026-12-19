@@ -1,13 +1,15 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState, type MouseEvent } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   Avatar,
   AvatarFallback,
   Dialog,
-  Dropdown,
-  DropdownItem,
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
   Separator,
 } from "@khamudom/lumen-ui-react";
 import {
@@ -44,24 +46,33 @@ function getUserInitials(user: User): string {
 export function AvatarDropdown() {
   const { user, signOut } = useAuth();
   const router = useRouter();
-  const menuRef = useRef<HTMLDetailsElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [isAboutModalOpen, setIsAboutModalOpen] = useState(false);
 
-  useEffect(() => {
-    if (!menuOpen) return;
+  const closeForNavigation = (event: MouseEvent<HTMLAnchorElement>) => {
+    // Keep the panel open when the user opens a link in another tab/window.
+    if (
+      !event.defaultPrevented &&
+      event.button === 0 &&
+      !event.metaKey &&
+      !event.ctrlKey &&
+      !event.shiftKey &&
+      !event.altKey
+    ) {
+      triggerRef.current?.focus();
+      setMenuOpen(false);
+    }
+  };
 
-    const closeOutside = (event: PointerEvent) => {
-      if (menuRef.current && !event.composedPath().includes(menuRef.current)) {
-        setMenuOpen(false);
-      }
-    };
-
-    document.addEventListener("pointerdown", closeOutside, true);
-    return () => document.removeEventListener("pointerdown", closeOutside, true);
-  }, [menuOpen]);
+  const handleAbout = () => {
+    setMenuOpen(false);
+    setIsAboutModalOpen(true);
+  };
 
   const handleSignOut = async () => {
+    triggerRef.current?.focus();
+    setMenuOpen(false);
     try {
       await signOut();
       router.push("/");
@@ -72,15 +83,25 @@ export function AvatarDropdown() {
 
   return (
     <div className={styles.dropdownContainer}>
-      <Dropdown
-        ref={menuRef}
+      <Popover
         open={menuOpen}
         onOpenChange={setMenuOpen}
-        align="end"
-        className={styles.lumenDropdown}
-        triggerShape="circle"
-        trigger={
-          <Avatar size="md" className={styles.avatar} aria-label="User menu">
+        className={styles.accountPopover}
+        onBlur={(event) => {
+          if (
+            event.relatedTarget &&
+            !event.currentTarget.contains(event.relatedTarget)
+          ) {
+            setMenuOpen(false);
+          }
+        }}
+      >
+        <PopoverTrigger
+          ref={triggerRef}
+          aria-label="User menu"
+          className={styles.avatarButton}
+        >
+          <Avatar size="md" className={styles.avatar} aria-hidden="true">
             <AvatarFallback className={styles.initials}>
               {user ? (
                 getUserInitials(user)
@@ -89,56 +110,54 @@ export function AvatarDropdown() {
               )}
             </AvatarFallback>
           </Avatar>
-        }
-      >
-        {user && (
-          <div className={styles.userInfo}>
-            <span className={styles.userEmail}>{user.email}</span>
-          </div>
-        )}
-        {user && (
-          <DropdownItem onClick={() => router.push("/profile")}>
-            <UserIcon size={19} aria-hidden /> Profile
-          </DropdownItem>
-        )}
-        {user && (
-          <DropdownItem onClick={() => router.push("/journal")}>
-            <BookOpen size={19} aria-hidden /> Recipe Journal
-          </DropdownItem>
-        )}
-        {user && (
-          <DropdownItem onClick={() => router.push("/recently-viewed")}>
-            <Clock size={19} aria-hidden /> Recently Viewed
-          </DropdownItem>
-        )}
-        <DropdownItem onClick={() => router.push("/shopping-list")}>
-          <ShoppingBasket size={19} aria-hidden /> Shopping List
-        </DropdownItem>
-        <DropdownItem onClick={() => setIsAboutModalOpen(true)}>
-          <Info size={19} aria-hidden /> About
-        </DropdownItem>
-        <Separator />
-        {user ? (
-          <DropdownItem onClick={handleSignOut}>
-            <LogOut size={19} aria-hidden /> Sign Out
-          </DropdownItem>
-        ) : (
-          <>
-            <DropdownItem onClick={() => router.push("/auth/signin")}>
-              <LogIn size={19} aria-hidden /> Sign In
-            </DropdownItem>
-            <DropdownItem onClick={() => router.push("/auth/signup")}>
-              <UserPlus size={19} aria-hidden /> Sign Up
-            </DropdownItem>
-          </>
-        )}
-      </Dropdown>
+        </PopoverTrigger>
+        <PopoverContent align="end" className={styles.popoverContent}>
+          {user && (
+            <>
+              <div className={styles.userInfo}>
+                <span className={styles.userEmail}>{user.email}</span>
+              </div>
+              <Link href="/profile" className={styles.popoverItem} onClick={closeForNavigation}>
+                <UserIcon size={19} aria-hidden /> Profile
+              </Link>
+              <Link href="/journal" className={styles.popoverItem} onClick={closeForNavigation}>
+                <BookOpen size={19} aria-hidden /> Recipe Journal
+              </Link>
+              <Link href="/recently-viewed" className={styles.popoverItem} onClick={closeForNavigation}>
+                <Clock size={19} aria-hidden /> Recently Viewed
+              </Link>
+            </>
+          )}
+          <Link href="/shopping-list" className={styles.popoverItem} onClick={closeForNavigation}>
+            <ShoppingBasket size={19} aria-hidden /> Shopping List
+          </Link>
+          <button type="button" className={styles.popoverItem} onClick={handleAbout}>
+            <Info size={19} aria-hidden /> About
+          </button>
+          <Separator />
+          {user ? (
+            <button type="button" className={styles.popoverItem} onClick={handleSignOut}>
+              <LogOut size={19} aria-hidden /> Sign Out
+            </button>
+          ) : (
+            <>
+              <Link href="/auth/signin" className={styles.popoverItem} onClick={closeForNavigation}>
+                <LogIn size={19} aria-hidden /> Sign In
+              </Link>
+              <Link href="/auth/signup" className={styles.popoverItem} onClick={closeForNavigation}>
+                <UserPlus size={19} aria-hidden /> Sign Up
+              </Link>
+            </>
+          )}
+        </PopoverContent>
+      </Popover>
 
       <Dialog
         open={isAboutModalOpen}
         onOpenChange={setIsAboutModalOpen}
         heading="About The Recipe Room"
         className={styles.aboutDialog}
+        returnFocusRef={triggerRef}
       >
         <About />
       </Dialog>
