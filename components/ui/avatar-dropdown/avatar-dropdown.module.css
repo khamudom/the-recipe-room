@@ -48,7 +48,7 @@ dialog.aboutDialog:global(.lumen-dialog) {
   opacity: 1;
 }
 
-.lumenDropdown :global(.lumen-dropdown__content) {
+.accountPopover .popoverContent {
   width: min(16rem, 88vw);
   max-height: calc(100dvh - 9rem);
   overflow-y: auto;
@@ -64,42 +64,31 @@ dialog.aboutDialog:global(.lumen-dialog) {
   line-height: 1.4;
 }
 
-.lumenDropdown :global(.lumen-dropdown__trigger--circle) {
+.accountPopover .avatarButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   background: transparent;
   border: none;
+  padding: 0;
+  border-radius: 50%;
   min-height: unset;
   min-width: unset;
   line-height: 0;
-}
-
-.lumenDropdown :global(.lumen-dropdown__trigger--circle:hover) {
-  background: transparent;
-}
-
-.lumenDropdown :global(.lumen-dropdown__trigger--circle:hover) .avatar {
-  border-color: var(--secondary-color);
-}
-
-.lumenDropdown :global(.lumen-dropdown__trigger::marker) {
-  content: none;
-}
-
-.avatar {
-  border-color: var(--secondary-color);
-}
-
-.lumenDropdown :global(.lumen-dropdown__trigger::marker) {
-  content: none;
-}
-
-.avatarButton {
-  display: flex;
-  align-items: center;
-  background: transparent;
-  border: none;
   cursor: pointer;
-  transition: background-color 0.2s;
-  box-shadow: none;
+}
+
+.accountPopover .avatarButton:hover {
+  background: transparent;
+}
+
+.avatarButton:hover .avatar {
+  border-color: var(--secondary-color);
+}
+
+.accountPopover .avatarButton:focus-visible {
+  outline: 2px solid var(--secondary-color);
+  outline-offset: 3px;
 }
 
 .avatar {
@@ -141,31 +130,41 @@ dialog.aboutDialog:global(.lumen-dialog) {
   color: var(--cream);
 }
 
-.lumenDropdown :global(.lumen-dropdown__item) {
+.popoverItem {
+  display: flex;
+  align-items: center;
+  width: 100%;
   min-height: 44px;
   gap: 0.7rem;
   padding: 0.55rem 0.8rem;
+  box-sizing: border-box;
+  background: transparent;
+  border: 0;
   border-radius: 0.75rem;
   color: var(--wine-deep);
   font: 600 1.1rem/1.2 var(--book-text);
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color var(--lumen-transition-fast), color var(--lumen-transition-fast);
 }
 
-.lumenDropdown :global(.lumen-dropdown__item) svg {
+.popoverItem svg {
   color: var(--wine);
   flex-shrink: 0;
 }
 
-.lumenDropdown :global(.lumen-dropdown__item):is(:hover, :focus-visible) {
+.popoverItem:is(:hover, :focus-visible) {
   background: #edc58555;
   color: var(--wine);
 }
 
-.lumenDropdown :global(.lumen-dropdown__item):focus-visible {
+.popoverItem:focus-visible {
   outline: 2px solid var(--wine);
   outline-offset: -2px;
 }
 
-.lumenDropdown :global(.lumen-separator) {
+.accountPopover :global(.lumen-separator) {
   background: linear-gradient(90deg, transparent, var(--gold), transparent);
   margin-block: 0.2rem;
 }

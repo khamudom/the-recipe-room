@@ -6,7 +6,7 @@
   height: clamp(12rem, 48vw, 21rem);
   --mast-size: clamp(1.65rem, 8vw, 4.25rem);
 }
-.header:has([role="menu"]) {
+.header:has([role="menu"], :global(.lumen-popover[data-state="open"])) {
   z-index: 11;
 }
 .header > img {
@@ -79,7 +79,21 @@
 .bar {
   height: 5.7rem;
   --mast-size: 2.05rem;
+  background: transparent;
+  border-bottom: 2px solid transparent;
+}
+/* Full-bleed banner; keep the masthead and tools within the book width. */
+.bar::before {
+  content: "";
+  position: absolute;
+  inset-block: 0 -2px;
+  left: 50%;
+  width: 100vw;
+  transform: translateX(-50%);
+  background: var(--binding);
   border-bottom: 2px solid var(--foil);
+  z-index: -1;
+  pointer-events: none;
 }
 .bar + :global(.book-sheet) {
   margin-top: 1.25rem;
