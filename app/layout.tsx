@@ -47,11 +47,8 @@ export const metadata: Metadata = {
   title: "The Recipe Room",
   description: "Your personal cookbook for the recipes you love.",
   icons: {
-    icon: [
-      { url: "/icons/favicon-32.png", sizes: "32x32", type: "image/png" },
-      { url: "/favicon.svg", sizes: "any", type: "image/svg+xml" },
-    ],
-    apple: "/icons/apple-icon-180.png",
+    icon: { url: "/icons/recipe-room-32.png", sizes: "32x32", type: "image/png" },
+    apple: { url: "/icons/recipe-room-180.png", sizes: "180x180", type: "image/png" },
   },
   manifest: "/manifest.json",
 };

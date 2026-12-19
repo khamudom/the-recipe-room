@@ -32,8 +32,9 @@ The checked-in art is the production asset set. Local, untracked image-generatio
 | `app/fonts/cormorant-garamond-latin-wght-{normal,italic}.woff2` | Variable Cormorant Garamond for titles and quotes, with checked-in license |
 | `app/fonts/crimson-text-latin-{400,600,700}-normal.woff2` | Reading text |
 | `app/fonts/playfair-display-latin-wght-normal.woff2` | Legacy typography utilities |
-| `favicon.svg`, `icons/favicon-32.png` | Browser metadata icons |
-| `icons/apple-icon-180.png`, `icons/icon-192x192.png`, `icons/icon-512x512.png` | Install and manifest icons |
+| `icons/recipe-room.webp` | Source artwork for the current app icon |
+| `icons/recipe-room-32.png` | Browser favicon |
+| `icons/recipe-room-180.png`, `icons/recipe-room-192.png`, `icons/recipe-room-512.png` | Apple touch icon and PWA manifest icons |
 | `assets/lottie/Animation - 1751255045745.json` | Existing loading animation |
 | `assets/lottie/chat-bubble/Animation - 1751394047556.json` | Chat loading animation |
 
@@ -44,6 +45,7 @@ Local fonts are loaded by `next/font/local` in the root layout. Preserve the man
 The following artwork remains in the repository for older components or historical compatibility; do not use it as the basis for new cookbook screens.
 
 - `logo-trr.{webp,png}`, `trr-logo.png`, `favrecipebox.webp`, `recipebox.png`: earlier brand/recipe-box assets.
+- `favicon.svg`, `icons/favicon-32.png`, `icons/apple-icon-180.png`, `icons/icon-192x192.png`, `icons/icon-512x512.png`: previous icon artwork, retained for compatibility with cached installations.
 - `assets/lechef.{png,webp}`, `assets/chef-gusto-arms-crossed.{png,webp}`: prior chef identity. Use the current Milo art instead.
 - `assets/no-recipe.webp`, `placeholder.svg`: earlier empty/fallback artwork.
 - `assets/worn-paper.webp`, `assets/worn-paper-optimized.webp`: earlier distressed paper treatment. Current pages use `grain.webp`.
