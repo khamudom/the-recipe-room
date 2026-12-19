@@ -41,6 +41,9 @@
   color: var(--wine);
   min-height: 40px;
   white-space: normal;
+  --lumen-button-hover-bg: transparent;
+  --lumen-button-hover-border: transparent;
+  --lumen-button-hover-color: var(--wine);
 }
 .links button:hover,
 .guestSection button:hover {

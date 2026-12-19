@@ -436,21 +436,28 @@ main {
   gap: 0.5em;
   border-radius: 2rem;
   border: 1px solid var(--foil);
-  background: var(--binding);
+  background-color: var(--wine);
+  background-image: var(--binding);
   color: var(--cream);
   box-shadow: var(--paper-shadow);
   min-height: 44px;
   cursor: pointer;
   padding: 0.55em 1.3em;
   font: 600 1.15rem/1.15 var(--book-text);
+  transition: none;
 }
 .book-page :disabled {
   opacity: 0.65;
   cursor: default;
 }
 .book-page .book-action:hover,
-.book-page button[type="submit"]:hover {
-  background: var(--wine-deep);
+.lumen-dialog .book-action:hover,
+.book-page button[type="submit"]:hover,
+.lumen-dialog button[type="submit"]:hover {
+  background-color: var(--wine-deep);
+  background-image: none;
+  border-color: var(--foil);
+  color: var(--cream);
 }
 .book-page h1,
 .book-page h2 {

@@ -5,7 +5,19 @@
   overflow-x: clip;
 }
 
+.hold {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  top: 0;
+  height: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: var(--page-texture);
+}
+
 .pageContent {
+  position: relative;
   width: 100%;
   min-height: 100vh;
 }

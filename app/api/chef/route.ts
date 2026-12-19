@@ -1,6 +1,7 @@
 import type { NextRequest } from "next/server";
 import OpenAI from "openai";
 import { getCurrentUser } from "@/lib/auth-helpers";
+import { OPENAI_MODEL, OPENAI_REASONING_EFFORT } from "@/lib/openai-model";
 
 export async function POST(req: NextRequest) {
   try {
@@ -69,7 +70,8 @@ export async function POST(req: NextRequest) {
     ];
 
     const stream = await openai.chat.completions.create({
-      model: "gpt-4o",
+      model: OPENAI_MODEL,
+      reasoning_effort: OPENAI_REASONING_EFFORT,
       stream: true,
       messages,
     });

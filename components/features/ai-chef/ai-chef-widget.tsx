@@ -20,7 +20,7 @@ export function AIChefWidget() {
   const { user, loading } = useAuth();
   const { open: isChatOpen, setOpen } = useChef();
   const path = usePathname();
-  const standalone = isStandalonePage(path);
+  const showButton = isStandalonePage(path) && !path.startsWith("/auth/");
   const buttonRef = useRef<HTMLButtonElement>(null);
 
   const handleCloseChat = useCallback(() => setOpen(false), [setOpen]);
@@ -28,7 +28,7 @@ export function AIChefWidget() {
 
   return (
     <>
-      {standalone && (
+      {showButton && (
         <AIChefButton
           ref={buttonRef}
           onClick={(event) => setOpen(!isChatOpen, event.currentTarget)}

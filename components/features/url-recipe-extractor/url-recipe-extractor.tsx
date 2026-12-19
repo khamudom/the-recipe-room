@@ -234,8 +234,8 @@ export function URLRecipeExtractor({
         <div className={styles.pricing}>
           <h3>AI Extraction Cost:</h3>
           <p>
-            Each extraction uses OpenAI&apos;s GPT-4 API and costs
-            approximately $0.01-0.03 per URL.
+            Each extraction uses OpenAI&apos;s GPT-6 Luna and costs a fraction
+            of a cent.
           </p>
         </div>
       </div>
