@@ -1,80 +1,61 @@
-# The Recipe Room redesign plan
+# Cookbook redesign implementation record
 
-**Archived Phase 1 brief · Predates the supplied artwork and implementation**
-Baseline `5feb127` · [Page and API inventory](page-inventory.md) · [Design system](design-system.md) · [Asset inventory](asset-inventory.md)
+**Current implementation through the December 2026 account popover update.**
 
-The source audit covers 11 pages, seven API routes, shared components, styles, public assets, configuration and checked-in SQL. The reference directory was absent. The visual proposal below follows the written brief. Review all supplied images and reconcile these decisions before moving to implementation. No application changes or deployment in this phase.
+The original Phase 1 proposal has been superseded by the implementation. The app is now a personal cookbook rather than a recipe catalog with a separate assistant. This document records the delivered scope and remaining validation work; the original proposal remains available in Git history.
 
-## Recommended direction
+Related: [pages and APIs](page-inventory.md) · [design system](design-system.md) · [artwork](asset-inventory.md) · [database changes](../../supabase/README.md).
 
-Open on the reader's own recipes. A returning cook should be able to search, open the cookbook or add a recipe immediately. The most recent personal recipe becomes the cover story, with its actual title, image if available and cooking details. Label it “Latest addition” and keep the admin-controlled Featured section distinct. Milo welcomes the reader at the margin and steps back once cooking or editing begins.
+## Delivered changes
 
-| Reader | First screen | Next section |
-| --- | --- | --- |
-| Returning member | Masthead, My Cookbook, Add Recipe, account menu, compact search, latest personal entry | Next recent entries without repeating the lead, categories, public Featured |
-| Member with an empty cookbook | Same controls, illustrated empty page with Write a recipe and Import a photo | Categories and clearly labeled public recipes |
-| Guest | Brand, supporting line, search, sign-in and Add via existing sign-in path | Public Featured and category index |
-| Identity or data unresolved | Stable shell and shelf skeleton, isolated retry on failure | Leave independent public and search controls usable |
-
-### The three core journeys
-
-1. **Find dinner.** Add a signed-in My Cookbook destination at proposed `/library`. Keep `/`, global `/search?q=`, public categories and existing links. Use the authenticated owner filter from `getUserRecipes` for the library, home shelf and profile count. Offer scoped search, category, newest/oldest and title sorting, result count, grid/list and Clear filters. Distinguish an empty cookbook from no matches. Use measured totals, preserve search and sort on return, and never treat an admin feature flag as a favorite.
-2. **Keep a recipe.** On `/add`, introduce “Found something delicious? Let’s give it a home in your cookbook.” Two illustrated choices lead to manual entry or multi-photo analysis. Keep the form mounted while choosing or reviewing. Make scan replacement of existing text explicit. Show the proposed cover separately and allow corrections. Keep group management and admin fields intact. Use Save Recipe and announce success only after the mutation succeeds. Reuse the same editor for existing slugs.
-3. **Cook from the page.** Place title, compact facts and Ingredients/Method links before a long image on small screens. Preserve source order and numbered groups. Offer accessible ingredient checks that reset on leaving or changing recipes, with no write to the recipe. Keep owner edit and confirmed delete available. Omit absent metadata and unsupported personal sections.
-
-## Component decisions
-
-| Retain | Revise | Introduce where useful |
-| --- | --- | --- |
-| Root providers, route groups, hydration, auth helpers, query hooks, middleware, Supabase clients | Navigation, AvatarDropdown, HeroSection and Footer typography and hierarchy | Masthead, chapter heading and shared ornament |
-| SearchControls query navigation, FeaturedRecipes order and lazy carousel, CategoriesSection links | RecipeCard, category index, home composition, grid/list presentation | Owner-only shelf, library toolbar, RecipeMetadata, contextual empty state |
-| RecipeForm state and mutations, AIRecipeAnalyzer extraction, grouped and flat models | Form layout, feedback, image review, RecipeDetail, Lumen confirmation dialogs | Import choice, labeled group rows, ingredient checklist and step presentation |
-| Chat transport, persistence, fresh-open behavior, AuthForm logic, account actions | Chef launcher, window, message styles, About, profile, auth, offline and shared status surfaces | Milo introduction, supported prompt shortcuts, shared bookplate and missing-page treatment |
-
-Keep data access in existing hooks and helpers. Pass typed data and actions into presentation components. Keep static decoration server-renderable, client logic local and asset decisions independent from persistence. No new UI or animation framework.
-
-## Implementation sequence after approval
-
-### Phase 2 · Foundations
-
-Review reference images first, recording any changes in the asset inventory. Capture baseline screens for guest and authenticated flows in a suitable test environment. Consolidate tokens, type and Lumen integration before changing page layouts. Build responsive masthead, navigation, dividers, buttons, fields, dialogs, cards and state patterns. Check a desktop spread and narrow screen with long text, missing photography, keyboard focus and reduced motion before scaling out.
-
-### Phase 3 · Core recipes
-
-Implement the owner-scoped reading path and library, then home, search, categories, Add, shared editor and detail. Preserve public access, category anchors, prefetch, cache invalidation and slug navigation. Check the three journeys above with no recipes, one recipe, many entries and legacy data. Confirm only the owner sees mutation controls and only admins see featured options.
-
-### Phase 4 · Supporting experiences
-
-- Give profile an inside-cover layout with real name and bio when present, email, account dates, owner count and existing settings. Keep registration, recovery, About, offline, update banner, dialogs, error, loading and missing-page states visually aligned.
-- Rename the current character to **Chef Milo** in the launcher, window title, errors, accessible labels, About, artwork, assistant system instruction in `app/api/chef/route.ts` and relevant documentation. Preserve API identifiers, historical messages and local storage keys. Present him as a patient keeper of the reader's book. Use “Every recipe has a story worth keeping.” sparingly.
-- Open the Kitchen with portrait, “Welcome back! What delicious thing shall we work on today?” and prompts for substitutions, planning dinner and techniques. Keep History and New chat visible. Link to real search or Add for cookbook actions. Never imply that chat can inspect, save or organize records.
-- Include favorites or collections only if separately approved and backed by working storage. Otherwise omit their controls across all screens.
-
-### Phase 5 · Validation
-
-1. Compare the same page states against every available mockup. Inspect 320, 390, 768, 1024, 1440 and 1920px layouts, landscape phone, enlarged text, 200% zoom and narrow reflow. Check long titles, dense groups, missing images, scan legibility and the first visible recipe.
-2. Test keyboard-only paths, focus return and scroll lock, screen reader names and announcements, contrast, reduced motion, touch and mobile keyboard overlap. Verify forms preserve inputs on errors and send focus to actionable feedback.
-3. Use disposable test records for guest, two member accounts and admin. Exercise sign-up, login, recovery, account changes, sign-out, search, counts, old category redirects, grouped and legacy recipes, photo import, cancel, create/edit/delete, permission failures and stale cache transitions. Verify chat reopen during streaming, history import, resume, retry and deletion.
-4. Compare initial JS, image bytes, layout shift and time to usable search against baseline. Check public image resizing, lazy loading, PWA update/dismiss and offline retry in a production build. Confirm no account data survives an identity switch in visible UI.
-5. Run `npm run lint`, `npx tsc --noEmit` and `npm run build` after implementation. No test or typecheck npm script or tracked automated suite was found. Run any tests added by then and record manual results and failures. Inspect generated worker diffs. Do not deploy.
-
-## Risks to resolve during implementation
-
-| Evidence | Safeguard |
+| Work | Result |
 | --- | --- |
-| Mixed public/own queries and category count scope differ. Existing query keys omit user ID. Full lists read groups per recipe. | Key new private queries by identity, wait for auth and test switching users. Fetch lightweight owner summaries for cards if needed. Avoid per-card group reads and check totals against pagination. |
-| RecipeForm deletes stored images on replacement/removal before save. Analysis may upload the first scan into public storage. Group writes are separate operations. | Make upload consequences clear. Test cancel, failed replacement, interrupted save and partial failure on fixtures. Isolate any change to storage deletion timing for explicit review. Avoid destructive cleanup as a styling change. |
-| Runtime code uses slugs but checked-in SQL does not establish their generation. | Treat current slugs as authoritative. Verify existing create and edit flows against test data. Do not regenerate URLs or infer migration requirements. |
-| Overlapping token definitions, font sources, custom chat overlay and fixed controls | Migrate with aliases, test portal styling, focus and safe areas, and compare layout before and after font loading. |
-| Stored worker assets and network-only API calls | Test updates and cached routes separately. Avoid promising full offline access. |
+| Server state and rendering | Removed Redux in favor of React Query plus React state/context. Featured SSR hydration, lightweight shelves, local fonts, optimized images and lazy-loaded assistant. |
+| Shared UI | Integrated Lumen UI React; now uses ^0.6.0. Cookbook-specific tokens, CSS Modules, illustrated chapter headers, reusable paper panels and responsive navigation. |
+| Personal-first home | Illustrated kitchen, full-width header background, search, personal cover story and recent shelf for members, public featured and categories for discovery. |
+| Recipe library | Implemented `/my-recipes` (not the proposed `/library`), paginated owner-only search/filter/sort, grid/list, counts and scroll restoration. |
+| Recipe workflow | Shared add/edit editor with cover upload, manual and multi-photo input, grouped and legacy ingredients/instructions. Recipe detail adds section tabs, yield scaling, checklist, sharing and cooking mode. |
+| Private cookbook organization | Favorites, named collections, cooking history, notes/journal and recently viewed. Account data is backed by Supabase; visibility follows current policies. |
+| Shopping and reviews | Guest-local and account shopping lists, source-aware quantity aggregation and syncing when servings change. Personal ratings, optional shared reviews and public aggregates. |
+| Chef Milo | New identity and artwork, account chat history, fresh sessions on reopen, streaming, history selection and overlay controls. Sign-in required at UI and API, guest-friendly nonmodal sign-in toast with distinctive artwork, continue browsing, close, Escape and outside-click dismissal. |
+| Page transitions and AI | Retain outgoing page behind the incoming directional slide for eligible navigation; reduced-motion path. OpenAI model/reasoning configuration centralized at GPT-6 Luna with reasoning disabled. |
+| Account dropdown | Replaced details/summary with Lumen Popover, native navigation links and action buttons; separate About dialog; close/focus handling. |
+| Supporting pages | Branded auth, profile, category, offline, error and not-found surfaces; shared loading/error feedback and PWA update flow. |
 
-## Separate product proposals
+## Reader journeys
 
-These capabilities are absent or dormant in the current UI. Approval of the visual foundations alone does not authorize them.
+1. **Find dinner.** A member opens their own My Recipes or uses global search; a guest browses public recipes. Both can open a recipe, adjust its yield and use the checklist or cooking mode.
+2. **Keep a recipe.** Sign in, select Add Recipe, enter recipe details or import photos, review the result and save. Return to the recipe's slug and use the same editor for changes.
+3. **Organize and remember.** Save favorites, organize collections, mark a cook, create private notes, review recipes and return via Recently Viewed. Never infer a cook from simply opening a recipe.
+4. **Shop and cook.** Select ingredient rows, manage a guest-local or account shopping list, adjust quantities and navigate cooking steps. Finish without saving or, when signed in, save a cooking history record.
+5. **Get help in context.** Open Chef Milo without leaving the recipe. Members can ask a question and revisit history; guests can keep browsing or sign in. The assistant does not have direct access to cookbook data.
 
-- **Favorites and collections.** Store membership by user and recipe ID without copying recipes. Give favorites the library filters. Offer user-named books with a selected cover, real count and optional description. Never seed collections. Decide access to public recipes that later become unavailable before designing persistence.
-- **New fields and activity.** Cuisine, source attribution, personal notes, stories, journal, recently viewed, cooking history and persistent drafts need explicit data and privacy decisions. Creation timestamps support Recently added only.
-- **Additional import.** Review URL fetching, permissions, attribution and error handling before activating the dormant extractor. Pasted text parsing, dedicated camera capture and assistant-driven writes require separate work. Preserve existing image file selection.
-- **Cooking mode.** No dedicated flow exists. A later opt-in reader could show one large step, group context, progress, relevant ingredients, Previous, Next and Exit. Consider timers and optional help separately. No inferred cooking history.
+## Regression checklist for future changes
 
-**Approval requested:** review the missing artwork together with this direction, then approve Phase 2. The proposed library is a new destination over existing data. No changes to deployment, environment variables, authentication or schema are included.
+These are validation targets, not an assertion that every item has been tested against production.
+
+- **Responsive and visual:** 320, 390, 768, 899/900, 1024, 1440 and 1920px; landscape, enlarged text, 200% zoom, long titles, missing imagery, full-width banner, mobile bottom nav and desktop rail. Inspect forms and ingredient groups, popover clipping and the toast's safe-area positioning.
+- **Keyboard and screen reader:** Verify visible focus, labels, heading order, tab/arrow behavior in recipe sections, dialog focus containment and return, accessible status feedback and reduced motion. Verify Escape/soft dismissal does not steal focus from an outside-click target.
+- **Navigation:** Test normal links, modified links, back/forward, search/filter URL updates, return from detail/editor, and quick repeated navigation. Outgoing graphic clones must not be interactive, duplicate IDs or enter the accessibility tree. Ensure fresh page content stays usable when JavaScript animation is unavailable.
+- **Identity and access:** Use guest, anonymous session if supported, two distinct member accounts and admin fixtures; exercise signup/signin/recovery/signout. Confirm own/private vs public reads, grouped public recipe access, owner-only editing/deletion, private organizer records and reviews, and account-specific cache behavior after identity change.
+- **Recipe data:** Exercise legacy flat recipes, grouped ordering, missing photos, photo analysis cancellation/review, note creation, save/update failures, and search/count/category mismatches. Test library paging, sorting, empty results, and long ingredient text.
+- **Cooking and shopping:** Test numeric and ambiguous yields, fractions, ingredient ranges, preserved time/temperature, pause/resume with refresh, separate guest/account lists, duplicate items, aggregation, amount synchronization, purchase state, concurrent changes and retry.
+- **Personal records:** Test repeated cooks and distinct count, private notes and journal search, one review per recipe/user, shared review totals, removal/clear recent history and legacy imports. Ensure removal of a collection or view never deletes the underlying recipe.
+- **Chef Milo:** Deny guest/anonymous API calls and verify no OpenAI call. Test toast sign-in/link, continue browsing, explicit close, outside-click, Escape, identity change, close/reopen during streaming, maximize/restore, history persistence/import/deletion and error/retry.
+- **Performance/PWA:** Compare initial JS, image bytes and layout shift. Verify production worker registration, update/dismiss, network failures and offline retry. Do not promise offline write or AI support.
+- **Automated:** Run `npm run lint`, `npx tsc --noEmit`, `node --test tests/*.test.mjs`, `npm run build`, and relevant SQL tests on a disposable compatible database. Inspect worker changes if the production build regenerates them.
+
+## Known limitations and follow-up
+
+| Area | Status / safeguard |
+| --- | --- |
+| Database reproducibility | The historical schema is not a complete baseline (e.g. slug generation and current yield type). Capture and verify a complete development baseline before promising fresh-project bootstrap. |
+| Recipe data access | Some visible recipe query keys are not account-specific; auth invalidation and sign-out clearing are in place. Retest identity switching and scope differences. |
+| Image storage | Recipe image URLs are public, independent of recipe row access. Exercise failed image replacement, cancellation, orphan cleanup and separate group writes with fixtures. |
+| AI route access | Chef has explicit auth enforcement. The analysis and dormant URL routes do not have the same server-side auth check; review access, request limits and URL-fetch security separately. |
+| URL extraction | Implementation exists, but the editor integration is disabled. Pasted-text import and assistant-driven cookbook writes are not implemented. |
+| Profile | Account deletion is temporarily disabled. Do not promise that it works. |
+| Offline | Static/image/runtime caching and retry are implemented; robust offline private data synchronization and editing are not. |
+| Other proposals | Standalone camera/barcode workflows, notifications and durable editor drafts are not implemented. Do not add controls unless backed by working behavior. |
+
+This record describes checked-in application behavior. It does not establish live migration status, production configuration, design reference provenance or WCAG conformance.

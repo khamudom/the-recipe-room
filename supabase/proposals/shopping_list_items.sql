@@ -1,4 +1,4 @@
--- Proposal only. One private shopping list per account.
+-- Historical draft; do not apply. Use supabase/migrations/20261217232911_shopping_list_items.sql instead.
 create table public.shopping_list_items (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references auth.users(id) on delete cascade,

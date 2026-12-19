@@ -1,4 +1,4 @@
--- Proposal only. Apply as a migration after approval.
+-- Historical draft; do not apply. Use supabase/migrations/20261217234452_recipe_reviews.sql instead.
 create table public.recipe_reviews (
   id uuid primary key default gen_random_uuid(),
   recipe_id uuid not null references public.recipes(id) on delete cascade,

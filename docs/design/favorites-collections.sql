@@ -1,4 +1,4 @@
--- Review draft only. Verify live recipes RLS and absence of conflicting tables before migration.
+-- Historical draft; do not apply. Use supabase/migrations/20261217082221_favorites_collections.sql instead.
 begin;
 
 create table public.recipe_favorites (

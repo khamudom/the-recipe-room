@@ -1,4 +1,4 @@
--- Proposal only. Preserve named sections for readers of already-public recipes.
+-- Historical draft; do not apply. Use supabase/migrations/20261218001658_public_recipe_groups.sql instead.
 -- Keep existing owner policies and all write privileges unchanged.
 create policy read_public_ingredient_groups on public.ingredient_groups
   for select to anon, authenticated using (exists (

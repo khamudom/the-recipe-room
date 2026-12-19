@@ -1,4 +1,4 @@
--- Proposal only. One most-recent visit per account and recipe, not an event log.
+-- Historical draft; do not apply. Use supabase/migrations/20261218002704_recipe_views.sql instead.
 create table public.recipe_views (
   user_id uuid not null references auth.users(id) on delete cascade,
   recipe_id uuid not null references public.recipes(id) on delete cascade,
