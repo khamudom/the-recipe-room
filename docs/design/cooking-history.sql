@@ -1,4 +1,4 @@
--- Review only. This draft is outside supabase/migrations until approved.
+-- Historical draft; do not apply. Use supabase/migrations/20261217180525_recipe_cooks.sql instead.
 begin;
 
 create table public.recipe_cooks (

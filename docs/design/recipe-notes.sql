@@ -1,4 +1,4 @@
--- Review draft only. Keep outside supabase/migrations until approved.
+-- Historical draft; do not apply. Use supabase/migrations/20261217193441_recipe_notes.sql instead.
 begin;
 
 create table public.recipe_notes (

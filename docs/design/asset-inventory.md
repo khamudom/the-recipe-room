@@ -1,37 +1,67 @@
 # Artwork and asset inventory
 
-## Reference review status
+The current application ships the illustrated cookbook artwork under `public/assets/cookbook/`. The December 2026 redesign established Chef Milo as the active identity. The old Phase 1 reference directory was not present at the time of the baseline audit; the following inventory describes files checked into the implementation, not independently verified original artwork provenance.
 
-`docs/design/references/` was absent at `5feb127`, in the other local project checkouts and in available branch history. Remote branch heads matched known commits. The supplied attachment contained the written brief only. **No reference mockups or Milo character sheets were available for review.** Existing production illustrations were inspected separately. No artwork was created or substituted.
+## Active cookbook art
 
-When supplied, log each filename, screen and viewport here. For each image record the reading order, relative space occupied by food and character, type hierarchy, palette, surface, navigation, controls, cards and edge ornaments. Identify reusable isolated art and accessibility changes. Compare Milo's proportions and expression across poses. Tie decisions back to the [design system](design-system.md) and resolve differences before final visual approval. Build layouts with HTML and CSS. Never ship a mockup as the page.
+Paths are relative to `public/`. The WebP illustrations are separate from live HTML labels and controls.
 
-## Checked-in material
-
-Paths below are relative to `public/` unless specified.
-
-| Material | Observation and disposition |
+| Asset | Current use |
 | --- | --- |
-| `logo-trr.webp` (80×90), `logo-trr.png` (664×746), `trr-logo.png` (400×363) | Navigation currently uses the small burgundy heart and recipe box. Retain the motif, assess larger source for high-density use and check the white outline alternate on dark surfaces. Typeset the name separately. |
-| `favrecipebox.webp`, `recipebox.png`, `favicon.svg`, `icons/{apple-icon-180,icon-192x192,icon-512x512}.png` | Metadata uses the WebP. Manifest uses the three PNGs. Keep install identity. The 512 icon occupies roughly 752 KiB on disk, worth a later compression check. |
-| `assets/lechef.{png,webp}`, `assets/chef-gusto-arms-crossed.{png,webp}` | Launcher uses spoon pose (300² WebP), About uses folded arms (400² WebP). Flat circular portraits with brown backing, white toque and red scarf. Neither establishes the requested Milo identity. Legacy only. |
-| `assets/no-recipe.webp` (400×310), `placeholder.svg` | Laptop, printed recipe and vegetables in empty category. Generic fallback used by RecipeCard and referenced in form. Replace with related illustrated states. |
-| `assets/worn-paper.webp`, `assets/worn-paper-optimized.webp` | Both 1380² with strong distressed edges. Global texture reference is commented out. Optimized variant occupies about 520 KiB on disk versus 452 KiB for the other. Prefer a small subtle repeat or plain cream. |
-| `assets/lottie/Animation - 1751255045745.json` and `assets/lottie/chat-bubble/Animation - 1751394047556.json` | Loading and chat indicators. Preserve fallback text and cache behavior. Review for reduced motion. Lucide provides functional and category icons. |
-| `app/fonts/` in repository | Local variable Playfair Display and Cormorant Garamond plus Crimson Text 400/600/700 WOFF2. Layout currently uses next/font/google for those families and EB Garamond. Verify weights, licensing and glyph coverage before consolidating. No script face required. |
-| Recipe media | Runtime Supabase storage URLs and legacy data images. No curated dish photo set in public. Treat a photographed recipe page as a document. Do not assign unrelated food to a personal recipe. |
+| `assets/cookbook/kitchen.webp` | Full-width illustrated home kitchen scene, with live masthead, welcome and search layered above it |
+| `assets/cookbook/milo.webp` | Chef Milo launcher, chat introduction and About dialog |
+| `assets/cookbook/milo-signin.webp` | Dedicated guest sign-in notification portrait, distinct from the home artwork and chat portrait |
+| `assets/cookbook/recipe-room.svg` | Cookbook masthead emblem |
+| `assets/cookbook/grain.webp` | Small repeating paper texture in cookbook tokens and selected panels |
+| `assets/cookbook/profile.webp` | Profile chapter illustration |
+| `assets/cookbook/favorites.webp` | Favorites chapter |
+| `assets/cookbook/collections.webp` | Collections chapter |
+| `assets/cookbook/history.webp` | Cooking History chapter |
+| `assets/cookbook/journal.webp` | Journal chapter, reused by other personal surfaces |
+| `assets/cookbook/room.webp` | Auth background and sharing/cooking preview fallback |
+| `assets/cookbook/invitation.webp` | Empty cookbook cover-story invitation |
+| `assets/cookbook/pen.webp` | Category/collection fallback illustration |
+| `assets/cookbook/presenting.webp` | Cooking mode illustration |
 
-## Proposed art commissions
+The checked-in art is the production asset set. Local, untracked image-generation output is not an application asset unless intentionally reviewed, exported and committed to the correct public directory.
 
-All entries below are missing or awaiting reference confirmation. Dimensions are production targets, not claims about supplied files.
+## Fonts and app identity
 
-| Priority and placement | Direction | Fallback until approved |
-| --- | --- | --- |
-| P0 Milo model and launcher | Establish expressive eyes behind round glasses, distinctive mustache, soft hat, cream jacket, burgundy apron and small gold emblem. Square portrait legible at 48px, transparent 256px export. | Labeled chef-hat icon |
-| P0 welcome and Kitchen | Waist-up Milo opening a leather recipe journal, gaze toward the reader's page. Transparent 960px master export with safe crops for compact welcome and larger chat introduction. | Text greeting without portrait |
-| P0 recipes and empty library | 4:3 ink drawing of a recipe card, wooden spoon and sprig. Separate open recipe box illustration for an empty shelf. | Typeset category with decorative rule |
-| P1 Add | Matched pen and recipe page, camera and handwritten card. Separate 160px spot drawings. Reserve URL and paste concepts until supported. | Lucide icons and visible action labels |
-| P1 ornament | Original herb sprigs, gold emblem, fine chapter divider, tiny seamless grain. Optional shallow kitchen vignette for About or guest welcome with clear text area. | CSS rules and solid paper |
-| Future collections | Cloth spine and removable bookplate with live title, optional user-selected photo. Bookmark ribbon only for implemented favorites. | Omit until approved |
+| Asset | Current use |
+| --- | --- |
+| `app/fonts/cormorant-garamond-latin-wght-{normal,italic}.woff2` | Variable Cormorant Garamond for titles and quotes, with checked-in license |
+| `app/fonts/crimson-text-latin-{400,600,700}-normal.woff2` | Reading text |
+| `app/fonts/playfair-display-latin-wght-normal.woff2` | Legacy typography utilities |
+| `favicon.svg`, `icons/favicon-32.png` | Browser metadata icons |
+| `icons/apple-icon-180.png`, `icons/icon-192x192.png`, `icons/icon-512x512.png` | Install and manifest icons |
+| `assets/lottie/Animation - 1751255045745.json` | Existing loading animation |
+| `assets/lottie/chat-bubble/Animation - 1751394047556.json` | Chat loading animation |
 
-Keep source provenance and usage rights with each new asset. Use SVG for simple line work, compressed alpha WebP for painted figures and responsive Next Image sizes for photos. Reserve aspect ratios, lazy-load below the fold, prioritize only the visible lead and avoid downloading desktop scenery on phones. Compare page weight and layout shift with baseline. Hide decorative art from assistive tech, label the action itself and use meaningful alternatives for unique content. Keep all functional text live.
+Local fonts are loaded by `next/font/local` in the root layout. Preserve the manifest identity and check font licensing and glyph coverage when updating assets.
+
+## Legacy material
+
+The following artwork remains in the repository for older components or historical compatibility; do not use it as the basis for new cookbook screens.
+
+- `logo-trr.{webp,png}`, `trr-logo.png`, `favrecipebox.webp`, `recipebox.png`: earlier brand/recipe-box assets.
+- `assets/lechef.{png,webp}`, `assets/chef-gusto-arms-crossed.{png,webp}`: prior chef identity. Use the current Milo art instead.
+- `assets/no-recipe.webp`, `placeholder.svg`: earlier empty/fallback artwork.
+- `assets/worn-paper.webp`, `assets/worn-paper-optimized.webp`: earlier distressed paper treatment. Current pages use `grain.webp`.
+
+Verify references before deleting legacy files. Do not rename persisted chat/storage identifiers solely to match the new display name.
+
+## Runtime recipe media
+
+Recipe cover images are stored in Supabase's `recipe-images` bucket and rendered from public storage URLs; older base64 records are also supported. Photo analysis may use a scanned recipe page as its cover. A recipe's row visibility is separate from the visibility of a public image URL. Do not treat a public URL as private storage for sensitive scans.
+
+Use the actual recipe's image, or the neutral illustrated fallback when unavailable. Do not assign unrelated food photography to personal records.
+
+## Asset maintenance
+
+- Use compressed WebP for painterly artwork and SVG for simple vector marks. Keep aspect ratios, responsive image sizing and safe crops intentional. Prioritize the visible home/illustrated header; avoid unnecessary eager downloads.
+- Keep artwork decorative unless it contributes unique meaning. Give functional controls text alternatives, not descriptions of their ornament.
+- Do not ship full mockup images instead of live layouts or bake interface copy into illustrations.
+- Record source/license/provenance for new assets and review rights before distributing. The repository inventory does not establish the origin or usage rights of every image.
+- Check mobile and desktop compositions, loading, layout shifts, and reduced-motion alternatives for animated indicators.
+
+See [design system](design-system.md) for color, typography and layout conventions.
