@@ -8,8 +8,8 @@ A recipe management application built with Next.js 15, React, and Supabase. Stor
 
 - **User Authentication**: Secure sign up, sign in, and password reset with Supabase Auth
 - **Recipe Management**: Create, edit, and delete recipes with detailed information
-- **AI Recipe Analysis**: Upload a photo of a recipe and let AI extract all the details automatically using OpenAI GPT-4 Vision
-- **AI Chef Assistant**: Chat with Chef Milo, your virtual cooking assistant powered by OpenAI GPT-4
+- **AI Recipe Analysis**: Upload a photo of a recipe and let AI extract all the details automatically using OpenAI GPT-6 Luna
+- **AI Chef Assistant**: Chat with Chef Milo, your virtual cooking assistant powered by OpenAI GPT-6 Luna
 - **Rich Recipe Details**: Include ingredients, instructions, prep time, cook time, and servings
 - **Category Organization**: Organize recipes by categories (Appetizer, Breakfast, Lunch, Dinner, Side Dish, Dessert, Snack, Beverage)
 - **Search Functionality**: Full-text search recipes by title, description, ingredients, or category
@@ -114,7 +114,7 @@ The application now uses **TanStack React Query** for advanced state management:
 
 ### AI Recipe Analysis
 
-The Recipe Room includes an AI-powered feature that can automatically extract recipe information from images using OpenAI GPT-4 Vision!
+The Recipe Room includes an AI-powered feature that can automatically extract recipe information from images using OpenAI GPT-6 Luna!
 
 #### How It Works
 
@@ -219,7 +219,7 @@ Sign in to chat with Chef Milo, your virtual cooking assistant! Get help with:
 - **Icons**: [Lucide React](https://lucide.dev/) - Beautiful icons
 - **Database**: [Supabase](https://supabase.com/) - PostgreSQL database with real-time features
 - **Authentication**: Supabase Auth - Secure user authentication
-- **AI Integration**: [OpenAI GPT-4](https://openai.com/) - Recipe analysis and chef assistant
+- **AI Integration**: [OpenAI GPT-6 Luna](https://openai.com/) - Recipe analysis and chef assistant
 - **State Management**: [TanStack React Query](https://tanstack.com/query) - Advanced data fetching and caching
 - **Carousel**: [Swiper.js](https://swiperjs.com/) - Professional carousel and touch slider
 - **Animations**: [Lottie React](https://lottiefiles.com/) - Beautiful loading animations
@@ -296,16 +296,16 @@ The Recipe Room uses Supabase for secure authentication and data storage:
 
 ## 🤖 AI Integration
 
-The application integrates with OpenAI's GPT-4 for two main features:
+The application integrates with OpenAI's GPT-6 Luna for two main features:
 
-### Recipe Analysis (GPT-4 Vision)
+### Recipe Analysis
 
 - Analyzes recipe images to extract structured data
 - Supports various image formats and sources
 - Returns validated JSON with recipe information
 - Handles errors gracefully with user-friendly messages
 
-### AI Chef Assistant (GPT-4)
+### AI Chef Assistant
 
 - Requires a signed-in account for chat and saved conversation history
 - Provides cooking advice and techniques

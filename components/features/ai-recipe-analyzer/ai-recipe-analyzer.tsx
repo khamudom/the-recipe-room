@@ -456,15 +456,8 @@ export function AIRecipeAnalyzer({
         <div className={styles.pricing}>
           <h3>AI Analysis Cost:</h3>
           <p>
-            Each image analysis uses OpenAI&apos;s GPT-4 Vision API and costs
-            approximately $0.01-0.03 per image.
-            {imageData.length > 1 && (
-              <span>
-                {" "}
-                Total cost for {imageData.length} images: ~$
-                {(imageData.length * 0.02).toFixed(2)}
-              </span>
-            )}
+            Each image analysis uses OpenAI&apos;s GPT-6 Luna and costs a
+            fraction of a cent.
           </p>
         </div>
       </div>

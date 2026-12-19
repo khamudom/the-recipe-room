@@ -26,6 +26,12 @@ const hooks = registerHooks({
       if (specifier === "@/lib/auth-helpers") {
         return { url: authUrl, shortCircuit: true };
       }
+      if (specifier === "@/lib/openai-model") {
+        return {
+          url: new URL("../lib/openai-model.ts", import.meta.url).href,
+          shortCircuit: true,
+        };
+      }
       if (specifier === "openai") {
         return { url: openAIUrl, shortCircuit: true };
       }
@@ -65,6 +71,8 @@ test("allows authenticated users to receive streamed replies", async () => {
   assert.equal(response.status, 200);
   assert.equal(await response.text(), "Happy cooking!");
   assert.equal(calls.length, 1);
+  assert.equal(calls[0].model, "gpt-6-luna");
+  assert.equal(calls[0].reasoning_effort, "none");
   assert.equal(calls[0].stream, true);
   assert.deepEqual(calls[0].messages.at(-1), {
     role: "user",

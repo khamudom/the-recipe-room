@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import OpenAI from "openai";
+import { OPENAI_MODEL, OPENAI_REASONING_EFFORT } from "@/lib/openai-model";
 
 interface RecipeAnalysis {
   title: string;
@@ -72,7 +73,8 @@ export async function POST(request: NextRequest) {
 
     // Extract recipe content using AI
     const response = await openai.chat.completions.create({
-      model: "gpt-4o",
+      model: OPENAI_MODEL,
+      reasoning_effort: OPENAI_REASONING_EFFORT,
       messages: [
         {
           role: "system",
@@ -107,7 +109,7 @@ Webpage content:
 ${webpageContent.substring(0, 8000)}`, // Limit content to avoid token limits
         },
       ],
-      max_tokens: 2000,
+      max_completion_tokens: 2000,
       temperature: 0.1,
     });
 

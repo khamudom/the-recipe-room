@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import OpenAI from "openai";
 import type { IngredientGroup } from "@/types/recipe";
+import { OPENAI_MODEL, OPENAI_REASONING_EFFORT } from "@/lib/openai-model";
 
 interface RecipeAnalysis {
   title: string;
@@ -97,9 +98,9 @@ export async function POST(request: NextRequest) {
 }
 
 async function analyzeSingleImage(imageData: string): Promise<NextResponse> {
-  // Call OpenAI GPT-4o Vision API
   const response = await openai.chat.completions.create({
-    model: "gpt-4o",
+    model: OPENAI_MODEL,
+    reasoning_effort: OPENAI_REASONING_EFFORT,
     messages: [
       {
         role: "system",
@@ -152,7 +153,7 @@ Guidelines for ingredient grouping:
         ],
       },
     ],
-    max_tokens: 2000,
+    max_completion_tokens: 2000,
     temperature: 0.1,
   });
 
@@ -225,7 +226,8 @@ async function analyzeMultipleImages(images: string[]): Promise<NextResponse> {
 
     try {
       const response = await openai.chat.completions.create({
-        model: "gpt-4o",
+        model: OPENAI_MODEL,
+        reasoning_effort: OPENAI_REASONING_EFFORT,
         messages: [
           {
             role: "system",
@@ -285,7 +287,7 @@ Guidelines for ingredient grouping:
             ],
           },
         ],
-        max_tokens: 2000,
+        max_completion_tokens: 2000,
         temperature: 0.1,
       });
 

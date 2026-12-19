@@ -1,4 +1,3 @@
-import { Chapter } from "@/components/features/cookbook/chapter";
 import styles from "./auth.module.css";
 
 export default function AuthLayout({
@@ -9,7 +8,6 @@ export default function AuthLayout({
   return (
     <div className={`book-page ${styles.auth}`}>
       <div className={styles.cover}>
-        <Chapter variant="journal" account={false} />
         <div className="book-sheet">{children}</div>
       </div>
     </div>

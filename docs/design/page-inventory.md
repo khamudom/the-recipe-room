@@ -46,9 +46,9 @@ No standalone library, favorites, collections, settings, assistant, journal or c
 | `/api/recipes/[slug]` | GET single row with mapped fields and 404 handling. Distinct from the grouped detail hook. |
 | `/api/category-recipe-counts` | GET cookie-aware category_recipe_counts RPC, returns a category-to-count object with no-store headers. |
 | `/api/upload-image` | Authenticated multipart POST file, 20 MB limit, public URL and path in recipe-images storage. DELETE accepts JSON path. Keep legacy base64 display. |
-| `/api/analyze-recipe` | POST imageData string or array, GPT-4o extraction, multi-image combination and structured recipe response. |
-| `/api/extract-recipe-url` | POST url, fetch page and extract with GPT-4o. URLRecipeExtractor exists but its RecipeForm integration is commented out. Keep dormant. |
-| `/api/chef` | Authenticated POST message and conversationHistory (401 for guests), OpenAI GPT-4o streaming plain text. Keep the provider and wire format. |
+| `/api/analyze-recipe` | POST imageData string or array, GPT-6 Luna extraction, multi-image combination and structured recipe response. |
+| `/api/extract-recipe-url` | POST url, fetch page and extract with GPT-6 Luna. URLRecipeExtractor exists but its RecipeForm integration is commented out. Keep dormant. |
+| `/api/chef` | Authenticated POST message and conversationHistory (401 for guests), OpenAI GPT-6 Luna streaming plain text. Keep the provider and wire format. |
 
 ## Rendering and deployment
 
