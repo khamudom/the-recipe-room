@@ -12,6 +12,7 @@
   --raised-paper: linear-gradient(145deg, #fffaf0, #fcebd3);
   --binding: linear-gradient(115deg, #600216, #920f27 48%, #610116);
   --book-radius: clamp(14px, 2vw, 24px);
+  --book-nav-clearance: 8.5rem;
   --book-gutter: clamp(14px, 3.7vw, 48px);
   --book-gap: clamp(8px, 1.6vw, 20px);
   --book-title: var(--font-cormorant), Georgia, serif;

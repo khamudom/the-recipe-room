@@ -30,6 +30,9 @@ import {
   useFeaturedRecipes,
 } from "@/hooks/use-recipes-query";
 import { useCookedRecipes } from "@/hooks/use-cooking-history";
+import { useCookbookSpotlight } from "@/hooks/use-cookbook-spotlight";
+import { resolveCookbookSpotlight } from "@/lib/cookbook-spotlight";
+import { CookbookSpotlight } from "@/components/features/cookbook/cookbook-spotlight";
 import { useOrganizer } from "@/hooks/use-organizer";
 import { useAuth } from "@/lib/auth-context";
 import { CATEGORIES } from "@/lib/constants";
@@ -92,15 +95,16 @@ function Home() {
   const { data: organizer } = useOrganizer();
   const { data: cooked } = useCookedRecipes();
   const featured = useFeaturedRecipes();
-  const shelf = useCookbookShelf(user?.id, !loading);
+  const owner = !loading && user && !user.is_anonymous ? user.id : undefined;
+  const shelf = useCookbookShelf(owner, !loading);
+  const spotlight = useCookbookSpotlight(owner);
   const recent = shelf.data?.pages.flatMap((page) => page.items) ?? [];
   const firstPage = shelf.data?.pages[0];
   const count = firstPage?.count;
   const picks = featured.data ?? [];
-  const personal = Boolean(user && recent.length);
-  const cover = personal
-    ? (firstPage?.items.find((item) => item.image) ?? recent[0])
-    : picks[0];
+  const { recipe: cover, personal } = resolveCookbookSpotlight({
+    member: !!owner, pinned: spotlight.data, firstPage: firstPage?.items, recent, featured: picks,
+  });
   const currentPanel = panel === "featured" ? featured : shelf;
   const others = recent.filter((item) => item.id !== cover?.id);
   const name = user?.user_metadata?.full_name ?? user?.user_metadata?.name;
@@ -179,8 +183,23 @@ function Home() {
           )}
         </nav>
         <div className={organizer ? styles.personalSpread : styles.spread}>
-          {cover || (!featured.isPending && !shelf.isPending) ? (
-            <CoverStory recipe={cover} personal={personal} add={add} />
+          {owner && spotlight.isPending ? (
+            <LoadingSpinner label="Opening the cookbook…" />
+          ) : cover || (!featured.isPending && !shelf.isPending) ? (
+            owner && personal && cover ? (
+              <CookbookSpotlight
+                key={owner}
+                owner={owner}
+                recipe={cover}
+                add={add}
+                pinned={spotlight.data}
+                count={count}
+                loadFailed={spotlight.isError}
+                retry={() => void spotlight.refetch()}
+              />
+            ) : (
+              <CoverStory recipe={cover} personal={personal} add={add} />
+            )
           ) : (
             <LoadingSpinner label="Opening the cookbook…" />
           )}

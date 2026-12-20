@@ -153,7 +153,9 @@
     border: 1px solid var(--foil);
   }
   .nav > * {
-    min-width: 4.5rem;
+    min-width: 5.5rem;
+    padding: 0.5rem 0.65rem;
+    text-align: center;
     font-size: 0.94rem;
     min-height: 3.75rem;
     border-radius: 1.3rem;

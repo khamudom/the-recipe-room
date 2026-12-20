@@ -492,6 +492,6 @@ main {
 }
 @media (min-width: 900px) {
   .book-page {
-    padding: 0 6.75rem 3rem;
+    padding: 0 var(--book-nav-clearance) 3rem;
   }
 }

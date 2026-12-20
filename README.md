@@ -13,7 +13,7 @@ The Recipe Room is a responsive recipe management and cooking app built with Nex
 | Browse, search and read public recipes                                                   | Yes                      | Yes                                           |
 | Adjust servings, check ingredients and use cooking mode                                  | Yes                      | Yes                                           |
 | Build a shopping list and share public recipes                                           | Yes (browser-local list) | Yes (account shopping list)                   |
-| Create, edit and delete your own recipes; import from photos                             | Sign in first            | Yes                                           |
+| Create, edit and delete your own recipes; import from photos, Instagram or websites                             | Sign in first            | Yes                                           |
 | My Recipes, favorites, collections, cooking history, private journal and recently viewed | Sign in first            | Yes                                           |
 | Ratings and reviews                                                                      | Read shared reviews      | Rate, review, edit and delete your own review |
 | Chat with Chef Milo and revisit saved chats                                              | Sign in first            | Yes                                           |
@@ -23,8 +23,9 @@ Public recipes include featured and admin-created recipes. A signed-in cook can 
 ### Your cookbook
 
 - The home page welcomes guests into the illustrated kitchen; returning cooks see their own recent recipes, a personal cover story when available, and shortcuts to My Recipes, Favorites, Collections and Recently Cooked. Categories and featured recipes provide inspiration for both audiences.
+- **Cookbook spotlight:** Open the cover story’s options to choose any of your recipes using a searchable visual picker, use Surprise me to pin a different recipe, or reset to the automatic recent-photo selection. Your preference is private and follows your account across devices. Deleting the selected recipe restores automatic selection.
 - **My Recipes** (`/my-recipes`) has owner-scoped title and ingredient search, category filters, grid/list views, and sorting by Recently Added, Alphabetical, Recently Cooked or Highest Rated. The database returns 24 recipes per page and the full match count. Filters, view and page are represented in the URL.
-- **Add Recipe** supports manual entry or AI-assisted extraction from one or more recipe photos. Review and correct the result before saving. Recipes can include a cover image, description, category, free-text yield and times, and named ingredient and instruction groups. Legacy flat recipes still render.
+- **Add Recipe** supports manual entry or AI-assisted extraction from one or more recipe photos, selected from your device, dragged into the uploader, pasted from the clipboard, or captured using its camera on supported browsers. The cover photo in the editor supports the same options. You can also import from Instagram by pasting a post or Reel link and its recipe caption. Chef Milo organizes the supplied text, and the original link is saved with the recipe. You can also paste a recipe website URL: supported public pages are read using structured recipe metadata first, with Chef Milo organizing supplied text if necessary. Restricted or unavailable sites offer a pasted-text fallback. Imported website recipes retain their original source link and do not automatically copy third-party photos. Recipe imports preserve explicitly supplied cooking tips, editor notes, and nutrition facts in editable Recipe Notes, without estimating nutrition. Recipe Notes follow the visibility of the recipe and are distinct from the private journal. Review and correct the result before saving. Recipes can include a cover image, description, category, free-text yield and times, and named ingredient and instruction groups. Legacy flat recipes still render.
 - **Favorites and Collections** let you organize visible recipes without duplicating them. Collections are private and user named.
 - **My Recipe Journal** combines private recipe notes and cooking notes. Mark as Cooked records a date and optional private note; Cooking History lists each cook, including repeated cooks of the same recipe. The home Recently Cooked count measures distinct recipes.
 - **Recently Viewed** tracks the latest opening of each recipe for an account, up to 30 entries. Reopening moves it to the front. Remove one entry or clear the list across devices; this does not delete recipes or other personal records.
@@ -40,7 +41,7 @@ Public recipes include featured and admin-created recipes. A signed-in cook can 
 
 ### Sharing
 
-The Share button opens a preview. Public recipes have a clean link on the live site. Owners can share a plain-text copy of a private recipe without changing its access. Copies include the recipe title, description, times, servings, ingredients and directions, but not personal notes, photos or other private records. Device sharing is offered when supported; copy and text download are also available.
+The Share button opens a preview. Public recipes have a clean link on the live site. Owners can share a plain-text copy of a private recipe without changing its access. Copies include the recipe title, description, times, servings, ingredients, directions, and recipe-level notes, but not private journal notes, photos or other private records. Device sharing is offered when supported; copy and text download are also available.
 
 ### Chef Milo
 
@@ -50,7 +51,7 @@ Chef Milo is a cooking assistant, not a cookbook agent. Ask about ingredients, s
 - Reopening starts a fresh conversation. Saved history is account-scoped in Supabase and can be revisited; old owner-specific browser chats can be imported.
 - Guests receive a nonmodal **Sign in required** notification with dedicated Milo artwork, a Sign in link, Continue browsing as a guest, close button, Escape and outside-click dismissal. The notification stays near the launcher and does not interrupt browsing or grant guest chat access.
 - The server rejects missing or anonymous sessions at `/api/chef` before contacting OpenAI. The UI also clears the active chat when the account changes.
-- Recipe photo analysis and Chef Milo use the centralized model configuration in [lib/openai-model.ts](lib/openai-model.ts): `gpt-6-luna`, with `reasoning_effort: "none"`. URL extraction code exists but is not exposed in the recipe editor.
+- Recipe photo analysis and Chef Milo use the centralized model configuration in [lib/openai-model.ts](lib/openai-model.ts): `gpt-6-luna`, with `reasoning_effort: "none"`. Website imports use structured recipe metadata first and the same model configuration for text extraction when needed.
 
 AI output should be reviewed before use, especially extracted quantities and cooking instructions.
 

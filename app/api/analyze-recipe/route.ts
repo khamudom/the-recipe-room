@@ -2,10 +2,12 @@ import { NextRequest, NextResponse } from "next/server";
 import OpenAI from "openai";
 import type { IngredientGroup } from "@/types/recipe";
 import { OPENAI_MODEL, OPENAI_REASONING_EFFORT } from "@/lib/openai-model";
+import { mergeRecipeNotes, normalizeRecipeNotes, RECIPE_NOTES_PROMPT } from "@/lib/recipe-notes";
 
 interface RecipeAnalysis {
   title: string;
   description: string;
+  notes?: string;
   ingredients: string[];
   ingredientGroups?: IngredientGroup[];
   instructions: string[];
@@ -116,6 +118,7 @@ async function analyzeSingleImage(imageData: string): Promise<NextResponse> {
 {
   "title": "Recipe title",
   "description": "Brief description of the recipe",
+  "notes": "",
   "ingredients": ["ingredient 1", "ingredient 2", ...],
   "ingredientGroups": [
     {
@@ -141,7 +144,8 @@ Guidelines for ingredient grouping:
 - For time fields, use descriptive text like "30 minutes" or "1 hour"
 - For servings, use a string that is a number
 - Choose the most appropriate category from the list above
-- If any information is not clearly visible, make a reasonable estimate
+- Extract only information that is clearly visible. Do not estimate missing values.
+- ${RECIPE_NOTES_PROMPT}
 - Return ONLY the JSON object, no additional text or explanations`,
           },
           {
@@ -153,7 +157,7 @@ Guidelines for ingredient grouping:
         ],
       },
     ],
-    max_completion_tokens: 2000,
+    max_completion_tokens: 3500,
     temperature: 0.1,
   });
 
@@ -162,8 +166,6 @@ Guidelines for ingredient grouping:
   if (!content) {
     throw new Error("No response from OpenAI API");
   }
-
-  console.log("Raw AI response:", content);
 
   // Extract JSON from the response
   let recipeData: RecipeAnalysis;
@@ -249,6 +251,7 @@ async function analyzeMultipleImages(images: string[]): Promise<NextResponse> {
 {
   "title": "Recipe title or partial title",
   "description": "Brief description of the recipe",
+  "notes": "",
   "ingredients": ["ingredient 1", "ingredient 2", ...],
   "ingredientGroups": [
     {
@@ -274,7 +277,8 @@ Guidelines for ingredient grouping:
 - For time fields, use descriptive text like "30 minutes" or "1 hour"
 - For servings, use a string that is a number
 - Choose the most appropriate category from the list above
-- If any information is not clearly visible, make a reasonable estimate
+- Extract only information that is clearly visible. Do not estimate missing values.
+- ${RECIPE_NOTES_PROMPT}
 - Return ONLY the JSON object, no additional text or explanations
 - If this image doesn't contain recipe information, return empty arrays for ingredients and instructions`,
               },
@@ -287,7 +291,7 @@ Guidelines for ingredient grouping:
             ],
           },
         ],
-        max_completion_tokens: 2000,
+        max_completion_tokens: 3500,
         temperature: 0.1,
       });
 
@@ -332,7 +336,6 @@ Guidelines for ingredient grouping:
 
 function combineRecipeResults(results: RecipeAnalysis[]): RecipeAnalysis {
   console.log("Combining results from", results.length, "images");
-  console.log("Sample result:", JSON.stringify(results[0], null, 2));
 
   if (results.length === 0) {
     throw new Error("No valid recipe data found in any image");
@@ -366,6 +369,7 @@ function combineRecipeResults(results: RecipeAnalysis[]): RecipeAnalysis {
     .map((r) => r.description)
     .filter((d) => d && String(d).trim());
   combined.description = descriptions.join(" ");
+  combined.notes = mergeRecipeNotes(results.map((r) => r.notes));
 
   // Combine ingredients (remove duplicates)
   const allIngredients = results.flatMap((r) => r.ingredients || []);
@@ -539,6 +543,7 @@ function processRecipeData(
   const analysis: RecipeAnalysis = {
     title: recipeData.title || "Untitled Recipe",
     description: recipeData.description || "",
+    notes: normalizeRecipeNotes(recipeData.notes),
     ingredients: recipeData.ingredients || [],
     ingredientGroups: recipeData.ingredientGroups || [],
     instructions: recipeData.instructions || [],

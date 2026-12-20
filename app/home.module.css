@@ -321,7 +321,7 @@
     position: relative;
   }
   .pages {
-    padding-inline: var(--book-gutter) 7.5rem;
+    padding-inline: var(--book-gutter) var(--book-nav-clearance);
   }
   .kitchen {
     height: clamp(24rem, 32vw, 30rem);
@@ -370,7 +370,7 @@
   }
   .search {
     left: 54%;
-    right: max(6%, 7.5rem);
+    right: max(6%, var(--book-nav-clearance));
     bottom: 10%;
     height: 3.4rem;
     transform: none;

@@ -32,18 +32,23 @@ These are the canonical incremental SQL scripts in `migrations/`; source presenc
 | [20261218002704_recipe_views.sql](migrations/20261218002704_recipe_views.sql) | Private latest-view records by account/recipe |
 | [20261218073100_my_recipe_page.sql](migrations/20261218073100_my_recipe_page.sql) | Owner-scoped paginated library RPC with full count, title/ingredient search, category filter and creation/title/cooked/rating sorts |
 | [20261218094519_sync_shopping_amounts.sql](migrations/20261218094519_sync_shopping_amounts.sql) | Allows owner-only shopping quantity updates using source rows and previous content to reject stale changes |
+| [20261220072325_add_instagram_recipe_source.sql](migrations/20261220072325_add_instagram_recipe_source.sql) | Adds a nullable, validated Instagram source URL to recipes; apply before enabling Instagram import |
+| [20261220090816_add_recipe_website_source.sql](migrations/20261220090816_add_recipe_website_source.sql) | Adds a nullable, validated HTTPS `source_url` to recipes imported from websites; apply before saving website imports |
+| [20261220144236_add_recipe_notes.sql](migrations/20261220144236_add_recipe_notes.sql) | Optional `recipes.notes` for source tips and nutrition; follows recipe visibility, unrelated to private journal |
+| [20261220150754_add_cookbook_spotlight.sql](migrations/20261220150754_add_cookbook_spotlight.sql) | Private account-scoped spotlight preference with recipe ownership checks, cascade reset, and random owned recipe RPC |
 
 `proposals/` and `../docs/design/*.sql` are historical SQL drafts corresponding to shipped migration files. They are preserved for context, not operational setup instructions. Use the dated versions above instead.
 
 ## Privacy and data ownership
 
 - Recipe rows are scoped to their owner or visible public rows (featured/admin-created). Group and item policies must match recipe visibility. Owners retain write access subject to policies.
-- Favorites, collections, cooking logs, private notes, viewed history, account shopping lists and chat history belong to the account; do not duplicate recipes or expose these records in public shares. Guest shopping lists and per-tab cooking progress remain browser-side.
+- Favorites, collections, cooking logs, private journal notes, viewed history, account shopping lists and chat history belong to the account; do not duplicate recipes or expose these records in public shares. Guest shopping lists and per-tab cooking progress remain browser-side. Recipe-level `recipes.notes` are visible to anyone authorized to view the recipe and are included in its text copy; private `recipe_notes` journal entries are not.
 - Reviews are private unless explicitly shared on public recipes; public aggregates count shared ratings. One member cannot author or alter another member's review.
+- `cookbook_spotlights` stores at most one private recipe preference per non-anonymous account. Only recipes owned by the account can be selected; deleting the recipe or account removes the preference. `random_cookbook_recipe` selects a different owned recipe with no caller-supplied owner ID.
 - `my_recipe_page` derives the owner from the authenticated session; callers cannot pass a different owner ID. The library differs from global visible-recipe search.
 - `sync_shopping_amounts` updates matching rows for the signed-in owner/recipe with an expected previous value; it preserves purchase status and does not edit recipes. Account shopping changes are distinct from guest local changes.
 - The app uses `NEXT_PUBLIC_ADMIN_USER_ID` to offer admin/featured controls. Verify actual database privileges and authorization separately; public configuration and UI gating alone are not security guarantees.
-- Chef chat route verifies an authenticated non-anonymous user; conversation persistence uses separate owner-scoped chat tables and RPC. The other AI routes require separate security review.
+- Chef chat route verifies an authenticated non-anonymous user; conversation persistence uses separate owner-scoped chat tables and RPC. Instagram caption import independently verifies an authenticated non-anonymous user and never fetches the supplied URL. Website import also verifies a non-anonymous user; it checks website policy and public IPv4 DNS addresses before sending bounded requests. Other AI routes require separate security review.
 
 ## Verification
 
@@ -61,6 +66,8 @@ psql "$TEST_DATABASE_URL" -X -v ON_ERROR_STOP=1 -f supabase/tests/sync_shopping_
 | [favorites_collections.sql](tests/favorites_collections.sql) | User-scoped access and membership; needs two users and private/public recipes |
 | [recipe_cooks.sql](tests/recipe_cooks.sql) | Cooking history access; private recipe, another user, shared recipe |
 | [recipe_notes.sql](tests/recipe_notes.sql) | Note privacy and allowed recipe visibility; similar fixtures |
+| [recipe_content_notes.sql](tests/recipe_content_notes.sql) | Recipe notes length, owner edit and public/private recipe visibility (rolled back) |
+| [cookbook_spotlight.sql](tests/cookbook_spotlight.sql) | Account ownership, guest denial, surprise, reset and recipe deletion cascade; two fixture accounts |
 | [shopping_list_items.sql](tests/shopping_list_items.sql) | Owner policies, source item behavior; two existing accounts |
 | [recipe_reviews.sql](tests/recipe_reviews.sql) | Review authorship, visibility and aggregates |
 | [public_recipe_groups.sql](tests/public_recipe_groups.sql) | Read-only public vs account group visibility |

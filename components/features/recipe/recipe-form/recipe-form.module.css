@@ -69,49 +69,6 @@
 .inputGroup {
   min-width: 0;
 }
-.photo {
-  padding: 0.4rem;
-  background: var(--raised-paper);
-  box-shadow: var(--paper-shadow);
-  border-radius: var(--book-radius);
-  position: relative;
-}
-.photo button {
-  cursor: pointer;
-  display: flex;
-  flex-direction: column;
-  gap: 0.35rem;
-  align-items: center;
-  justify-content: center;
-  font: inherit;
-  color: var(--wine);
-  border: 1px dashed var(--gold);
-  height: 100%;
-  border-radius: calc(var(--book-radius) - 0.3rem);
-  width: 100%;
-  padding: 0.45rem;
-  background: #f7dfc555;
-  position: relative;
-  overflow: hidden;
-  min-height: 9rem;
-}
-.photo img {
-  object-fit: cover;
-}
-.photo img + strong {
-  position: absolute;
-  bottom: 0.3rem;
-  border-radius: 1rem;
-  background: var(--cream);
-  padding: 0.35rem;
-  font-size: 0.94rem;
-}
-.photo em {
-  font: italic 600 1.06rem/1.1 var(--book-title);
-  color: var(--ink);
-  max-width: 10rem;
-}
-.photo .removePhoto,
 .removeGroupButton,
 .removeButton {
   position: absolute;
@@ -126,6 +83,20 @@
   color: var(--cream);
   cursor: pointer;
 }
+.importActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem 1.5rem;
+}
+.importNotice {
+  margin: 0;
+  padding: 0.75rem 1rem;
+  border-radius: var(--book-radius);
+  background: var(--raised-paper);
+  color: var(--ink);
+}
 .form .scan {
   background: none;
   color: var(--wine);
@@ -135,10 +106,13 @@
   align-items: center;
   gap: 0.55em;
   justify-self: center;
-  min-height: 40px;
+  min-height: 44px;
   cursor: pointer;
 }
-.scan:hover {
+.scan svg {
+  flex-shrink: 0;
+}
+.scan:hover:not(:disabled) {
   text-decoration: underline;
 }
 .columns {
@@ -253,12 +227,6 @@
   }
   .fields > :not(.inputGrid) {
     grid-column: 1/-1;
-  }
-  .photo em {
-    display: none;
-  }
-  .photo button {
-    font-size: 1rem;
   }
   .editor .form label {
     font-size: 1rem;

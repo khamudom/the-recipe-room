@@ -18,6 +18,9 @@ export interface Recipe {
   title: string;
   slug: string;
   description: string;
+  notes?: string; // Supplemental recipe information, shared with recipe viewers
+  instagramUrl?: string; // Canonical link to the original Instagram post or Reel
+  sourceUrl?: string; // Original recipe website link
   ingredients: string[]; // Keep for backward compatibility
   ingredientGroups?: IngredientGroup[]; // Grouped ingredients structure
   instructions: string[]; // Keep for backward compatibility
@@ -38,6 +41,9 @@ export interface Recipe {
 export interface AIRecipeAnalysisResult {
   title?: string;
   description?: string;
+  notes?: string;
+  instagramUrl?: string;
+  sourceUrl?: string;
   ingredients?: string[];
   ingredientGroups?: IngredientGroup[];
   instructions?: string[];

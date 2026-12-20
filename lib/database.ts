@@ -28,6 +28,9 @@
 
 import type { Recipe, IngredientGroup, InstructionGroup } from "@/types/recipe";
 import { SupabaseClient } from "@supabase/supabase-js";
+import { normalizeInstagramUrl } from "@/lib/instagram-url";
+import { normalizeRecipeWebsiteUrl } from "@/lib/recipe-website-url";
+import { MAX_RECIPE_NOTES_LENGTH, normalizeRecipeNotes } from "@/lib/recipe-notes";
 
 export const database = {
   // Get recipes based on user authentication status
@@ -306,6 +309,9 @@ export const database = {
       ingredientGroups,
       instructionGroups,
       imagePath,
+      instagramUrl,
+      sourceUrl,
+      notes,
       ...rest
     } = recipe;
 
@@ -318,10 +324,17 @@ export const database = {
       .insert([
         {
           ...rest,
+          ...(notes !== undefined && { notes: validatedRecipeNotes(notes) }),
           user_id: user.id,
           prep_time: prepTime,
           cook_time: cookTime,
           ...(imagePath && { image_path: imagePath }), // Only include if imagePath exists
+          ...(instagramUrl !== undefined && {
+            instagram_url: validatedInstagramSource(instagramUrl),
+          }),
+          ...(sourceUrl !== undefined && {
+            source_url: validatedWebsiteSource(sourceUrl),
+          }),
           featured: isAdmin && featured ? true : false,
           featured_order: isAdmin && featuredOrder ? featuredOrder : null,
           by_admin: isAdmin, // Mark if created by admin
@@ -493,19 +506,29 @@ export const database = {
       ingredientGroups,
       instructionGroups,
       imagePath,
+      instagramUrl,
+      sourceUrl,
+      notes,
       ...rest
     } = updates;
     const isAdmin = user.id === process.env.NEXT_PUBLIC_ADMIN_USER_ID;
 
-    console.log("Updating recipe:", { id, updates, isAdmin });
+    console.log("Updating recipe:", { id, isAdmin });
 
     const { error } = await supabase
       .from("recipes")
       .update({
         ...rest,
+        ...(notes !== undefined && { notes: validatedRecipeNotes(notes) }),
         ...(prepTime !== undefined && { prep_time: prepTime }),
         ...(cookTime !== undefined && { cook_time: cookTime }),
         ...(imagePath !== undefined && { image_path: imagePath || null }),
+        ...(instagramUrl !== undefined && {
+          instagram_url: validatedInstagramSource(instagramUrl),
+        }),
+        ...(sourceUrl !== undefined && {
+          source_url: validatedWebsiteSource(sourceUrl),
+        }),
         ...(featured !== undefined && isAdmin && { featured }),
         ...(featuredOrder !== undefined &&
           isAdmin && { featured_order: featuredOrder }),
@@ -772,6 +795,9 @@ export const database = {
       ingredientGroups,
       instructionGroups,
       imagePath,
+      instagramUrl,
+      sourceUrl,
+      notes,
       ...rest
     } = recipe;
 
@@ -780,10 +806,17 @@ export const database = {
       .insert([
         {
           ...rest,
+          ...(notes !== undefined && { notes: validatedRecipeNotes(notes) }),
           user_id: user.id,
           prep_time: prepTime,
           cook_time: cookTime,
           ...(imagePath && { image_path: imagePath }), // Only include if imagePath exists
+          ...(instagramUrl !== undefined && {
+            instagram_url: validatedInstagramSource(instagramUrl),
+          }),
+          ...(sourceUrl !== undefined && {
+            source_url: validatedWebsiteSource(sourceUrl),
+          }),
           featured: true, // Featured recipes are visible to everyone
           by_admin: true, // Admin-created recipes are visible to everyone
         },
@@ -812,6 +845,27 @@ export const database = {
   },
 };
 
+function validatedRecipeNotes(value: string): string | null {
+  if (typeof value !== "string" || value.trim().length > MAX_RECIPE_NOTES_LENGTH) {
+    throw new Error("Invalid recipe notes");
+  }
+  return normalizeRecipeNotes(value) || null;
+}
+
+function validatedInstagramSource(value: string): string | null {
+  if (value === "") return null;
+  const url = normalizeInstagramUrl(value);
+  if (!url) throw new Error("Invalid Instagram recipe source");
+  return url;
+}
+
+function validatedWebsiteSource(value: string): string | null {
+  if (value === "") return null;
+  const url = normalizeRecipeWebsiteUrl(value);
+  if (!url) throw new Error("Invalid recipe website source");
+  return url;
+}
+
 // Helper function to normalize database records to application format
 // Converts snake_case database fields to camelCase application fields
 const normalizeRecipe = (recipe: Record<string, unknown>): Recipe => ({
@@ -820,6 +874,9 @@ const normalizeRecipe = (recipe: Record<string, unknown>): Recipe => ({
   title: recipe.title as string,
   slug: recipe.slug as string,
   description: recipe.description as string,
+  notes: normalizeRecipeNotes(recipe.notes) || undefined,
+  instagramUrl: normalizeInstagramUrl(recipe.instagram_url) || undefined,
+  sourceUrl: normalizeRecipeWebsiteUrl(recipe.source_url) || undefined,
   ingredients: recipe.ingredients as string[],
   ingredientGroups: recipe.ingredientGroups as IngredientGroup[],
   instructions: recipe.instructions as string[],

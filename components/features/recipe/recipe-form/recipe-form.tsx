@@ -16,12 +16,13 @@
 import { noteLimit } from "@/hooks/use-recipe-notes";
 import { Chapter } from "../../cookbook/chapter";
 import type React from "react";
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import {
   Plus,
   X,
-  Camera,
   ScanLine,
+  Instagram,
+  Globe,
   Feather,
   ShoppingBasket,
   NotebookPen,
@@ -30,9 +31,7 @@ import {
   Users,
   ChefHat,
   CookingPot,
-  //Globe,
 } from "lucide-react";
-// TODO: Import MultiImageAnalysisResponse when we add URL extraction
 import type {
   Recipe,
   AIRecipeAnalysisResult,
@@ -40,10 +39,16 @@ import type {
   InstructionGroup,
 } from "@/types/recipe";
 import { AIRecipeAnalyzer } from "@/components/features/ai-recipe-analyzer/ai-recipe-analyzer";
-// import { URLRecipeExtractor } from "@/components/url-recipe-extractor/url-recipe-extractor";
+import { InstagramRecipeImporter } from "@/components/features/instagram-recipe-importer/instagram-recipe-importer";
+import { normalizeInstagramUrl } from "@/lib/instagram-url";
+import { normalizeRecipeWebsiteUrl } from "@/lib/recipe-website-url";
+import { MAX_RECIPE_NOTES_LENGTH, normalizeRecipeNotes } from "@/lib/recipe-notes";
+import { URLRecipeExtractor } from "@/components/features/url-recipe-extractor/url-recipe-extractor";
 import { useAuth } from "@/lib/auth-context";
 import styles from "./recipe-form.module.css";
-import Image from "next/image";
+import { PhotoUploader } from "@/components/ui/photo-uploader/photo-uploader";
+import type { ImageSource } from "@/lib/image-intake";
+import { prepareCapturedPhoto } from "@/lib/recipe-photo";
 import {
   Button,
   Input,
@@ -51,7 +56,6 @@ import {
   Select,
   Switch,
   Textarea,
-  Toast,
 } from "@khamudom/lumen-ui-react";
 import {
   uploadImageToSupabase,
@@ -149,6 +153,9 @@ export function RecipeForm({
   const [formData, setFormData] = useState({
     title: recipe?.title || "",
     description: recipe?.description || "",
+    notes: recipe?.notes || "",
+    instagramUrl: recipe?.instagramUrl,
+    sourceUrl: recipe?.sourceUrl,
     ingredients: recipe?.ingredients || [""], // Keep for backward compatibility
     ingredientGroups: initializeIngredientGroups(),
     instructions: recipe?.instructions || [""], // Keep for backward compatibility
@@ -164,8 +171,19 @@ export function RecipeForm({
   });
 
   const [showAIAnalyzer, setShowAIAnalyzer] = useState(false);
-  // const [showURLExtractor, setShowURLExtractor] = useState(false);
-  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [showInstagramImporter, setShowInstagramImporter] = useState(false);
+  const [showWebsiteImporter, setShowWebsiteImporter] = useState(false);
+  const [importNotice, setImportNotice] = useState("");
+  const [instagramSourceError, setInstagramSourceError] = useState("");
+  const [websiteSourceError, setWebsiteSourceError] = useState("");
+  const returnFocusRef = useRef<"title" | "instagram-import-button" | "website-import-button" | null>(null);
+
+  useEffect(() => {
+    if (!showInstagramImporter && !showWebsiteImporter && returnFocusRef.current) {
+      document.getElementById(returnFocusRef.current)?.focus();
+      returnFocusRef.current = null;
+    }
+  }, [showInstagramImporter, showWebsiteImporter]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -174,6 +192,26 @@ export function RecipeForm({
       document
         .getElementById(formData.title.trim() ? "category" : "title")
         ?.focus();
+      return;
+    }
+
+    const instagramUrl = formData.instagramUrl?.trim();
+    const normalizedSource = instagramUrl
+      ? normalizeInstagramUrl(instagramUrl)
+      : null;
+    if (instagramUrl && !normalizedSource) {
+      setInstagramSourceError(
+        "Enter a valid Instagram post or Reel link, or clear this field.",
+      );
+      document.getElementById("instagram-recipe-source")?.focus();
+      return;
+    }
+
+    const websiteUrl = formData.sourceUrl?.trim();
+    const normalizedWebsite = websiteUrl ? normalizeRecipeWebsiteUrl(websiteUrl) : null;
+    if (websiteUrl && !normalizedWebsite) {
+      setWebsiteSourceError("Enter a valid HTTPS recipe link, or clear this field.");
+      document.getElementById("website-recipe-source")?.focus();
       return;
     }
 
@@ -206,6 +244,9 @@ export function RecipeForm({
     onSubmit(
       {
         ...formData,
+        notes: normalizeRecipeNotes(formData.notes) || (recipe?.notes ? "" : undefined),
+        instagramUrl: normalizedSource || (recipe?.instagramUrl ? "" : undefined),
+        sourceUrl: normalizedWebsite || (recipe?.sourceUrl ? "" : undefined),
         imagePath: formData.imagePath || (recipe?.imagePath ? "" : undefined),
         ingredients: flattenedIngredients,
         ingredientGroups: filteredGroups,
@@ -217,79 +258,45 @@ export function RecipeForm({
   };
 
   const [isUploadingImage, setIsUploadingImage] = useState(false);
-  const [formToast, setFormToast] = useState<string | null>(null);
-
-  const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-
-    // Validate file type
-    if (!file.type.startsWith("image/")) {
-      setFormToast("Please select a valid image file");
-      return;
+  const handleImageUpload = async (file: File, source: ImageSource) => {
+    // Camera originals may use device-specific formats. Convert them before
+    // uploading so the stored cover can be displayed cross-browser.
+    if (source === "camera") {
+      const data = await prepareCapturedPhoto(file);
+      const blob = await (await fetch(data)).blob();
+      file = new File([blob], "recipe-photo.jpg", { type: "image/jpeg" });
+    }
+    const uploadResult = await uploadImageToSupabase(file);
+    if (uploadResult.error) {
+      throw new Error("Failed to upload image. Please try again.");
     }
 
-    // Validate file size (20MB limit)
-    if (file.size > 20 * 1024 * 1024) {
-      setFormToast("Image file size must be less than 20MB");
-      return;
+    // Only discard an unsaved upload. The persisted cover belongs to the
+    // original recipe until the edit mutation succeeds.
+    if (
+      formData.imagePath &&
+      formData.imagePath !== recipe?.imagePath &&
+      !isBase64Image(formData.image)
+    ) {
+      await deleteImageFromSupabase(formData.imagePath);
     }
-
-    setIsUploadingImage(true);
-
-    try {
-      // Upload new image to Supabase storage
-      const uploadResult = await uploadImageToSupabase(file);
-
-      if (uploadResult.error) {
-        throw new Error(uploadResult.error);
-      }
-
-      // Only discard an unsaved upload. The persisted cover belongs to the
-      // original recipe until the edit mutation succeeds.
-      if (
-        formData.imagePath &&
-        formData.imagePath !== recipe?.imagePath &&
-        !isBase64Image(formData.image)
-      ) {
-        await deleteImageFromSupabase(formData.imagePath);
-      }
-      setFormData((prev) => ({
-        ...prev,
-        image: uploadResult.url,
-        imagePath: uploadResult.path,
-      }));
-    } catch (error) {
-      console.error("Error uploading image:", error);
-      setFormToast("Failed to upload image. Please try again.");
-    } finally {
-      setIsUploadingImage(false);
-    }
+    setFormData((prev) => ({
+      ...prev,
+      image: uploadResult.url,
+      imagePath: uploadResult.path,
+    }));
   };
 
   const removeImage = async () => {
-    try {
-      // Delete image from storage if it exists and is not base64
-      if (
-        formData.imagePath &&
-        formData.imagePath !== recipe?.imagePath &&
-        !isBase64Image(formData.image)
-      ) {
-        await deleteImageFromSupabase(formData.imagePath);
-      }
-
-      setFormData((prev) => ({ ...prev, image: "", imagePath: "" }));
-      if (fileInputRef.current) {
-        fileInputRef.current.value = "";
-      }
-    } catch (error) {
-      console.error("Error removing image:", error);
-      // Still remove from form even if storage deletion fails
-      setFormData((prev) => ({ ...prev, image: "", imagePath: "" }));
-      if (fileInputRef.current) {
-        fileInputRef.current.value = "";
-      }
+    // Only discard an unsaved upload; persisted photos are removed on save.
+    if (
+      formData.imagePath &&
+      formData.imagePath !== recipe?.imagePath &&
+      !isBase64Image(formData.image)
+    ) {
+      await deleteImageFromSupabase(formData.imagePath);
     }
+    setFormData((prev) => ({ ...prev, image: "", imagePath: "" }));
   };
 
   // Ingredient group management
@@ -514,6 +521,9 @@ export function RecipeForm({
     setFormData({
       title: recipeData.title || "",
       description: recipeData.description || "",
+      notes: normalizeRecipeNotes(recipeData.notes),
+      instagramUrl: recipeData.instagramUrl,
+      sourceUrl: recipeData.sourceUrl,
       ingredients: recipeData.ingredients || [""],
       ingredientGroups,
       instructions: recipeData.instructions || [""],
@@ -528,6 +538,28 @@ export function RecipeForm({
       featuredOrder: formData.featuredOrder, // Preserve the featured order
     });
     setShowAIAnalyzer(false);
+    setInstagramSourceError("");
+    setWebsiteSourceError("");
+    if (recipeData.instagramUrl || recipeData.sourceUrl) {
+      const missing = [
+        !recipeData.ingredients?.length && "ingredients",
+        !recipeData.instructions?.length && "instructions",
+        !recipeData.category && "category",
+        !recipeData.servings && "servings",
+        !recipeData.prepTime && "prep time",
+        !recipeData.cookTime && "cook time",
+      ].filter(Boolean);
+      setImportNotice(
+        `Recipe imported from ${recipeData.instagramUrl ? "Instagram" : "a website"}. Review the details before saving.` +
+          (recipeData.notes ? " Supplemental recipe notes are ready to review below the description." : "") +
+          (missing.length ? ` Check these missing details: ${missing.join(", ")}.` : ""),
+      );
+      returnFocusRef.current = "title";
+      setShowInstagramImporter(false);
+      setShowWebsiteImporter(false);
+    } else {
+      setImportNotice("");
+    }
   };
 
   const deduplicateIngredients = (ingredients: string[]): string[] => {
@@ -559,26 +591,6 @@ export function RecipeForm({
     setShowAIAnalyzer(false);
   };
 
-  // const handleURLExtractionComplete = (recipeData: AIRecipeAnalysisResult) => {
-  //   setFormData({
-  //     title: recipeData.title || "",
-  //     description: recipeData.description || "",
-  //     ingredients: recipeData.ingredients || [""],
-  //     instructions: recipeData.instructions || [""],
-  //     prepTime: recipeData.prepTime || "",
-  //     cookTime: recipeData.cookTime || "",
-  //     servings: recipeData.servings || "",
-  //     category: recipeData.category || "",
-  //     image: recipeData.image || formData.image,
-  //     featured: formData.featured, // Preserve the featured setting
-  //   });
-  //   setShowURLExtractor(false);
-  // };
-
-  // const handleURLExtractorCancel = () => {
-  //   setShowURLExtractor(false);
-  // };
-
   // Show AI analyzer if enabled
   if (showAIAnalyzer) {
     return (
@@ -592,29 +604,41 @@ export function RecipeForm({
     );
   }
 
-  // Show URL extractor if enabled
-  // if (showURLExtractor) {
-  //   return (
-  //     <URLRecipeExtractor
-  //       onExtractionComplete={handleURLExtractionComplete}
-  //       onCancel={handleURLExtractorCancel}
-  //     />
-  //   );
-  // }
+  if (showInstagramImporter) {
+    return (
+      <div className="book-page">
+        <Chapter />
+        <InstagramRecipeImporter
+          onImportComplete={handleAIAnalysisComplete}
+          onCancel={() => {
+            returnFocusRef.current = "instagram-import-button";
+            setShowInstagramImporter(false);
+          }}
+        />
+      </div>
+    );
+  }
+
+  if (showWebsiteImporter) {
+    return (
+      <div className="book-page">
+        <Chapter />
+        <URLRecipeExtractor
+          onExtractionComplete={handleAIAnalysisComplete}
+          onCancel={() => {
+            returnFocusRef.current = "website-import-button";
+            setShowWebsiteImporter(false);
+          }}
+        />
+      </div>
+    );
+  }
 
   return (
     <div className={`book-page ${styles.editor}`}>
       <div className="book-width">
         <Chapter onBack={recipe ? onCancel : undefined} />
         <section className="book-sheet">
-          {formToast && (
-            <Toast
-              variant="danger"
-              title="Upload error"
-              description={formToast}
-              onClose={() => setFormToast(null)}
-            />
-          )}
           <header className={styles.heading}>
             <h1>
               <Feather aria-hidden="true" />
@@ -627,54 +651,19 @@ export function RecipeForm({
             </p>
           </header>
           <form onSubmit={handleSubmit} className={styles.form}>
+            {importNotice && (
+              <p role="status" className={styles.importNotice}>
+                {importNotice}
+              </p>
+            )}
             <div className={styles.intro}>
-              <div className={styles.photo}>
-                <input
-                  hidden
-                  ref={fileInputRef}
-                  type="file"
-                  accept="image/*"
-                  onChange={handleImageUpload}
-                  aria-label="Recipe photo"
-                />
-                <button
-                  type="button"
-                  disabled={isUploadingImage || isSubmitting}
-                  onClick={() => fileInputRef.current?.click()}
-                >
-                  {formData.image ? (
-                    <Image
-                      src={formData.image}
-                      alt="Recipe preview"
-                      fill
-                      sizes="(max-width:600px) 35vw, 280px"
-                    />
-                  ) : (
-                    <Camera size={36} />
-                  )}
-                  <strong>
-                    {isUploadingImage
-                      ? "Uploading…"
-                      : formData.image
-                        ? "Change Photo"
-                        : "Add a Photo"}
-                  </strong>
-                  {!formData.image && (
-                    <em>Take a photo or choose from your library</em>
-                  )}
-                </button>
-                {formData.image && (
-                  <button
-                    type="button"
-                    className={styles.removePhoto}
-                    onClick={removeImage}
-                    aria-label="Remove photo"
-                    disabled={isUploadingImage || isSubmitting}
-                  >
-                    <X />
-                  </button>
-                )}
-              </div>
+              <PhotoUploader
+                image={formData.image}
+                disabled={isSubmitting}
+                onPhoto={handleImageUpload}
+                onRemove={removeImage}
+                onBusyChange={setIsUploadingImage}
+              />
               <div className={styles.fields}>
                 <div className={styles.inputGrid}>
                   <Input
@@ -807,17 +796,73 @@ export function RecipeForm({
               </div>
             </div>
             {!recipe && (
-              <button
-                type="button"
-                className={styles.scan}
-                disabled={isUploadingImage || isSubmitting}
-                onClick={() => {
-                  setShowAIAnalyzer(true);
-                  window.scrollTo(0, 0);
+              <div className={styles.importActions}>
+                <button
+                  type="button"
+                  className={styles.scan}
+                  disabled={isUploadingImage || isSubmitting}
+                  onClick={() => {
+                    setShowAIAnalyzer(true);
+                    window.scrollTo(0, 0);
+                  }}
+                >
+                  <ScanLine aria-hidden="true" /> Import a recipe from photos
+                </button>
+                <button
+                  id="instagram-import-button"
+                  type="button"
+                  className={styles.scan}
+                  disabled={isUploadingImage || isSubmitting}
+                  onClick={() => {
+                    setShowInstagramImporter(true);
+                    window.scrollTo(0, 0);
+                  }}
+                >
+                  <Instagram aria-hidden="true" /> Import from Instagram
+                </button>
+                <button
+                  id="website-import-button"
+                  type="button"
+                  className={styles.scan}
+                  disabled={isUploadingImage || isSubmitting}
+                  onClick={() => {
+                    setShowWebsiteImporter(true);
+                    window.scrollTo(0, 0);
+                  }}
+                >
+                  <Globe aria-hidden="true" /> Import from a website
+                </button>
+              </div>
+            )}
+            {formData.instagramUrl !== undefined && (
+              <Input
+                id="instagram-recipe-source"
+                type="url"
+                label="Original Instagram post (optional)"
+                value={formData.instagramUrl}
+                onChange={(e) => {
+                  setInstagramSourceError("");
+                  setFormData((prev) => ({ ...prev, instagramUrl: e.target.value }));
                 }}
-              >
-                <ScanLine /> Import a recipe from photos
-              </button>
+                error={instagramSourceError || undefined}
+                maxLength={2048}
+                className={styles.inputGroup}
+              />
+            )}
+            {formData.sourceUrl !== undefined && (
+              <Input
+                id="website-recipe-source"
+                type="url"
+                label="Original recipe website (optional)"
+                value={formData.sourceUrl}
+                onChange={(e) => {
+                  setWebsiteSourceError("");
+                  setFormData((prev) => ({ ...prev, sourceUrl: e.target.value }));
+                }}
+                error={websiteSourceError || undefined}
+                maxLength={2048}
+                className={styles.inputGroup}
+              />
             )}
             <div className={styles.columns}>
               {/* Ingredients - Grouped with add/remove functionality */}
@@ -1030,10 +1075,28 @@ export function RecipeForm({
                 className={styles.inputGroup}
               />
             </details>
+            <details className="book-panel" open={!!formData.notes}>
+              <summary>
+                <Feather aria-hidden="true" /> Recipe Notes <em>(optional)</em>
+              </summary>
+              <Textarea
+                id="recipe-notes"
+                label="Notes"
+                value={formData.notes}
+                onChange={(e) =>
+                  setFormData((prev) => ({ ...prev, notes: e.target.value }))
+                }
+                rows={6}
+                maxLength={MAX_RECIPE_NOTES_LENGTH}
+                placeholder="Chef's tips, editor notes, substitutions, or nutrition facts…"
+                helperText="Visible to anyone who can view this recipe."
+                className={styles.inputGroup}
+              />
+            </details>
             {!recipe && (
               <details className="book-panel">
                 <summary>
-                  <Feather /> Recipe Notes <em>(optional)</em>
+                  <Feather aria-hidden="true" /> Private Journal Note <em>(optional)</em>
                 </summary>
                 <label>
                   Private note
