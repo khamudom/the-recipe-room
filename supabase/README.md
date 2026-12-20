@@ -39,6 +39,20 @@ These are the canonical incremental SQL scripts in `migrations/`; source presenc
 
 `proposals/` and `../docs/design/*.sql` are historical SQL drafts corresponding to shipped migration files. They are preserved for context, not operational setup instructions. Use the dated versions above instead.
 
+## Recipe import and spotlight data
+
+Ensure all four December 20 migrations are applied before deploying the current editor and home spotlight features. Existing recipes have null source URLs and recipe notes when these columns are added; no backfill is required.
+
+| Field or operation | Contract |
+| --- | --- |
+| `recipes.instagram_url` | Optional canonical Instagram post/Reel/share URL (not media or caption storage); validated by the app and a database check. |
+| `recipes.source_url` | Optional normalized HTTPS recipe website link, maximum 2,048 characters; separate from Instagram attribution. |
+| `recipes.notes` | Optional recipe-level supplemental text, maximum 8,000 characters; separate from the private `recipe_notes` journal table. Nutrition is copied from source content, not computed. |
+| `cookbook_spotlights` | One optional row per account, foreign keys to user and recipe with deletion cascade; RLS allows non-anonymous members to choose only owned recipes. Reset deletes the preference. |
+| `random_cookbook_recipe(excluded_recipe_id)` | Security-invoker RPC returning a different owned recipe ID or null if none is available. The client persists the selected recipe as the spotlight. |
+
+Source fields and recipe notes are mapped to `instagramUrl`, `sourceUrl` and `notes` in application recipe objects. They follow existing recipe read/write policies, appear on the detail page, and are included in recipe text shares. The source constraints validate stored URL shape; website fetching has separate server-side validation and network restrictions.
+
 ## Privacy and data ownership
 
 - Recipe rows are scoped to their owner or visible public rows (featured/admin-created). Group and item policies must match recipe visibility. Owners retain write access subject to policies.
@@ -59,6 +73,8 @@ Example with a test database connection string already set in your shell:
 ```bash
 psql "$TEST_DATABASE_URL" -X -v ON_ERROR_STOP=1 -f supabase/tests/my_recipe_page.sql
 psql "$TEST_DATABASE_URL" -X -v ON_ERROR_STOP=1 -f supabase/tests/sync_shopping_amounts.sql
+psql "$TEST_DATABASE_URL" -X -v ON_ERROR_STOP=1 -f supabase/tests/recipe_content_notes.sql
+psql "$TEST_DATABASE_URL" -X -v ON_ERROR_STOP=1 -f supabase/tests/cookbook_spotlight.sql
 ```
 
 | SQL test | Checks |
@@ -81,4 +97,4 @@ Run the JavaScript regression tests from the repository root:
 node --test tests/*.test.mjs
 ```
 
-They mock the Chef route's authentication/model calls and test scaling and shopping logic without making live Supabase or OpenAI requests. Test the actual deployed authentication/recovery, RLS, RPC, image storage, and page behavior separately. Migration status and production data have not been inspected as part of this documentation update.
+They cover mocked Chef and import routes, source validation, recipe notes, spotlight selection, scaling, shopping logic, image intake and navigation without making live Supabase or OpenAI requests. Test the actual deployed authentication/recovery, RLS, RPC, image storage, and page behavior separately. Migration status and production data have not been inspected as part of this documentation update.

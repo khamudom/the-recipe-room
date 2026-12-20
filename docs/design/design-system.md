@@ -52,12 +52,16 @@ Keep meaningful headings and labels as HTML, not baked into illustration pixels.
 | Brand and chapter header | `Masthead`, `Sprig`, `Chapter`; illustrated chapter variants for journal, favorites, collections, history and profile |
 | Navigation | `BookNavigation`: Home, My Recipes/Search, Add Recipe, Chef Milo, Profile/Sign In; mobile bottom bar and desktop side rail |
 | Account panel | Controlled Lumen `Popover`, `PopoverTrigger`, `PopoverContent` with Avatar and Separator. Native links for navigation, buttons for actions. Not a details/summary disclosure and not an ARIA menu. |
-| About | Lumen Dialog with focus return to the account trigger |
+| About | Lumen Dialog with focus return to the account trigger, scrollable body and branded headings; concise user-facing feature overview for guests and members |
 | Confirmation and form controls | Lumen dialogs, alert dialogs, buttons, inputs and other primitives where used; native controls for simple contextual interactions |
 | Paper surfaces | Global `.book-page`, `.book-width` (68rem), `.book-sheet`, `.book-panel`, `.book-action`; layout managed in modules |
 | Recipe shelf | `CoverStory`, `RecipeShelf`, `RecipePhoto`; separate favorite action and native link, missing-image sprig fallback, grid/list and responsive horizontal shelf |
-| Recipe card | Shared `RecipeCard` composes Lumen interactive `Card`, `CardContent`, `CardHeader`, `CardTitle`, `CardDescription` and `CardFooter`. The recipe is a native link, with an independent favorite button; cookbook styles map to scoped Lumen card tokens. |
-| Recipe detail | `RecipeFacts`, `RecipeMethod`, tablist and tabpanels, serving controls, checklist, cooking mode, reviews and notes |
+| Cookbook spotlight | CoverStory with a separate Lumen Popover, Menu/MenuItem controls and searchable visual picker Dialog; padded hover/focus targets, status/error feedback and focus return to options trigger |
+| Recipe card | Shared `RecipeCard` composes Lumen interactive `Card`, `CardContent`, `CardHeader`, `CardTitle`, `CardDescription` and `CardFooter`. The recipe is a native link, with an independent favorite button; cookbook styles map to scoped Lumen card tokens. ChefHat, CookingPot and Users convey prep/cook/yield with screen-reader labels; `formatShortRecipeTime` abbreviates minutes for display only. |
+| Recipe editor | Lumen form controls and native grouped fields; visible Servings, Prep Time and Cook Time labels with metadata icons; optional recipe notes below Description |
+| Image intake | Shared PhotoUploader and useImageIntake support file picker, native camera, drag/drop and clipboard (keyboard paste fallback); one cover or multiple analysis images, busy/error states and preview/removal |
+| Recipe import | Photo analyzer plus Instagram and website import panels; shared text-import styles, review notices and source fields in the editor. |
+| Recipe detail | `RecipeFacts`, `RecipeMethod`, tablist and tabpanels, serving controls, checklist, Add to Shopping List, cooking mode, source links, reviews and recipe-level/private notes |
 | Guest chef access | Lumen Toast styled with raised paper and a separate `milo-signin.webp` portrait; nonmodal, status-announced, no auto sign-in |
 
 Account popover items close on ordinary navigation, outside focus/click and Escape through component behavior; modified link clicks can open elsewhere without closing. About opens separately. Verify focus restoration and keyboard navigation when upgrading Lumen.
@@ -69,7 +73,7 @@ The guest chef toast has explicit sign-in, continue browsing and close actions. 
 - Home uses a full-width kitchen header/background within the available content area, with constrained inner art and content on wide screens; the recipe content below is centered and responsive. Do not constrain the entire header to the inner content max-width.
 - At 900px the cookbook switches between bottom navigation and a side rail. Shared pages reserve space for navigation and safe areas. Auth and offline are standalone screens. Home and feature modules contain additional breakpoints.
 - Use responsive `next/image` sizes, avoid redundant artwork announcements, and keep meaningful information and controls outside decorative imagery.
-- [PageTransition](../../components/ui/page-transition/page-transition.tsx) uses [usePageTransition](../../hooks/use-page-transition.ts) for directional 300ms slides. For eligible same-origin links and browser history navigation it captures the previous page as an inert, aria-hidden visual clone with duplicate IDs removed. It retains that layer during the incoming animation, then clears it. Reduced motion skips the effect; query-only navigation does not trigger a pathname slide.
+- [PageTransition](../../components/ui/page-transition/page-transition.tsx) uses [usePageTransition](../../hooks/use-page-transition.ts) for directional 300ms slides. For eligible same-origin links and browser history navigation it captures the previous page as an inert, aria-hidden visual clone with duplicate IDs removed. It retains that layer during the incoming animation, then clears it. Reduced motion skips the effect; query-only navigation does not trigger a pathname slide. Direction rules live in `lib/page-transition.ts`: home-to-category and list-to-detail openings slide from the right, including repeat visits; returning from edit to detail slides from the left. Cold details wait for the loading state to resolve.
 - Use the centralized overlay scroll-lock helpers for dialogs and chat, and do not animate focus changes. Global reduced-motion styles suppress optional animation and smooth scrolling.
 
 ## Accessibility and validation
@@ -79,7 +83,7 @@ Treat the following as design/engineering requirements, not completed audit resu
 - Prefer semantic HTML, label controls, use correct heading order and visible focus, and keep nested interactive elements separate. Avoid ARIA menu semantics for the account navigation popover.
 - Aim for 44px touch targets, usable at narrow widths, enlarged text and zoom.
 - Test native link activation, keyboard tab order, Escape, focus entry/return, dialogs, recipe tab arrows/Home/End, status announcements, and click-away behavior. Ensure cloned outgoing pages never appear in the accessibility tree.
-- Check long titles, missing photos, scrolling ingredients, mobile keyboard overlap, safe areas and reduced motion.
+- Check long titles, missing photos, compact metadata wrapping, camera/clipboard availability and errors, scrolling ingredients, spotlight menu padding and picker search/focus, About body scrolling, mobile keyboard overlap, safe areas and reduced motion.
 - Verify WCAG AA contrast and reflow in the rendered interface; no full conformance test is recorded here.
 
 See [asset inventory](asset-inventory.md) and [page inventory](page-inventory.md) for usage by route.
