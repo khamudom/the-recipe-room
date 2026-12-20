@@ -24,7 +24,7 @@
   overflow-wrap: anywhere;
 }
 .picker {
-  color-scheme: light;
+  color-scheme: only light;
   display: grid;
   gap: 0.6rem;
   min-width: 0;

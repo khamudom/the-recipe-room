@@ -65,7 +65,18 @@ export default function RootLayout({
     >
       <head>
         <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="color-scheme" content="only light" />
         <meta name="theme-color" content="#7c021d" />
+        <meta
+          name="theme-color"
+          content="#7c021d"
+          media="(prefers-color-scheme: light)"
+        />
+        <meta
+          name="theme-color"
+          content="#7c021d"
+          media="(prefers-color-scheme: dark)"
+        />
         <title>The Recipe Room</title>
       </head>
       <body suppressHydrationWarning={true}>
