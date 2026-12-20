@@ -27,6 +27,9 @@ import {
   NotebookPen,
   Save,
   FolderPlus,
+  Users,
+  ChefHat,
+  CookingPot,
   //Globe,
 } from "lucide-react";
 // TODO: Import MultiImageAnalysisResponse when we add URL extraction
@@ -44,6 +47,7 @@ import Image from "next/image";
 import {
   Button,
   Input,
+  Label,
   Select,
   Switch,
   Textarea,
@@ -746,47 +750,59 @@ export function RecipeForm({
                 )}
 
                 <div className={styles.metaGrid}>
-                  <Input
-                    id="servings"
-                    type="text"
-                    label="Servings"
-                    value={formData.servings}
-                    onChange={(e) =>
-                      setFormData((prev) => ({
-                        ...prev,
-                        servings: e.target.value,
-                      }))
-                    }
-                    placeholder="4–6"
-                    className={styles.inputGroup}
-                  />
+                  <div className={styles.metaField}>
+                    <Label htmlFor="servings" className={styles.metaLabel}>
+                      <Users aria-hidden="true" /> Servings
+                    </Label>
+                    <Input
+                      id="servings"
+                      type="text"
+                      value={formData.servings}
+                      onChange={(e) =>
+                        setFormData((prev) => ({
+                          ...prev,
+                          servings: e.target.value,
+                        }))
+                      }
+                      placeholder="4–6"
+                      className={styles.inputGroup}
+                    />
+                  </div>
 
-                  <Input
-                    id="prepTime"
-                    label="Prep Time"
-                    value={formData.prepTime}
-                    onChange={(e) =>
-                      setFormData((prev) => ({
-                        ...prev,
-                        prepTime: e.target.value,
-                      }))
-                    }
-                    placeholder="30 min"
-                    className={styles.inputGroup}
-                  />
-                  <Input
-                    id="cookTime"
-                    label="Cook Time"
-                    value={formData.cookTime}
-                    onChange={(e) =>
-                      setFormData((prev) => ({
-                        ...prev,
-                        cookTime: e.target.value,
-                      }))
-                    }
-                    placeholder="45 min"
-                    className={styles.inputGroup}
-                  />
+                  <div className={styles.metaField}>
+                    <Label htmlFor="prepTime" className={styles.metaLabel}>
+                      <ChefHat aria-hidden="true" /> Prep Time
+                    </Label>
+                    <Input
+                      id="prepTime"
+                      value={formData.prepTime}
+                      onChange={(e) =>
+                        setFormData((prev) => ({
+                          ...prev,
+                          prepTime: e.target.value,
+                        }))
+                      }
+                      placeholder="30 min"
+                      className={styles.inputGroup}
+                    />
+                  </div>
+                  <div className={styles.metaField}>
+                    <Label htmlFor="cookTime" className={styles.metaLabel}>
+                      <CookingPot aria-hidden="true" /> Cook Time
+                    </Label>
+                    <Input
+                      id="cookTime"
+                      value={formData.cookTime}
+                      onChange={(e) =>
+                        setFormData((prev) => ({
+                          ...prev,
+                          cookTime: e.target.value,
+                        }))
+                      }
+                      placeholder="45 min"
+                      className={styles.inputGroup}
+                    />
+                  </div>
                 </div>
               </div>
             </div>

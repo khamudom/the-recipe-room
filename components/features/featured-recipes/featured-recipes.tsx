@@ -36,14 +36,12 @@ function useIsMobile() {
 interface FeaturedRecipesProps {
   recipes: Recipe[];
   isLoading: boolean;
-  onRecipeClick: (recipe: Recipe) => void;
   maxRecipes?: number;
 }
 
 export function FeaturedRecipes({
   recipes,
   isLoading,
-  onRecipeClick,
   maxRecipes,
 }: FeaturedRecipesProps) {
   const isMobile = useIsMobile();
@@ -80,7 +78,6 @@ export function FeaturedRecipes({
               <RecipeCard
                 key={recipe.id}
                 recipe={recipe}
-                onClick={() => onRecipeClick(recipe)}
                 priority={index < 2}
               />
             ))}
@@ -89,7 +86,6 @@ export function FeaturedRecipes({
           {isMobile && (
             <FeaturedRecipesCarousel
               recipes={featuredRecipes}
-              onRecipeClick={onRecipeClick}
               priorityCount={1}
             />
           )}

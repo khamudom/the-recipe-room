@@ -12,13 +12,11 @@ import "swiper/css/free-mode";
 
 interface FeaturedRecipesCarouselProps {
   recipes: Recipe[];
-  onRecipeClick: (recipe: Recipe) => void;
   priorityCount?: number;
 }
 
 export function FeaturedRecipesCarousel({
   recipes,
-  onRecipeClick,
   priorityCount = 0,
 }: FeaturedRecipesCarouselProps) {
   return (
@@ -61,7 +59,6 @@ export function FeaturedRecipesCarousel({
           >
             <RecipeCard
               recipe={recipe}
-              onClick={() => onRecipeClick(recipe)}
               priority={index < priorityCount}
             />
           </SwiperSlide>

@@ -8,6 +8,7 @@ import { RecipeDetail } from "@/components/features/recipe/recipe-detail/recipe-
 import { ErrorBoundary } from "@/components/ui/error-boundary/error-boundary";
 import { LoadingSpinner } from "@/components/ui/loading-spinner/loading-spinner";
 import { useRecipeBySlug, useDeleteRecipe } from "@/hooks/use-recipes-query";
+import styles from "./page.module.css";
 
 function RecipeDetailContent() {
   const router = useRouter();
@@ -55,8 +56,8 @@ function RecipeDetailContent() {
 
   if (isLoading)
     return (
-      <div className="book-page">
-        <LoadingSpinner />
+      <div className={`book-page ${styles.loadingPage}`} data-recipe-loading>
+        <LoadingSpinner centered={false} label="Loading recipe…" />
       </div>
     );
   if (error || !recipe)

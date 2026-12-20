@@ -73,7 +73,7 @@ There are seven route files (recipes supports two methods, upload supports two).
 
 ## Rendering and PWA
 
-CSS Modules, cookbook tokens, Lumen primitives and Lucide icons compose the UI. The active home uses CSS shelf layouts, not the older Swiper component. Next Image optimizes suitable image sources; local fonts avoid external font fetching. Directional page slides capture eligible outgoing pages as inert visual clones and honor reduced motion. See [design system](design-system.md).
+CSS Modules, cookbook tokens, Lumen primitives and Lucide icons compose the UI. The active home uses CSS shelf layouts, not the older Swiper component. Next Image optimizes suitable image sources; local fonts avoid external font fetching. Directional page slides capture eligible outgoing pages as inert visual clones and honor reduced motion. Recipe details enter from the right on opening, wait for the recipe loading state to resolve, and retain the existing reverse direction when returning from the editor. See [design system](design-system.md).
 
 `next.config.mjs` transpiles Lumen, enforces lint/type errors on build, configures public Supabase image URLs and WebP/AVIF, and enables next-pwa outside development. The custom worker uses network-only API handling, static/image caches and network-first fallback. The manifest targets standalone portrait orientation. Full offline account data, writes and AI are not guaranteed. Deployment configuration must be verified in the hosting project, not inferred from this repository.
 

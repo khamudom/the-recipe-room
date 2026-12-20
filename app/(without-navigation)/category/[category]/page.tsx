@@ -32,7 +32,6 @@ import { useRecipesByCategoryWithUser } from "@/hooks/use-recipes-query";
 import { Button } from "@khamudom/lumen-ui-react";
 import { useAuth } from "@/lib/auth-context";
 import Image from "next/image";
-import type { Recipe } from "@/types/recipe";
 import { CATEGORY_FROM_SLUG } from "@/lib/constants";
 import styles from "@/components/features/cookbook/index-page.module.css";
 
@@ -50,13 +49,6 @@ export default function CategoryPage() {
     isSuccess,
   } = useRecipesByCategoryWithUser(category || "");
 
-  const handleRecipeClick = useCallback(
-    (recipe: Recipe) => {
-      router.push(`/recipe/${recipe.slug}`);
-    },
-    [router],
-  );
-
   const handleBack = useCallback(() => {
     router.push("/#categories");
   }, [router]);
@@ -70,11 +62,7 @@ export default function CategoryPage() {
       return (
         <div className={styles.grid}>
           {recipes.map((recipe) => (
-            <RecipeCard
-              key={recipe.id}
-              recipe={recipe}
-              onClick={() => handleRecipeClick(recipe)}
-            />
+            <RecipeCard key={recipe.id} recipe={recipe} />
           ))}
         </div>
       );

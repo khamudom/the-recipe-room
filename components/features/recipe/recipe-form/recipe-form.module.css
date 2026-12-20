@@ -45,6 +45,23 @@
 .metaGrid {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
+.metaField {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--lumen-spacing-2);
+  min-width: 0;
+}
+.metaLabel {
+  display: flex;
+  align-items: center;
+  gap: 0.35em;
+}
+.metaLabel svg {
+  width: 1em;
+  height: 1em;
+  flex-shrink: 0;
+}
 .fields {
   align-content: center;
 }

@@ -38,10 +38,6 @@
 .categoryCard:hover {
   border-color: var(--gold);
 }
-.categoryCard.loading {
-  opacity: 0.65;
-  cursor: progress;
-}
 @media (max-width: 760px) {
   .categoriesGrid {
     grid-template-columns: repeat(2, minmax(0, 1fr));

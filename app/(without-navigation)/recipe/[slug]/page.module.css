@@ -1,0 +1,7 @@
+.loadingPage:global(.book-page) {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: 0;
+}

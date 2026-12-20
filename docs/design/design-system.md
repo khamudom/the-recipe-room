@@ -56,6 +56,7 @@ Keep meaningful headings and labels as HTML, not baked into illustration pixels.
 | Confirmation and form controls | Lumen dialogs, alert dialogs, buttons, inputs and other primitives where used; native controls for simple contextual interactions |
 | Paper surfaces | Global `.book-page`, `.book-width` (68rem), `.book-sheet`, `.book-panel`, `.book-action`; layout managed in modules |
 | Recipe shelf | `CoverStory`, `RecipeShelf`, `RecipePhoto`; separate favorite action and native link, missing-image sprig fallback, grid/list and responsive horizontal shelf |
+| Recipe card | Shared `RecipeCard` composes Lumen interactive `Card`, `CardContent`, `CardHeader`, `CardTitle`, `CardDescription` and `CardFooter`. The recipe is a native link, with an independent favorite button; cookbook styles map to scoped Lumen card tokens. |
 | Recipe detail | `RecipeFacts`, `RecipeMethod`, tablist and tabpanels, serving controls, checklist, cooking mode, reviews and notes |
 | Guest chef access | Lumen Toast styled with raised paper and a separate `milo-signin.webp` portrait; nonmodal, status-announced, no auto sign-in |
 
