@@ -13,7 +13,8 @@ The Recipe Room is a responsive recipe management and cooking app built with Nex
 | Browse, search and read public recipes                                                   | Yes                      | Yes                                           |
 | Adjust servings, check ingredients and use cooking mode                                  | Yes                      | Yes                                           |
 | Build a shopping list and share public recipes                                           | Yes (browser-local list) | Yes (account shopping list)                   |
-| Create, edit and delete your own recipes; import from photos, Instagram or websites                             | Sign in first            | Yes                                           |
+| Create, edit and delete your own recipes; import from photos, Instagram or websites      | Sign in first            | Yes                                           |
+| Customize your cookbook spotlight                                                       | Sign in first            | Yes (your own recipes)                        |
 | My Recipes, favorites, collections, cooking history, private journal and recently viewed | Sign in first            | Yes                                           |
 | Ratings and reviews                                                                      | Read shared reviews      | Rate, review, edit and delete your own review |
 | Chat with Chef Milo and revisit saved chats                                              | Sign in first            | Yes                                           |
@@ -23,17 +24,30 @@ Public recipes include featured and admin-created recipes. A signed-in cook can 
 ### Your cookbook
 
 - The home page welcomes guests into the illustrated kitchen; returning cooks see their own recent recipes, a personal cover story when available, and shortcuts to My Recipes, Favorites, Collections and Recently Cooked. Categories and featured recipes provide inspiration for both audiences.
-- **Cookbook spotlight:** Open the cover story’s options to choose any of your recipes using a searchable visual picker, use Surprise me to pin a different recipe, or reset to the automatic recent-photo selection. Your preference is private and follows your account across devices. Deleting the selected recipe restores automatic selection.
+- **Cookbook spotlight:** Open the cover story’s options to choose any of your recipes using a searchable visual picker, use Surprise me to pin a different recipe, or reset to the automatic selection (a recent recipe with a photo when available, otherwise the newest recipe). Your preference is private and follows your account across devices. Deleting the selected recipe restores automatic selection.
 - **My Recipes** (`/my-recipes`) has owner-scoped title and ingredient search, category filters, grid/list views, and sorting by Recently Added, Alphabetical, Recently Cooked or Highest Rated. The database returns 24 recipes per page and the full match count. Filters, view and page are represented in the URL.
-- **Add Recipe** supports manual entry or AI-assisted extraction from one or more recipe photos, selected from your device, dragged into the uploader, pasted from the clipboard, or captured using its camera on supported browsers. The cover photo in the editor supports the same options. You can also import from Instagram by pasting a post or Reel link and its recipe caption. Chef Milo organizes the supplied text, and the original link is saved with the recipe. You can also paste a recipe website URL: supported public pages are read using structured recipe metadata first, with Chef Milo organizing supplied text if necessary. Restricted or unavailable sites offer a pasted-text fallback. Imported website recipes retain their original source link and do not automatically copy third-party photos. Recipe imports preserve explicitly supplied cooking tips, editor notes, and nutrition facts in editable Recipe Notes, without estimating nutrition. Recipe Notes follow the visibility of the recipe and are distinct from the private journal. Review and correct the result before saving. Recipes can include a cover image, description, category, free-text yield and times, and named ingredient and instruction groups. Legacy flat recipes still render.
+- **Add Recipe** lets you build a recipe by hand or start with an import. Recipes support a cover photo, description, category, free-text yield and times, named ingredient and instruction groups, and optional recipe notes. Legacy flat recipes still render. See the import options below.
 - **Favorites and Collections** let you organize visible recipes without duplicating them. Collections are private and user named.
 - **My Recipe Journal** combines private recipe notes and cooking notes. Mark as Cooked records a date and optional private note; Cooking History lists each cook, including repeated cooks of the same recipe. The home Recently Cooked count measures distinct recipes.
 - **Recently Viewed** tracks the latest opening of each recipe for an account, up to 30 entries. Reopening moves it to the front. Remove one entry or clear the list across devices; this does not delete recipes or other personal records.
 - **Ratings & Reviews** allows one rating of 1–5 stars and optional text (up to 2,000 characters) per account and recipe. On public recipes, choose whether to share. Reviews on personal recipes are private. Only shared ratings contribute to the public average.
 
+### Import recipes and add photos
+
+Choose Add Recipe and use one of the three import options:
+
+- **Import a recipe from photos:** Scan one or more pages, using the file picker, camera, drag-and-drop or clipboard paste. Chef Milo extracts the recipe for you to review; the first scan can become the cover photo.
+- **Import from Instagram:** Paste a post or Reel link and its recipe caption. Chef Milo reads the caption, not the post or video itself. The app does not log in to Instagram, fetch posts or download media.
+- **Import from a website:** Paste a public HTTPS recipe link. Supported pages use structured recipe metadata first, then AI extraction of permitted visible text if needed. If the page cannot be imported or restricts automated access, choose **Paste recipe text instead** with the original URL. No third-party photo is automatically copied.
+- **Cover photo:** Add or replace a single photo in the create/edit editor using files, camera, drag-and-drop or clipboard. Camera capture and the Paste button depend on browser support; the normal file picker and keyboard paste provide alternatives. Each selected image must be 20 MB or smaller.
+
+Imports fill the editor for review rather than saving immediately; they can replace existing unsaved recipe fields. Check missing details, quantities and directions before saving. Instagram and website imports retain editable original-source links that appear in recipe details and text shares.
+
+**Recipe Notes** preserve supplied tips, variations, editor notes and nutrition facts (up to 8,000 characters). They are editable below Description, follow the recipe’s visibility, and are not the same as private Recipe Journal entries. Nutrition is preserved as supplied, not estimated or scaled.
+
 ### From recipe to shopping to cooking
 
-1. Open a recipe and use Ingredients, Instructions, Notes (signed in) and Reviews tabs.
+1. Open a recipe and use Ingredients, Instructions, Notes and Reviews tabs. Notes is available to signed-in cooks and to guests when the recipe contains recipe-level notes; private journal entries require sign-in.
 2. Adjust servings or batches to scale recognized ingredient quantities and matching quantities in instructions. Times, temperatures, unrelated numbers, and ambiguous amounts are intentionally not scaled. A numeric yield range uses a rounded midpoint; nonnumeric yields use batches. Review the amounts before cooking.
 3. Select **Add to Shopping List** to choose ingredients. Checked cooking ingredients start unselected; existing unpurchased items are not duplicated, and re-adding a purchased item returns it to the list.
 4. Open **Shopping List** from the account popover. Add extras, check off purchases and clear purchased items. Compatible quantities are aggregated for display while source rows remain distinct. Changing servings explicitly updates matching shopping list amounts (account or guest list) without changing the original recipe. Signed-in lists sync through Supabase; guests keep a separate browser-local list.
@@ -41,7 +55,7 @@ Public recipes include featured and admin-created recipes. A signed-in cook can 
 
 ### Sharing
 
-The Share button opens a preview. Public recipes have a clean link on the live site. Owners can share a plain-text copy of a private recipe without changing its access. Copies include the recipe title, description, times, servings, ingredients, directions, and recipe-level notes, but not private journal notes, photos or other private records. Device sharing is offered when supported; copy and text download are also available.
+The Share button opens a preview. Public recipes have a clean link on the live site. Owners can share a plain-text copy of a private recipe without changing its access. Copies include the recipe title, description, times, servings, ingredients, directions, recipe-level notes and original source links, but not private journal notes, photos or other private records. Device sharing is offered when supported; copy and text download are also available.
 
 ### Chef Milo
 
@@ -51,7 +65,7 @@ Chef Milo is a cooking assistant, not a cookbook agent. Ask about ingredients, s
 - Reopening starts a fresh conversation. Saved history is account-scoped in Supabase and can be revisited; old owner-specific browser chats can be imported.
 - Guests receive a nonmodal **Sign in required** notification with dedicated Milo artwork, a Sign in link, Continue browsing as a guest, close button, Escape and outside-click dismissal. The notification stays near the launcher and does not interrupt browsing or grant guest chat access.
 - The server rejects missing or anonymous sessions at `/api/chef` before contacting OpenAI. The UI also clears the active chat when the account changes.
-- Recipe photo analysis and Chef Milo use the centralized model configuration in [lib/openai-model.ts](lib/openai-model.ts): `gpt-6-luna`, with `reasoning_effort: "none"`. Website imports use structured recipe metadata first and the same model configuration for text extraction when needed.
+- Recipe photo analysis, Instagram caption extraction and Chef Milo chat use the centralized model configuration in [lib/openai-model.ts](lib/openai-model.ts): `gpt-6-luna`, with `reasoning_effort: "none"`. Website imports use structured recipe metadata first and the same model configuration for text extraction when needed.
 
 AI output should be reviewed before use, especially extracted quantities and cooking instructions.
 
@@ -63,18 +77,18 @@ AI output should be reviewed before use, especially extracted quantities and coo
 | Design system          | [`@khamudom/lumen-ui-react`](https://github.com/khamudom/lumen-react) ^0.6.0, CSS Modules, cookbook CSS custom properties, locally hosted serif fonts, Lucide icons |
 | Server state           | TanStack React Query v5, server prefetch and hydration, component-local state and context (no Redux)                                                                |
 | Backend                | Supabase PostgreSQL, Auth, Storage, RPCs and Row Level Security (RLS)                                                                                               |
-| AI                     | OpenAI SDK, server-side recipe analysis and streaming chef route                                                                                                    |
+| AI                     | OpenAI SDK, server-side photo/text recipe extraction and streaming chef route                                                                                                    |
 | Rendering and feedback | Next Image, route-level error/empty/loading states, Lottie loaders, React Markdown                                                                                  |
 | PWA                    | next-pwa, manifest, custom service worker and update prompt                                                                                                         |
 | Hosting                | Vercel-compatible Next.js app                                                                                                                                       |
 
-The active home shelf uses responsive CSS layouts and horizontal scrolling; the older Swiper featured carousel remains in the codebase. The cookbook has bottom navigation on mobile and a side rail on wider screens, a full-width home banner, and a Lumen Popover account panel. Directional page transitions retain an inert outgoing page while the next page slides in and respect reduced-motion preferences. Opening a category from home or a recipe from a list slides the destination in from the right, including when reopening it.
+The active home shelf uses responsive CSS layouts and horizontal scrolling; the older Swiper featured carousel remains in the codebase. The cookbook has bottom navigation on mobile and a side rail on wider screens, a full-width home banner, and a Lumen Popover account panel. Directional page transitions retain an inert outgoing page while the next page slides in and respect reduced-motion preferences. Opening a category from home or a recipe from a list slides the destination in from the right, including when reopening it. Recipe cards display compact times (e.g. 30 min) and icon-based prep, cook and servings metadata without changing stored quantities. The installable app uses the new Recipe Room favicon, Apple touch icon and PWA icons.
 
 ## Getting started
 
 ### Prerequisites
 
-- Node.js and npm. Use a recent Node release; Use Node 22.18+ or a newer supported release for the native TypeScript/module-hook based tests.
+- Node.js and npm. Use Node 22.18+ or a newer supported release for the native TypeScript/module-hook based tests.
 - A compatible Supabase project with the recipe schema, storage, and migrations installed.
 - An OpenAI API key with access to the model configured in the code for AI features.
 
@@ -125,7 +139,7 @@ npm run build           # Production build
 npm start               # Serve the production build
 ```
 
-The tracked tests cover Chef Milo authentication/model/streaming (mocked Supabase and OpenAI) and recipe quantity scaling/shopping aggregation. There is no npm test, coverage or watch script currently defined. Database access and RPC tests live in [supabase/tests/](supabase/tests/) and require a compatible test project with appropriately seeded accounts and recipes. See the [database guide](supabase/README.md) for test prerequisites and commands.
+The tracked tests cover Chef Milo authentication/model/streaming, recipe quantity scaling and shopping aggregation, navigation direction, compact recipe times, image intake and camera preparation, Instagram and website imports, recipe notes and sharing, and cookbook spotlight selection. External services are mocked where needed. There is no npm test, coverage or watch script currently defined. Database access and RPC tests live in [supabase/tests/](supabase/tests/) and require a compatible test project with appropriately seeded accounts and recipes. See the [database guide](supabase/README.md) for test prerequisites and commands.
 
 For UI changes, smoke-test guest and signed-in flows, keyboard/focus behavior, reduced motion, responsive layouts, account switching, loading/error recovery and private data access. See the [redesign implementation record](docs/design/redesign-plan.md) for the regression checklist.
 
@@ -160,9 +174,9 @@ next.config.mjs          Image, build and PWA configuration
 ## Deployment and security
 
 - Connect the GitHub repository to a Next.js-capable Vercel project and configure the environment variables above; use the project dashboard to verify which branch publishes to production.
-- Apply required database migrations to the target Supabase project before releasing dependent app features. Verify RLS and storage access using separate guest, member and admin fixtures; a client-side admin check is not a substitute for database authorization.
+- Apply required database migrations to the target Supabase project before releasing dependent app features, including the December 20 migrations for Instagram and website sources, recipe-level notes and cookbook spotlights. Verify RLS and storage access using separate guest, member and admin fixtures; a client-side admin check is not a substitute for database authorization.
 - The service worker is disabled in development. In a production build it caches static resources and images, uses network-only handling for API routes, and supports an update prompt. Offline availability depends on cached content; full offline search, sync, editing and AI are not guaranteed.
-- Do not present standalone URL import, account deletion, barcode scanning, notifications, or assistant-driven cookbook updates as shipped features. Account deletion is currently disabled.
+- Chef chat, Instagram import and website import enforce non-anonymous authentication server-side. Photo analysis is available in the signed-in editor, but its API route does not yet independently enforce authentication. Account deletion is currently disabled; standalone barcode scanning, notifications, and assistant-driven cookbook updates are not implemented.
 
 ## Documentation
 
