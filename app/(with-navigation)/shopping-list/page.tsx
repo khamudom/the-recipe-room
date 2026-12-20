@@ -108,7 +108,7 @@ function List({ owner }: { owner?: string }) {
           <ShoppingBasket size={38} aria-hidden />
           <h2>Your basket is empty</h2>
           <p>
-            Choose <strong>Add to List</strong> beside a recipe’s ingredients,
+            Choose <strong>Add to Shopping List</strong> beside a recipe’s ingredients,
             or add an item above.
           </p>
           <Link href="/search" className="book-action">

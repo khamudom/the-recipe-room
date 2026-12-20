@@ -25,7 +25,7 @@ export function AddToList(props: Props) {
         onClick={() => setOpen(true)}
       >
         <BookmarkPlus size={19} aria-hidden />
-        Add to List
+        Add to Shopping List
       </button>
       {open && !loading && (
         <Picker
@@ -84,7 +84,7 @@ function Picker({
   return (
     <Dialog
       open
-      heading={added ? "Added to Shopping List" : "Add to List"}
+      heading={added ? "Added to Shopping List" : "Add to Shopping List"}
       onOpenChange={(value) => {
         if (!value && !pending) close();
       }}

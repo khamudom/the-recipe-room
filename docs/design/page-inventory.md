@@ -37,7 +37,7 @@ Account access uses a controlled Lumen Popover (v0.6.x), not details/summary or 
 | `/auth/signup` | Direct registration entry using AuthForm. |
 | `/auth/reset-password` | New/confirmation password fields, show/hide, validation, Supabase password update, return to sign-in. |
 | `/category/[category]` | Category slug lookup, back to home categories, visible results, invalid/empty/loading/error states and contextual Add or Sign In. |
-| `/recipe/[slug]` | Slug detail, facts, serving/batch scaling, ingredient checklist, section tabs, favorites/share, notes for members, ratings and reviews, Add to List, cooking mode and Mark as Cooked. Full public read and owner-only edit/delete controls with confirmation. Signed-in visits update Recently Viewed. |
+| `/recipe/[slug]` | Slug detail, facts, serving/batch scaling, ingredient checklist, section tabs, favorites/share, notes for members, ratings and reviews, Add to Shopping List, cooking mode and Mark as Cooked. Full public read and owner-only edit/delete controls with confirmation. Signed-in visits update Recently Viewed. |
 | `/recipe/[slug]/edit` | Protected prefilled RecipeForm, update by ID, save/cancel return to detail; retains slug/back behavior and grouped/legacy models. |
 | `/offline` | Standalone connection notice and retry; reconnect to load current recipes and save changes. |
 
