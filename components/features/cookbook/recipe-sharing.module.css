@@ -49,7 +49,7 @@
   color: var(--ink);
   font: 1.12rem/1.32 var(--book-text);
   overflow-wrap: anywhere;
-  color-scheme: light;
+  color-scheme: only light;
 }
 .cover {
   justify-content: flex-start;
