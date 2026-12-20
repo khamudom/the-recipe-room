@@ -1,0 +1,86 @@
+.container {
+  width: min(100% - 2rem, 48rem);
+  margin-inline: auto;
+  padding-block: 1.25rem;
+}
+.header {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+.header::after {
+  content: "";
+  width: 44px;
+}
+.header button {
+  min-width: 44px;
+  min-height: 44px;
+  color: var(--wine);
+}
+.header h1 {
+  font: 700 clamp(1.45rem, 4vw, 2.3rem)/1.15 var(--book-text);
+  color: var(--wine);
+  text-align: center;
+}
+.header h1 svg {
+  width: 1em;
+  height: 1em;
+  vertical-align: -0.1em;
+}
+.form {
+  display: grid;
+  gap: 1.25rem;
+}
+.form p {
+  margin: 0;
+}
+.form textarea {
+  resize: vertical;
+  min-height: 10rem;
+}
+.info {
+  color: var(--ink);
+  font-size: 1rem;
+}
+.error {
+  color: var(--wine-deep);
+  font-weight: 600;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+}
+.actions button {
+  border-radius: 2rem;
+  min-height: 44px;
+  font: 600 1.1rem var(--book-text);
+}
+.actions button[type="button"] {
+  border-color: var(--wine);
+  color: var(--wine);
+  background: transparent;
+}
+.status:not(:empty) {
+  text-align: center;
+}
+.status:empty {
+  height: 0;
+  margin-top: -1.25rem;
+}
+@media (max-width: 480px) {
+  .header { grid-template-columns: auto 1fr; }
+  .header::after { display: none; }
+  .header h1 { text-align: left; }
+  .actions button { flex: 1 1 100%; }
+}
+.textAction {
+  justify-self: start;
+  color: var(--wine);
+  min-height: 44px;
+  font: 600 1.05rem var(--book-text);
+  text-decoration: underline;
+}

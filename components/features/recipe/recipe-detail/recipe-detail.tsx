@@ -1,7 +1,9 @@
 "use client";
 
 import Image from "next/image";
-import { Pencil, Trash2 } from "lucide-react";
+import { ExternalLink, Globe, Instagram, Pencil, Trash2 } from "lucide-react";
+import { normalizeInstagramUrl } from "@/lib/instagram-url";
+import { normalizeRecipeWebsiteUrl } from "@/lib/recipe-website-url";
 import { useAuth } from "@/lib/auth-context";
 import type { Recipe } from "@/types/recipe";
 import { CollectionButton } from "../../cookbook/organizer-controls";
@@ -31,6 +33,8 @@ export function RecipeDetail({
   const { user } = useAuth();
   const viewFailed = useRecordView(recipe);
   const reviews = useRecipeReviews(recipe);
+  const instagramUrl = normalizeInstagramUrl(recipe.instagramUrl);
+  const websiteUrl = normalizeRecipeWebsiteUrl(recipe.sourceUrl);
   return (
     <div className="book-page">
       <article className="book-width" key={recipe.id}>
@@ -73,6 +77,25 @@ export function RecipeDetail({
           </div>
           {recipe.description && (
             <p className={styles.description}>{recipe.description}</p>
+          )}
+          {instagramUrl && (
+            <a
+              className={styles.source}
+              href={instagramUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <Instagram size={18} aria-hidden="true" /> View original on Instagram
+              <ExternalLink size={15} aria-hidden="true" />
+              <span className="sr-only"> (opens in a new tab)</span>
+            </a>
+          )}
+          {websiteUrl && (
+            <a className={styles.source} href={websiteUrl} target="_blank" rel="noopener noreferrer">
+              <Globe size={18} aria-hidden="true" /> View original recipe
+              <ExternalLink size={15} aria-hidden="true" />
+              <span className="sr-only"> (opens in a new tab)</span>
+            </a>
           )}
           <RecipeMethod
             key={JSON.stringify([recipe.id, recipe.updatedAt, user?.id])}

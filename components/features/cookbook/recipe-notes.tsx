@@ -173,11 +173,10 @@ export function RecipeNotes({
     ) ?? [];
   return (
     <section
-      id="notes"
+      id={recipe ? undefined : "notes"}
       className={styles.notes}
-      aria-label={cooking ? "Cooking notes" : "Recipe notes"}
+      aria-label={cooking ? "Cooking notes" : "Private recipe journal"}
     >
-      {recipe && <h2>Recipe Notes</h2>}
       <div className={styles.toolbar}>
         {recipe ? (
           <Link href="/journal">

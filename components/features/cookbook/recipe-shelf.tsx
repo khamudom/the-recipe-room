@@ -11,9 +11,9 @@ export function RecipePhoto({ src, lead }: { src?: string; lead?: boolean }) {
   const [failed, setFailed] = useState(false);
   if (!src || failed) {
     return (
-      <div className={styles.plate} aria-hidden="true">
+      <span className={styles.plate} aria-hidden="true">
         <Sprig />
-      </div>
+      </span>
     );
   }
   return (

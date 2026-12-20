@@ -49,7 +49,8 @@ export function RecipeMethod({
   reviews: ReactNode;
 }) {
   const router = useRouter();
-  const tabs = owner ? sections : guestSections;
+  const hasRecipeNotes = !!recipe.notes?.trim();
+  const tabs = owner || hasRecipeNotes ? sections : guestSections;
   const tabList = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState<Section>("ingredients");
 
@@ -295,9 +296,17 @@ export function RecipeMethod({
           ))}
         </section>
       </div>
-      {owner && (
+      {(owner || hasRecipeNotes) && (
         <div {...panel("notes")}>
-          <RecipeNotes recipe={recipe} />
+          <section id="notes" className={styles.recipeNotes}>
+            <h2>Recipe Notes</h2>
+            {hasRecipeNotes && (
+              <div className={`book-panel ${styles.sourceNotes}`}>
+                <p>{recipe.notes}</p>
+              </div>
+            )}
+            {owner && <RecipeNotes recipe={recipe} />}
+          </section>
         </div>
       )}
       <div {...panel("reviews")}>{reviews}</div>

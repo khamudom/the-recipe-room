@@ -299,3 +299,37 @@
     border-left: 0;
   }
 }
+
+.source {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 44px;
+  color: var(--wine);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.source svg {
+  flex-shrink: 0;
+}
+
+.recipeNotes {
+  margin: 1.5rem auto;
+  scroll-margin-top: 1.5rem;
+}
+.recipeNotes > h2 {
+  text-align: center;
+  font: italic 700 2rem/1.1 var(--book-title);
+  color: var(--wine);
+  margin: 0 0 1rem;
+}
+.sourceNotes {
+  text-align: left;
+}
+.sourceNotes p {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  margin: 0;
+  line-height: 1.55;
+}

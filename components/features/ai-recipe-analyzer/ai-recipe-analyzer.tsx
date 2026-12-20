@@ -1,8 +1,10 @@
 "use client";
 
-import { useState, useRef } from "react";
+import { useState } from "react";
 import {
   Upload,
+  Camera,
+  ClipboardPaste,
   ImageIcon,
   Loader2,
   Sparkles,
@@ -15,10 +17,14 @@ import Image from "next/image";
 import styles from "./ai-recipe-analyzer.module.css";
 import { Button } from "@khamudom/lumen-ui-react";
 import { uploadImageToSupabase } from "@/lib/image-upload";
+import { prepareCapturedPhoto, readRecipeImage } from "@/lib/recipe-photo";
+import { useImageIntake } from "@/hooks/use-image-intake";
+import type { ImageSource } from "@/lib/image-intake";
 
 interface RecipeAnalysis {
   title: string;
   description: string;
+  notes?: string;
   ingredients: string[];
   instructions: string[];
   prepTime: string;
@@ -43,47 +49,21 @@ export function AIRecipeAnalyzer({
   const [error, setError] = useState<string>("");
   const [analysisProgress, setAnalysisProgress] = useState<string>("");
   const [currentImageIndex, setCurrentImageIndex] = useState<number>(0);
-  const [isDragOver, setIsDragOver] = useState(false);
-  const fileInputRef = useRef<HTMLInputElement>(null);
-
-  const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = Array.from(e.target.files || []);
-    if (files.length === 0) return;
-
-    // Validate all files
-    for (const file of files) {
-      if (!file.type.startsWith("image/")) {
-        setError("Please select valid image files only");
-        return;
-      }
-
-      if (file.size > 20 * 1024 * 1024) {
-        setError("Image file size must be less than 20MB");
-        return;
-      }
-    }
-
-    setError("");
+  const addImages = async (files: File[], source: ImageSource) => {
     setAnalysisProgress("");
-
-    // Convert files to base64
-    const newImages: string[] = [];
-    let processedCount = 0;
-
-    files.forEach((file) => {
-      const reader = new FileReader();
-      reader.onload = (event) => {
-        const result = event.target?.result as string;
-        newImages.push(result);
-        processedCount++;
-
-        if (processedCount === files.length) {
-          setImageData((prev) => [...prev, ...newImages]);
-        }
-      };
-      reader.readAsDataURL(file);
-    });
+    const newImages = await Promise.all(
+      files.map(source === "camera" ? prepareCapturedPhoto : readRecipeImage),
+    );
+    setImageData((prev) => [...prev, ...newImages]);
   };
+  const intake = useImageIntake({
+    multiple: true,
+    disabled: isAnalyzing,
+    onFiles: addImages,
+    onError: setError,
+  });
+  const isPreparingImages = intake.isBusy;
+  const isBusy = isPreparingImages || isAnalyzing;
 
   const removeImage = (index: number) => {
     setImageData((prev) => prev.filter((_, i) => i !== index));
@@ -95,61 +75,10 @@ export function AIRecipeAnalyzer({
     setImageData([]);
     setError("");
     setAnalysisProgress("");
-    if (fileInputRef.current) {
-      fileInputRef.current.value = "";
-    }
-  };
-
-  const handleDragOver = (e: React.DragEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-    setIsDragOver(true);
-  };
-
-  const handleDrop = (e: React.DragEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-    setIsDragOver(false);
-
-    const files = Array.from(e.dataTransfer.files);
-    const imageFiles = files.filter((file) => file.type.startsWith("image/"));
-
-    if (imageFiles.length === 0) {
-      setError("Please drop valid image files only");
-      return;
-    }
-
-    // Validate file sizes
-    for (const file of imageFiles) {
-      if (file.size > 20 * 1024 * 1024) {
-        setError("Image file size must be less than 20MB");
-        return;
-      }
-    }
-
-    setError("");
-    setAnalysisProgress("");
-
-    // Convert files to base64
-    const newImages: string[] = [];
-    let processedCount = 0;
-
-    imageFiles.forEach((file) => {
-      const reader = new FileReader();
-      reader.onload = (event) => {
-        const result = event.target?.result as string;
-        newImages.push(result);
-        processedCount++;
-
-        if (processedCount === imageFiles.length) {
-          setImageData((prev) => [...prev, ...newImages]);
-        }
-      };
-      reader.readAsDataURL(file);
-    });
   };
 
   const analyzeRecipe = async () => {
+    if (isBusy) return;
     if (imageData.length === 0) {
       setError("Please upload at least one image first");
       return;
@@ -303,26 +232,27 @@ export function AIRecipeAnalyzer({
       <div className={styles.content}>
         <div className={styles.description}>
           <p>
-            Choose one or more photos of a recipe. Chef Milo will fill in the
-            form for you to review. This replaces your current entries and uses
-            the first photo as the cover.
+            Add one or more photos of a recipe. Chef Milo will fill
+            in the form for you to review. This replaces your current entries
+            and uses the first photo as the cover.
           </p>
         </div>
 
-        <div className={styles.uploadSection}>
+        <div className={styles.uploadSection} onPaste={intake.onPaste}>
           {/* Drag and Drop Area */}
           <div
             className={`${styles.dragDropArea} ${
-              isDragOver ? styles.dragOver : ""
+              intake.isDragOver ? styles.dragOver : ""
             }`}
-            onDragOver={handleDragOver}
-            onDragLeave={() => setIsDragOver(false)}
-            onDrop={handleDrop}
+            {...intake.dropZoneProps}
+            role="group"
+            aria-label="Recipe images"
+            tabIndex={0}
           >
             {imageData.length === 0 ? (
               <div className={styles.uploadPlaceholder}>
                 <ImageIcon className={styles.uploadIcon} />
-                <p>Drag photos here or use Choose Images below</p>
+                <p>Drag or paste photos here, choose images, or take a photo</p>
                 <span>Supports JPG, PNG, GIF up to 20MB each</span>
                 <span>You can upload multiple images</span>
               </div>
@@ -350,7 +280,7 @@ export function AIRecipeAnalyzer({
                       aria-label={`Remove image ${index + 1}`}
                       onClick={() => removeImage(index)}
                       className={styles.removeButton}
-                      disabled={isAnalyzing}
+                      disabled={isBusy}
                     >
                       <X className={styles.buttonIcon} />
                     </button>
@@ -359,9 +289,9 @@ export function AIRecipeAnalyzer({
                 ))}
                 <button
                   type="button"
-                  onClick={() => fileInputRef.current?.click()}
+                  onClick={intake.chooseFiles}
                   className={styles.addMoreButton}
-                  disabled={isAnalyzing}
+                  disabled={isBusy}
                 >
                   <Plus className={styles.buttonIcon} />
                   Add More
@@ -372,26 +302,55 @@ export function AIRecipeAnalyzer({
 
           <div className={styles.uploadControls}>
             <input
-              ref={fileInputRef}
+              ref={intake.fileInputRef}
               type="file"
               accept="image/*"
               multiple
-              onChange={handleImageUpload}
+              disabled={isBusy}
+              onChange={intake.onInputChange}
+              className={styles.hiddenInput}
+            />
+            <input
+              ref={intake.cameraInputRef}
+              type="file"
+              accept="image/*"
+              capture="environment"
+              disabled={isBusy}
+              onChange={intake.onInputChange}
               className={styles.hiddenInput}
             />
             <Button
-              onClick={() => fileInputRef.current?.click()}
+              onClick={intake.chooseFiles}
               className={styles.uploadButton}
-              disabled={isAnalyzing}
+              disabled={isBusy}
               icon={<Upload className={styles.buttonIcon} />}
             >
               {imageData.length > 0 ? "Add More Images" : "Choose Images"}
+            </Button>
+            <Button
+              variant="outline"
+              onClick={intake.takePhoto}
+              className={styles.cameraButton}
+              disabled={isBusy}
+              icon={<Camera className={styles.buttonIcon} aria-hidden="true" />}
+            >
+              Take Photo
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={intake.pastePhoto}
+              className={styles.cameraButton}
+              disabled={isBusy}
+              icon={<ClipboardPaste className={styles.buttonIcon} aria-hidden="true" />}
+            >
+              Paste Photo
             </Button>
             {imageData.length > 0 && (
               <Button
                 variant="outline"
                 onClick={removeAllImages}
-                disabled={isAnalyzing}
+                disabled={isBusy}
                 icon={<X className={styles.buttonIcon} />}
               >
                 Clear All
@@ -399,6 +358,11 @@ export function AIRecipeAnalyzer({
             )}
           </div>
 
+          {isPreparingImages && (
+            <p role="status" className={styles.preparingStatus}>
+              Preparing images…
+            </p>
+          )}
           {error && (
             <div role="alert" className={styles.error}>
               <AlertCircle className={styles.errorIcon} />
@@ -410,7 +374,7 @@ export function AIRecipeAnalyzer({
         <div className={styles.analyzeSection}>
           <Button
             onClick={analyzeRecipe}
-            disabled={imageData.length === 0 || isAnalyzing}
+            disabled={imageData.length === 0 || isBusy}
             className={styles.analyzeButton}
             loading={isAnalyzing}
             icon={
@@ -441,7 +405,7 @@ export function AIRecipeAnalyzer({
           <h3>Tips for best results:</h3>
           <ul>
             <li>Ensure the recipe text is clearly visible and well-lit</li>
-            <li>You can upload multiple images of the same recipe</li>
+            <li>You can take or upload multiple photos of the same recipe</li>
             <li>
               Try to capture the entire recipe across multiple images if needed
             </li>

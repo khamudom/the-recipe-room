@@ -1,5 +1,7 @@
 import type { Recipe } from "@/types/recipe";
 import { recipeMethod } from "./recipe-method";
+import { normalizeInstagramUrl } from "./instagram-url";
+import { normalizeRecipeWebsiteUrl } from "./recipe-website-url";
 
 // Use the cookbook's public address even from a local preview. Never pass along
 // the current page's query string, fragment, or private recipe slug.
@@ -57,5 +59,10 @@ export function recipeText(recipe: Recipe) {
           .join("\n\n"),
     );
   }
+  if (recipe.notes?.trim()) sections.push("Recipe Notes\n" + recipe.notes.trim());
+  const source = normalizeInstagramUrl(recipe.instagramUrl);
+  if (source) sections.push("Original Instagram post: " + source);
+  const website = normalizeRecipeWebsiteUrl(recipe.sourceUrl);
+  if (website) sections.push("Original recipe: " + website);
   return [...sections, "The Recipe Room"].filter(Boolean).join("\n\n");
 }

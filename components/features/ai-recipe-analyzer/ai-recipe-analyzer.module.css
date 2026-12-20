@@ -383,7 +383,8 @@
     align-items: center;
   }
 
-  .uploadButton {
+  .uploadButton,
+  .cameraButton {
     width: 100%;
     max-width: 200px;
   }
@@ -437,4 +438,24 @@
 }
 .container .uploadControls {
   flex-wrap: wrap;
+}
+
+.container .cameraButton {
+  color: var(--wine);
+  background: transparent;
+  border: 1px solid var(--wine);
+  font: 600 1.1rem var(--book-text);
+  border-radius: 2rem;
+  min-height: 44px;
+}
+
+.container .cameraButton:hover:not(:disabled) {
+  background: var(--paper);
+  color: var(--wine-deep);
+}
+
+.preparingStatus {
+  margin: 1rem 0 0;
+  text-align: center;
+  color: var(--ink);
 }

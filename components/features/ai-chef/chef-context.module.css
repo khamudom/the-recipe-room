@@ -135,7 +135,7 @@
 @media (min-width: 900px) {
   .signInToast:global(.lumen-toast) {
     bottom: calc(1.5rem + env(safe-area-inset-bottom));
-    right: 7.5rem;
+    right: var(--book-nav-clearance);
     left: auto;
     transform: none;
     max-height: calc(100dvh - 3rem - env(safe-area-inset-bottom) - env(safe-area-inset-top));

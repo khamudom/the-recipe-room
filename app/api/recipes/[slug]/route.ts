@@ -1,5 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/auth-helpers";
+import { normalizeInstagramUrl } from "@/lib/instagram-url";
+import { normalizeRecipeWebsiteUrl } from "@/lib/recipe-website-url";
+import { normalizeRecipeNotes } from "@/lib/recipe-notes";
 
 export async function GET(
   request: NextRequest,
@@ -33,6 +36,9 @@ export async function GET(
     const recipe = {
       ...data,
       userId: data.user_id,
+      notes: normalizeRecipeNotes(data.notes) || undefined,
+      instagramUrl: normalizeInstagramUrl(data.instagram_url) || undefined,
+      sourceUrl: normalizeRecipeWebsiteUrl(data.source_url) || undefined,
       prepTime: data.prep_time,
       cookTime: data.cook_time,
       createdAt: data.created_at,
