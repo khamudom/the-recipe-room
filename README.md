@@ -67,7 +67,7 @@ AI output should be reviewed before use, especially extracted quantities and coo
 | PWA                    | next-pwa, manifest, custom service worker and update prompt                                                                                                         |
 | Hosting                | Vercel-compatible Next.js app                                                                                                                                       |
 
-The active home shelf uses responsive CSS layouts and horizontal scrolling; the older Swiper featured carousel remains in the codebase. The cookbook has bottom navigation on mobile and a side rail on wider screens, a full-width home banner, and a Lumen Popover account panel. Directional page transitions retain an inert outgoing page while the next page slides in and respect reduced-motion preferences.
+The active home shelf uses responsive CSS layouts and horizontal scrolling; the older Swiper featured carousel remains in the codebase. The cookbook has bottom navigation on mobile and a side rail on wider screens, a full-width home banner, and a Lumen Popover account panel. Directional page transitions retain an inert outgoing page while the next page slides in and respect reduced-motion preferences. Opening a category from home or a recipe from a list slides the destination in from the right, including when reopening it.
 
 ## Getting started
 

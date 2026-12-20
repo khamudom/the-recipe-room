@@ -1,8 +1,8 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback } from "react";
 import { useAuth } from "@/lib/auth-context";
-import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { CATEGORIES, CATEGORY_ICONS, CATEGORY_SLUGS } from "@/lib/constants";
 import {
   HandPlatter,
@@ -37,24 +37,9 @@ interface CategoriesSectionProps {
 export function CategoriesSection({
   title = "Categories",
 }: CategoriesSectionProps) {
-  const router = useRouter();
   const queryClient = useQueryClient();
   const { user } = useAuth();
   const { data: categoryCounts = {}, isLoading, isError } = useCategoryCounts();
-  const [loadingCategory, setLoadingCategory] = useState<string | null>(null);
-
-  const handleCategoryClick = useCallback(
-    (category: string) => {
-      // Set loading state for immediate feedback
-      setLoadingCategory(category);
-
-      // Navigate to the category page using SEO-friendly slug
-      const slug = CATEGORY_SLUGS[category as keyof typeof CATEGORY_SLUGS];
-      router.push(`/category/${slug}`);
-    },
-    [router],
-  );
-
   const handleCategoryHover = useCallback(
     (category: string) => {
       // Preload the category data on hover
@@ -83,19 +68,16 @@ export function CategoriesSection({
               CATEGORY_ICONS[category] as keyof typeof iconComponents
             ];
           const count = categoryCounts[category] || 0;
-          const isCardLoading = loadingCategory === category;
+          const slug = CATEGORY_SLUGS[category as keyof typeof CATEGORY_SLUGS];
 
           return (
-            <button
+            <Link
               key={category}
-              onClick={() => handleCategoryClick(category)}
+              href={`/category/${slug}`}
               onMouseEnter={() => handleCategoryHover(category)}
-              className={`${styles.categoryCard} category-card ${
-                isCardLoading ? styles.loading : ""
-              }`}
-              type="button"
+              onFocus={() => handleCategoryHover(category)}
+              className={`${styles.categoryCard} category-card`}
               aria-label={`View ${category} recipes`}
-              disabled={isCardLoading}
             >
               <IconComponent
                 aria-hidden="true"
@@ -109,7 +91,7 @@ export function CategoriesSection({
                     ? "..."
                     : `${count} ${user ? "of yours" : count === 1 ? "recipe" : "recipes"}`}
               </span>
-            </button>
+            </Link>
           );
         })}
       </div>

@@ -1,20 +1,30 @@
 .card {
-  background: var(--raised-paper);
-  border-radius: var(--book-radius);
-  overflow: hidden;
-  cursor: pointer;
+  --lumen-card-bg: var(--paper);
+  --lumen-card-border: var(--cream);
+  --lumen-card-radius: var(--book-radius);
+  --lumen-card-shadow: var(--paper-shadow);
+  --lumen-color-text: var(--ink);
+  --lumen-color-text-secondary: var(--ink);
+
+  position: relative;
+  min-width: 0;
+  background-image: var(--raised-paper);
+}
+.content,
+.cardLink {
   display: flex;
   flex-direction: column;
-  box-shadow: var(--paper-shadow);
-  border: 1px solid var(--cream);
-  transition: transform var(--book-motion);
+  flex: 1;
+  min-width: 0;
 }
-.card:hover {
-  transform: translateY(-2px);
+.card .cardLink:focus-visible {
+  outline: var(--book-focus);
+  outline-offset: -3px;
 }
 .imageContainer {
   position: relative;
   aspect-ratio: 1.55;
+  overflow: hidden;
 }
 .recipeImage,
 .placeholderImage {
@@ -25,6 +35,14 @@
   position: absolute;
   inset: 0;
   object-fit: cover;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .recipeImage {
+    transition: transform var(--book-motion);
+  }
+  .card:hover .recipeImage {
+    transform: scale(1.04);
+  }
 }
 .placeholderImage {
   background: var(--page-texture);
@@ -54,15 +72,17 @@
   background: var(--binding);
   color: var(--cream);
 }
-.header {
+.card .header {
   padding: 1rem 1rem 0.75rem;
+  gap: 0;
   flex: 1;
 }
 .header .title {
   font: 700 1.55rem/1.06 var(--book-text);
   color: var(--wine-deep);
+  letter-spacing: 0.5px;
 }
-.description {
+.header .description {
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
@@ -70,8 +90,7 @@
   font: italic 600 1.18rem/1.15 var(--book-title);
   margin-top: 0.5rem;
 }
-.metaInfo {
-  display: flex;
+.card .metaInfo {
   gap: 0.7rem;
   flex-wrap: wrap;
   margin: 0 1rem;
@@ -80,10 +99,10 @@
   color: var(--wine);
   font: 600 1rem var(--book-text);
 }
-.metaInfo:empty {
+.card .metaInfo:empty {
   display: none;
 }
-.metaInfo span {
+.metaInfo > span {
   display: flex;
   gap: 0.23rem;
   align-items: center;
@@ -91,11 +110,4 @@
 .metaInfo svg {
   width: 17px;
   height: 17px;
-}
-.wrapper {
-  position: relative;
-  min-width: 0;
-}
-.wrapper .card {
-  height: 100%;
 }

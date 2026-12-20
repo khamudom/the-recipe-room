@@ -1,16 +1,6 @@
 import { useEffect, useLayoutEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
-
-// Left-to-right order in the cookbook navigation, including guest alternatives.
-const navigationOrder = new Map([
-  ["/", 0],
-  ["/my-recipes", 1],
-  ["/search", 1],
-  ["/add", 2],
-  ["/collections", 3],
-  ["/profile", 4],
-  ["/auth/signin", 4],
-]);
+import { entersFromLeft, isRecipeDetailPath } from "@/lib/page-transition";
 
 const slide = {
   duration: 300,
@@ -21,16 +11,6 @@ type HeldPage = {
   node: HTMLElement;
   pathname: string;
 };
-
-function entersFromLeft(from: string, to: string, lastPath: string | null) {
-  const previous = navigationOrder.get(from);
-  const next = navigationOrder.get(to);
-  if (previous !== undefined && next !== undefined) return next < previous;
-
-  // Returning from a detail page to its list or Home.
-  const depth = (path: string) => path.split("/").filter(Boolean).length;
-  return to === lastPath || depth(to) < depth(from);
-}
 
 function normalizePath(pathname: string) {
   let path = pathname;
@@ -45,6 +25,16 @@ function normalizePath(pathname: string) {
 
 function prefersReducedMotion() {
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
+function snapshot(page: HTMLElement, pathname: string): HeldPage {
+  const node = page.cloneNode(true) as HTMLElement;
+  node.removeAttribute("id");
+  node.querySelectorAll("[id]").forEach((element) => element.removeAttribute("id"));
+  node.setAttribute("inert", "");
+  node.setAttribute("aria-hidden", "true");
+  node.style.transform = `translateY(${-window.scrollY}px)`;
+  return { node, pathname };
 }
 
 function destinationPath(event: MouseEvent) {
@@ -87,13 +77,7 @@ export function usePageTransition() {
       const page = content.current;
       if (!page) return;
 
-      const node = page.cloneNode(true) as HTMLElement;
-      node.removeAttribute("id");
-      node.querySelectorAll("[id]").forEach((element) => element.removeAttribute("id"));
-      node.setAttribute("inert", "");
-      node.setAttribute("aria-hidden", "true");
-      node.style.transform = `translateY(${-window.scrollY}px)`;
-      pending.current = { node, pathname: nextPath };
+      pending.current = snapshot(page, nextPath);
     };
 
     const onClick = (event: MouseEvent) => {
@@ -126,32 +110,56 @@ export function usePageTransition() {
     pending.current = null;
     const page = content.current;
     const layer = hold.current;
-    const outgoing =
+    let outgoing =
       held && layer && held.pathname === normalizePath(pathname) ? held : null;
 
     if (!page?.animate || prefersReducedMotion()) return;
 
-    if (outgoing && layer) {
-      layer.style.top = `${window.scrollY}px`;
-      layer.style.height = `${window.innerHeight}px`;
-      layer.replaceChildren(outgoing.node);
-    }
-
-    const offset = fromLeft ? "-100%" : "100%";
-    const animation = page.animate(
-      [{ transform: `translateX(${offset})` }, { transform: "none" }],
-      slide
-    );
-
+    let animation: Animation | undefined;
+    let observer: MutationObserver | undefined;
     const clear = () => {
       if (!layer || !outgoing || outgoing.node.parentElement !== layer) return;
       layer.replaceChildren();
       layer.style.height = "0px";
       layer.style.top = "0px";
     };
-    animation.finished.then(clear, clear);
+    const animate = () => {
+      if (prefersReducedMotion()) return;
+
+      if (outgoing && layer) {
+        layer.style.top = `${window.scrollY}px`;
+        layer.style.height = `${window.innerHeight}px`;
+        layer.replaceChildren(outgoing.node);
+      }
+
+      const offset = fromLeft ? "-100%" : "100%";
+      animation = page.animate(
+        [{ transform: `translateX(${offset})` }, { transform: "none" }],
+        slide
+      );
+      animation.finished.then(clear, clear);
+    };
+
+    // A cold recipe visit initially renders a loader, not the recipe. Wait
+    // for that state to resolve so the actual details get the entrance slide.
+    const loadingRecipe = () => page.querySelector("[data-recipe-loading]");
+    if (isRecipeDetailPath(pathname) && loadingRecipe()) {
+      // Keep the visible loading view underneath the slide instead of flashing
+      // the previous list back onto the screen after a slow network request.
+      outgoing = snapshot(page, normalizePath(pathname));
+      observer = new MutationObserver(() => {
+        if (loadingRecipe()) return;
+        observer?.disconnect();
+        animate();
+      });
+      observer.observe(page, { childList: true, subtree: true });
+    } else {
+      animate();
+    }
+
     return () => {
-      animation.cancel();
+      observer?.disconnect();
+      animation?.cancel();
       clear();
     };
   }, [pathname]);

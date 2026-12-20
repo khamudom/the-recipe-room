@@ -1,17 +1,14 @@
 "use client";
 
-import { useCallback } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { useSearchRecipes } from "@/hooks/use-recipes-query";
 import { SearchControls } from "@/components/features/search/search-controls/search-controls";
 import { ErrorBoundary } from "@/components/ui/error-boundary/error-boundary";
 import { RecipeCard } from "@/components/features/recipe/recipe-card/recipe-card";
 import { LoadingSpinner } from "@/components/ui/loading-spinner/loading-spinner";
-import type { Recipe } from "@/types/recipe";
 import styles from "@/components/features/cookbook/index-page.module.css";
 
 export function SearchResultsClient() {
-  const router = useRouter();
   const searchParams = useSearchParams();
   const rawQuery = searchParams.get("q") || "";
   const query =
@@ -21,23 +18,12 @@ export function SearchResultsClient() {
 
   const { data: recipes = [], isLoading, error } = useSearchRecipes(query);
 
-  const handleRecipeClick = useCallback(
-    (recipe: Recipe) => {
-      router.push(`/recipe/${recipe.slug}`);
-    },
-    [router],
-  );
-
   const renderContent = () => {
     if (recipes.length > 0) {
       return (
         <div className={styles.grid}>
           {recipes.map((recipe) => (
-            <RecipeCard
-              key={recipe.id}
-              recipe={recipe}
-              onClick={() => handleRecipeClick(recipe)}
-            />
+            <RecipeCard key={recipe.id} recipe={recipe} />
           ))}
         </div>
       );

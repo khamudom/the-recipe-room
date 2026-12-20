@@ -49,7 +49,6 @@
   background: var(--raised-paper);
   box-shadow: var(--paper-shadow);
   border: 1px solid white;
-  border-left: 4px solid var(--gold);
   border-radius: var(--book-radius);
 }
 .log li > div:first-child {
