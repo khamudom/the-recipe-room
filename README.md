@@ -34,7 +34,7 @@ Public recipes include featured and admin-created recipes. A signed-in cook can 
 
 1. Open a recipe and use Ingredients, Instructions, Notes (signed in) and Reviews tabs.
 2. Adjust servings or batches to scale recognized ingredient quantities and matching quantities in instructions. Times, temperatures, unrelated numbers, and ambiguous amounts are intentionally not scaled. A numeric yield range uses a rounded midpoint; nonnumeric yields use batches. Review the amounts before cooking.
-3. Select **Add to List** to choose ingredients. Checked cooking ingredients start unselected; existing unpurchased items are not duplicated, and re-adding a purchased item returns it to the list.
+3. Select **Add to Shopping List** to choose ingredients. Checked cooking ingredients start unselected; existing unpurchased items are not duplicated, and re-adding a purchased item returns it to the list.
 4. Open **Shopping List** from the account popover. Add extras, check off purchases and clear purchased items. Compatible quantities are aggregated for display while source rows remain distinct. Changing servings explicitly updates matching shopping list amounts (account or guest list) without changing the original recipe. Signed-in lists sync through Supabase; guests keep a separate browser-local list.
 5. Select **Start Cooking** for a step-by-step view, ingredient checklist and keyboard navigation. Close or press Escape to pause; **Resume Cooking** restores step, checklist and yield in the same browser tab, including after refresh. Finishing resets the progress. Members can save the cook to history; guests can finish without saving.
 
