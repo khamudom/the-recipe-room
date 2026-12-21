@@ -22,9 +22,9 @@ begin
     raise exception 'Anonymous access allowed';
   end if;
   select r.user_id,r.id into strict a,private_recipe from public.recipes r
-    where r.user_id is not null and not coalesce(r.featured,false) and not coalesce(r.by_admin,false) limit 1;
+    where r.user_id is not null and not r.is_public limit 1;
   select id into strict b from auth.users where id<>a limit 1;
-  select id into strict shared_recipe from public.recipes where featured or by_admin limit 1;
+  select id into strict shared_recipe from public.recipes where is_public limit 1;
 
   perform set_config('request.jwt.claim.sub',a::text,true);
   set local role authenticated;

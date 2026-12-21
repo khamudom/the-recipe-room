@@ -248,3 +248,37 @@
   right: 0.5rem;
   transform: translateY(-50%);
 }
+
+.card .ownership {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  width: fit-content;
+  margin: 0 auto 0.55rem;
+  padding: 0.2em 0.65em;
+  border-radius: 2rem;
+  background: var(--binding);
+  color: var(--cream);
+  font: 600 0.85rem/1.2 var(--book-text);
+}
+
+.shelf[data-view="list"] .card .ownership {
+  flex-shrink: 0;
+  margin: 0 0.25rem 0 0;
+}
+@media (max-width: 440px) {
+  .shelf[data-view="list"] .card > a {
+    display: grid;
+    grid-template-columns: 4.5rem minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    gap: 0 0.5rem;
+  }
+  .shelf[data-view="list"] .card > a > div {
+    grid-row: 1 / -1;
+    height: 100%;
+  }
+  .shelf[data-view="list"] .card .ownership {
+    margin-bottom: 0.4rem;
+  }
+}

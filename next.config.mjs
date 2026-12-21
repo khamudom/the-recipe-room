@@ -37,6 +37,8 @@ const nextConfig = {
 const pwaConfig = withPWA({
   dest: "public",
   register: true,
+  cacheStartUrl: false,
+  dynamicStartUrl: false,
   skipWaiting: false,
   disable: process.env.NODE_ENV === "development",
   // Single custom SW — do not also ship a conflicting public/sw.js
@@ -81,14 +83,8 @@ const pwaConfig = withPWA({
     },
     {
       urlPattern: /^https?.*/,
-      handler: "NetworkFirst",
-      options: {
-        cacheName: "offlineCache",
-        expiration: {
-          maxEntries: 200,
-        },
-        networkTimeoutSeconds: 10,
-      },
+      // Session-dependent recipe documents and REST data must never be cached.
+      handler: "NetworkOnly",
     },
   ],
 });

@@ -14,18 +14,25 @@ The Recipe Room is a responsive recipe management and cooking app built with Nex
 | Adjust servings, check ingredients and use cooking mode                                  | Yes                      | Yes                                           |
 | Build a shopping list and share public recipes                                           | Yes (browser-local list) | Yes (account shopping list)                   |
 | Create, edit and delete your own recipes; import from photos, Instagram or websites      | Sign in first            | Yes                                           |
+| Remove/restore public recipes in your own cookbook                                       | Sign in first            | Yes (account only)                           |
 | Customize your cookbook spotlight                                                       | Sign in first            | Yes (your own recipes)                        |
 | My Recipes, favorites, collections, cooking history, private journal and recently viewed | Sign in first            | Yes                                           |
 | Ratings and reviews                                                                      | Read shared reviews      | Rate, review, edit and delete your own review |
 | Chat with Chef Milo and revisit saved chats                                              | Sign in first            | Yes                                           |
 
-Public recipes include featured and admin-created recipes. A signed-in cook can also access their own private recipes. Personal records are not made public by favoriting, cooking, rating privately, or adding a recipe to a collection.
+Public recipes are explicitly marked with `is_public` by the configured publishing administrator. Guests see only public recipes; members see public recipes plus their own private recipes (marked **My Recipe**). New recipes default to private, including new admin recipes. **Featured** is independent editorial placement and requires public visibility. Members can remove any public recipe from their own cookbook without affecting anyone else, and restore all hidden recipes from My Recipes. Only private recipes owned by the member can be permanently deleted. Personal records are not made public by favoriting, cooking, rating privately, or adding a recipe to a collection.
+
+### Public catalog administration
+
+The configured publishing administrator sees **Admin** in the avatar menu. The separate `/admin` catalog lists all public recipes, including ones hidden in the administrator's personal cookbook. Search by title, filter by category or featured status, and add or edit public recipes using the existing recipe editor. **Delete for Everyone** permanently removes a public recipe and dependent recipe records only after confirmation. Ordinary personal removal still hides a recipe for one account.
+
+Admin routes check the session on the server and client. Catalog operations also check the authenticated administrator identity in the database; they do not expose other users' private recipes or grant ordinary members additional privileges. Apply the admin catalog migration after recipe visibility before using the new page.
 
 ### Your cookbook
 
-- The home page welcomes guests into the illustrated kitchen; returning cooks see their own recent recipes, a personal cover story when available, and shortcuts to My Recipes, Favorites, Collections and Recently Cooked. Categories and featured recipes provide inspiration for both audiences.
+- The home page welcomes guests into the illustrated kitchen; returning cooks see their visible recent recipes, a personal cover story when available, and shortcuts to My Recipes, Favorites, Collections and Recently Cooked. Categories and featured recipes provide inspiration for both audiences.
 - **Cookbook spotlight:** Open the cover story’s options to choose any of your recipes using a searchable visual picker, use Surprise me to pin a different recipe, or reset to the automatic selection (a recent recipe with a photo when available, otherwise the newest recipe). Your preference is private and follows your account across devices. Deleting the selected recipe restores automatic selection.
-- **My Recipes** (`/my-recipes`) has owner-scoped title and ingredient search, category filters, grid/list views, and sorting by Recently Added, Alphabetical, Recently Cooked or Highest Rated. The database returns 24 recipes per page and the full match count. Filters, view and page are represented in the URL.
+- **My Recipes** (`/my-recipes`) has visible-recipe title and ingredient search, All recipes/My own recipes/Public recipes filters, category filters, grid/list views, and sorting by Recently Added, Alphabetical, Recently Cooked or Highest Rated. The database returns 24 recipes per page and the full match count. Filters, view and page are represented in the URL.
 - **Add Recipe** lets you build a recipe by hand or start with an import. Recipes support a cover photo, description, category, free-text yield and times, named ingredient and instruction groups, and optional recipe notes. Legacy flat recipes still render. See the import options below.
 - **Favorites and Collections** let you organize visible recipes without duplicating them. Collections are private and user named.
 - **My Recipe Journal** combines private recipe notes and cooking notes. Mark as Cooked records a date and optional private note; Cooking History lists each cook, including repeated cooks of the same recipe. The home Recently Cooked count measures distinct recipes.
@@ -112,13 +119,13 @@ NEXT_PUBLIC_ADMIN_USER_ID=YOUR_ADMIN_ACCOUNT_UUID
 | `NEXT_PUBLIC_SUPABASE_URL`      | Supabase project URL                                             |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Public client key, used with RLS and authenticated sessions      |
 | `OPENAI_API_KEY`                | Server-only OpenAI credential; never use a `NEXT_PUBLIC_` prefix |
-| `NEXT_PUBLIC_ADMIN_USER_ID`     | Identifies the account offered featured/admin recipe controls    |
+| `NEXT_PUBLIC_ADMIN_USER_ID`     | Identifies the account offered public/featured recipe controls; must match the database publishing policy    |
 
 The current application does not use a Supabase service-role key. Do not expose one in client code or commit local credentials.
 
 ### Database and storage
 
-Start with [the Supabase setup and migration guide](supabase/README.md). The historical `schema.sql` is **not** a complete fresh-install schema; the current app also expects slug generation, grouping, featured ordering, current search/count functions, storage policies and the dated migrations. Use a verified compatible baseline before applying pending migrations in order. Configure Auth email verification and recovery URLs for your local and deployed origins.
+Start with [the Supabase setup and migration guide](supabase/README.md). The recipe visibility and admin public-recipe management migrations must be applied to the compatible database before deploying this version; verify the administrator identity and policies on staging first. The historical `schema.sql` is **not** a complete fresh-install schema; the current app also expects slug generation, grouping, featured ordering, current search/count functions, storage policies and the dated migrations. Use a verified compatible baseline before applying pending migrations in order. Configure Auth email verification and recovery URLs for your local and deployed origins.
 
 ### Run locally
 
@@ -175,7 +182,7 @@ next.config.mjs          Image, build and PWA configuration
 
 - Connect the GitHub repository to a Next.js-capable Vercel project and configure the environment variables above; use the project dashboard to verify which branch publishes to production.
 - Apply required database migrations to the target Supabase project before releasing dependent app features, including the December 20 migrations for Instagram and website sources, recipe-level notes and cookbook spotlights. Verify RLS and storage access using separate guest, member and admin fixtures; a client-side admin check is not a substitute for database authorization.
-- The service worker is disabled in development. In a production build it caches static resources and images, uses network-only handling for API routes, and supports an update prompt. Offline availability depends on cached content; full offline search, sync, editing and AI are not guaranteed.
+- The service worker is disabled in development. In a production build it caches static resources and images, uses network-only handling for account-dependent pages, Supabase REST requests and API routes, and supports an update prompt. Offline availability depends on cached content; full offline search, sync, editing and AI are not guaranteed.
 - Chef chat, Instagram import and website import enforce non-anonymous authentication server-side. Photo analysis is available in the signed-in editor, but its API route does not yet independently enforce authentication. Account deletion is currently disabled; standalone barcode scanning, notifications, and assistant-driven cookbook updates are not implemented.
 
 ## Documentation

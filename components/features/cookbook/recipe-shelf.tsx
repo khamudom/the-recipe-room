@@ -2,8 +2,10 @@ import { FavoriteButton } from "./organizer-controls";
 import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, User } from "lucide-react";
 import { Sprig } from "./masthead";
+import { useAuth } from "@/lib/auth-context";
+import { isPersonalRecipe } from "@/lib/recipe-visibility";
 import type { RecipeSummary } from "@/types/recipe";
 import styles from "./recipe-shelf.module.css";
 
@@ -85,6 +87,7 @@ export function RecipeShelf({
   view?: "grid" | "list";
   onRemove?: (id: string) => void;
 }) {
+  const { user } = useAuth();
   return (
     <div
       data-view={view}
@@ -105,6 +108,9 @@ export function RecipeShelf({
               <RecipePhoto src={recipe.image} />
             </div>
             <span>{recipe.title}</span>
+            {isPersonalRecipe(recipe, user?.id) && (
+              <span className={styles.ownership}><User size={14} aria-hidden="true" /> My Recipe</span>
+            )}
           </Link>
           <FavoriteButton compact recipe={recipe} />
           {onRemove && (

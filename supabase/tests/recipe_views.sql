@@ -15,9 +15,9 @@ begin
     raise exception 'Unexpected anonymous privileges';
   end if;
   select user_id,id into strict a,personal from public.recipes where user_id is not null
-    and not coalesce(featured or by_admin,false) limit 1;
+    and not is_public limit 1;
   select id into strict b from auth.users where id<>a limit 1;
-  select id into strict dish from public.recipes where featured or by_admin limit 1;
+  select id into strict dish from public.recipes where is_public limit 1;
   set local role authenticated;
   perform set_config('request.jwt.claim.sub',a::text,true);
   if auth.uid() is distinct from a or not row_security_active('public.recipe_views') then

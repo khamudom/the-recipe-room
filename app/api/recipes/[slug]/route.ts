@@ -36,6 +36,7 @@ export async function GET(
     const recipe = {
       ...data,
       userId: data.user_id,
+      isPublic: data.is_public,
       notes: normalizeRecipeNotes(data.notes) || undefined,
       instagramUrl: normalizeInstagramUrl(data.instagram_url) || undefined,
       sourceUrl: normalizeRecipeWebsiteUrl(data.source_url) || undefined,
@@ -45,7 +46,7 @@ export async function GET(
       updatedAt: data.updated_at,
     };
 
-    return NextResponse.json(recipe);
+    return NextResponse.json(recipe, { headers: { "Cache-Control": "private, no-store" } });
   } catch (error) {
     console.error(
       `Error fetching recipe by slug ${(await params).slug}:`,

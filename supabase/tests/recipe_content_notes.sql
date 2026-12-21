@@ -13,8 +13,8 @@ declare
   reader_id uuid;
 begin
   select id,user_id into strict private_id,author_id from public.recipes
-    where user_id is not null and not coalesce(featured,false) and not coalesce(by_admin,false) limit 1;
-  select id into strict public_id from public.recipes where featured or by_admin limit 1;
+    where user_id is not null and not is_public limit 1;
+  select id into strict public_id from public.recipes where is_public limit 1;
   select id into strict reader_id from auth.users where id <> author_id limit 1;
   update public.recipes set notes='public recipe tip' where id=public_id;
 

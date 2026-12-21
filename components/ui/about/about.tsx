@@ -15,7 +15,7 @@ export function About() {
       <p>
         Sign in to write your own recipes or import them from photos, a recipe
         website or an Instagram link and caption. Keep source links, cooking
-        tips and supplied nutrition facts in your cookbook. Add a cover photo
+        tips and supplied nutrition facts in your cookbook. Recipes you add are private to your account. Add a cover photo
         from your camera, device or clipboard.
       </p>
 
@@ -23,7 +23,7 @@ export function About() {
       <p>
         Choose one of your recipes for your home page spotlight, or let
         Surprise me pick another from your cookbook. Save favorites, organize
-        collections, share recipes and return to recently viewed dishes.
+        collections, share recipes and return to recently viewed dishes. You can also remove public recipes from your own cookbook without removing them for other cooks, and restore them whenever you like.
       </p>
 
       <h3>Cook and remember</h3>

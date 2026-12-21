@@ -97,13 +97,14 @@ function Home() {
   const featured = useFeaturedRecipes();
   const owner = !loading && user && !user.is_anonymous ? user.id : undefined;
   const shelf = useCookbookShelf(owner, !loading);
+  const owned = useCookbookShelf(owner, !!owner, true);
   const spotlight = useCookbookSpotlight(owner);
   const recent = shelf.data?.pages.flatMap((page) => page.items) ?? [];
   const firstPage = shelf.data?.pages[0];
   const count = firstPage?.count;
   const picks = featured.data ?? [];
   const { recipe: cover, personal } = resolveCookbookSpotlight({
-    member: !!owner, pinned: spotlight.data, firstPage: firstPage?.items, recent, featured: picks,
+    member: !!owner, pinned: spotlight.data, firstPage: owned.data?.pages[0]?.items, recent: owned.data?.pages.flatMap((page) => page.items) ?? [], featured: picks,
   });
   const currentPanel = panel === "featured" ? featured : shelf;
   const others = recent.filter((item) => item.id !== cover?.id);
@@ -183,7 +184,7 @@ function Home() {
           )}
         </nav>
         <div className={organizer ? styles.personalSpread : styles.spread}>
-          {owner && spotlight.isPending ? (
+          {owner && (spotlight.isPending || owned.isPending) ? (
             <LoadingSpinner label="Opening the cookbook…" />
           ) : cover || (!featured.isPending && !shelf.isPending) ? (
             owner && personal && cover ? (
@@ -193,7 +194,7 @@ function Home() {
                 recipe={cover}
                 add={add}
                 pinned={spotlight.data}
-                count={count}
+                count={owned.data?.pages[0]?.count}
                 loadFailed={spotlight.isError}
                 retry={() => void spotlight.refetch()}
               />

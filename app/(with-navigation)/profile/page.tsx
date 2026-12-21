@@ -268,12 +268,12 @@ export default function ProfilePage() {
             </button>
             <nav className={styles.stats} aria-label="Cookbook statistics">
               {count != null && (
-                <Link href="/my-recipes">
+                <Link href="/my-recipes?visibility=mine">
                   <span>
                     <BookOpenText size={19} />
                     {count}
                   </span>
-                  {count === 1 ? "Recipe" : "Recipes"}
+                  {count === 1 ? "Own Recipe" : "Own Recipes"}
                 </Link>
               )}
               {organizer && (

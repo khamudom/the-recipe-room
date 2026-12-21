@@ -31,6 +31,7 @@ export interface Recipe {
   category: string;
   image?: string; // Image URL (Supabase storage URL or base64 for backward compatibility)
   imagePath?: string; // Supabase storage path for the image
+  isPublic?: boolean; // Catalogue access, independent of featured placement
   featured?: boolean;
   featuredOrder?: number;
   byAdmin?: boolean;
@@ -67,4 +68,4 @@ export interface MultiImageAnalysisResponse {
   imageCount?: number;
 }
 
-export type RecipeSummary = Pick<Recipe, "id" | "slug" | "title" | "description" | "image" | "category">;
+export type RecipeSummary = Pick<Recipe, "id" | "slug" | "title" | "description" | "image" | "category" | "isPublic"> & Partial<Pick<Recipe, "userId">>;

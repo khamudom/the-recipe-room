@@ -27,7 +27,7 @@
 }
 .controls {
   display: grid;
-  grid-template-columns: minmax(0, 2fr) repeat(2, minmax(10.7rem, 1fr));
+  grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1fr));
   gap: var(--book-gap);
   padding: var(--book-gap);
   background: var(--raised-paper);
@@ -149,3 +149,5 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+.hidden { margin: 1.25rem 0; display: grid; justify-items: center; gap: 0.5rem; }

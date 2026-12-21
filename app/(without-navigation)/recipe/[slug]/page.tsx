@@ -17,7 +17,7 @@ function RecipeDetailContent() {
   const recipeSlug = params.slug as string;
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
 
-  const { data: recipe, isLoading, error } = useRecipeBySlug(recipeSlug);
+  const { data: recipe, isPending, error } = useRecipeBySlug(recipeSlug);
 
   const deleteRecipeMutation = useDeleteRecipe();
 
@@ -28,15 +28,16 @@ function RecipeDetailContent() {
   }, [recipe, router]);
 
   const handleDeleteRequest = useCallback(() => {
+    deleteRecipeMutation.reset();
     setIsDeleteOpen(true);
-  }, []);
+  }, [deleteRecipeMutation]);
 
   const handleDeleteConfirm = useCallback(async () => {
-    if (!recipe) return;
+    if (!recipe || deleteRecipeMutation.isPending) return;
     try {
       await deleteRecipeMutation.mutateAsync(recipe.id);
       setIsDeleteOpen(false);
-      router.push("/");
+      router.replace("/");
     } catch (err) {
       console.error("Error deleting recipe:", err);
     }
@@ -54,7 +55,7 @@ function RecipeDetailContent() {
     }
   }, [router, searchParams]);
 
-  if (isLoading)
+  if (isPending)
     return (
       <div className={`book-page ${styles.loadingPage}`} data-recipe-loading>
         <LoadingSpinner centered={false} label="Loading recipe…" />
@@ -75,14 +76,17 @@ function RecipeDetailContent() {
           onBack={handleBack}
           onEdit={handleEdit}
           onDelete={handleDeleteRequest}
+          removalError={deleteRecipeMutation.isError}
         />
         <AlertDialog
           open={isDeleteOpen}
           onOpenChange={setIsDeleteOpen}
-          title="Delete recipe?"
-          description="Are you sure you want to delete this recipe? This action cannot be undone."
-          destructive
-          actionLabel="Delete"
+          title={recipe.isPublic ? "Remove from My Recipes?" : "Delete recipe?"}
+          description={recipe.isPublic
+            ? "This recipe will be hidden from your account. Guests and other members can still see it. You can restore it from My Recipes."
+            : "This will permanently delete your private recipe. This action cannot be undone."}
+          destructive={!recipe.isPublic}
+          actionLabel={deleteRecipeMutation.isPending ? "Saving…" : recipe.isPublic ? "Remove" : "Delete"}
           cancelLabel="Cancel"
           onAction={handleDeleteConfirm}
         />

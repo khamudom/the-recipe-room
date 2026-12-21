@@ -19,8 +19,8 @@ begin
     values(a,prefix||'a',prefix||'a',array['Water'],array['Test'],'5','10','2','Dinner') returning id into first_id;
   insert into public.recipes(user_id,title,slug,ingredients,instructions,prep_time,cook_time,servings,category)
     values(a,prefix||'b',prefix||'b',array['Water'],array['Test'],'5','10','2','Dinner') returning id into second_id;
-  insert into public.recipes(user_id,title,slug,ingredients,instructions,prep_time,cook_time,servings,category,featured)
-    values(b,prefix||'c',prefix||'c',array['Water'],array['Test'],'5','10','2','Dinner',true) returning id into other_id;
+  insert into public.recipes(user_id,title,slug,ingredients,instructions,prep_time,cook_time,servings,category,featured,is_public)
+    values(b,prefix||'c',prefix||'c',array['Water'],array['Test'],'5','10','2','Dinner',true,true) returning id into other_id;
   delete from public.cookbook_spotlights where user_id in (a,b);
 
   if has_table_privilege('anon','public.cookbook_spotlights','select')

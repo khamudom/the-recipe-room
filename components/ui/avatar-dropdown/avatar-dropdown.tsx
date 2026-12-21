@@ -19,11 +19,13 @@ import {
   LogIn,
   LogOut,
   ShoppingBasket,
+  ShieldCheck,
   User as UserIcon,
   UserPlus,
 } from "lucide-react";
 import type { User } from "@supabase/supabase-js";
 import { useAuth } from "../../../lib/auth-context";
+import { isRecipeAdministrator } from "@/lib/admin-access";
 import { About } from "../about/about";
 import styles from "./avatar-dropdown.module.css";
 
@@ -44,7 +46,7 @@ function getUserInitials(user: User): string {
 }
 
 export function AvatarDropdown() {
-  const { user, signOut } = useAuth();
+  const { user, loading, signOut } = useAuth();
   const router = useRouter();
   const triggerRef = useRef<HTMLButtonElement>(null);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -117,6 +119,11 @@ export function AvatarDropdown() {
               <div className={styles.userInfo}>
                 <span className={styles.userEmail}>{user.email}</span>
               </div>
+              {!loading && isRecipeAdministrator(user) && (
+                <Link href="/admin" className={styles.popoverItem} onClick={closeForNavigation}>
+                  <ShieldCheck size={19} aria-hidden="true" /> Admin
+                </Link>
+              )}
               <Link href="/profile" className={styles.popoverItem} onClick={closeForNavigation}>
                 <UserIcon size={19} aria-hidden /> Profile
               </Link>

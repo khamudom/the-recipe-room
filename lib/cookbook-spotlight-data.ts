@@ -2,7 +2,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { RecipeSummary } from "@/types/recipe";
 import type { SpotlightChange, SpotlightResult } from "@/lib/cookbook-spotlight";
 
-const card = "recipe:recipes!inner(id,slug,title,description,image,category)";
+const card = "recipe:recipes!inner(id,slug,title,description,image,category,userId:user_id,isPublic:is_public)";
 type SpotlightRow = { recipe: RecipeSummary };
 
 export async function readCookbookSpotlight(

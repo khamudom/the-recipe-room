@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback } from "react";
-import { useAuth } from "@/lib/auth-context";
 import Link from "next/link";
 import { CATEGORIES, CATEGORY_ICONS, CATEGORY_SLUGS } from "@/lib/constants";
 import {
@@ -15,7 +14,7 @@ import {
   Wine,
 } from "lucide-react";
 import styles from "./categories-section.module.css";
-import { useCategoryCounts, recipeKeys } from "@/hooks/use-recipes-query";
+import { useCategoryCounts, recipeKeys, useRecipeScope } from "@/hooks/use-recipes-query";
 import { useQueryClient } from "@tanstack/react-query";
 
 // Icon mapping object
@@ -38,13 +37,14 @@ export function CategoriesSection({
   title = "Categories",
 }: CategoriesSectionProps) {
   const queryClient = useQueryClient();
-  const { user } = useAuth();
+  const { owner, ready } = useRecipeScope();
   const { data: categoryCounts = {}, isLoading, isError } = useCategoryCounts();
   const handleCategoryHover = useCallback(
     (category: string) => {
+      if (!ready) return;
       // Preload the category data on hover
       queryClient.prefetchQuery({
-        queryKey: recipeKeys.category(category),
+        queryKey: [...recipeKeys.category(category), owner],
         queryFn: async () => {
           const { database } = await import("@/lib/database");
           const { supabase } = await import("@/lib/supabase");
@@ -54,7 +54,7 @@ export function CategoriesSection({
         gcTime: 10 * 60 * 1000,
       });
     },
-    [queryClient],
+    [queryClient, owner, ready],
   );
 
   return (
@@ -89,7 +89,7 @@ export function CategoriesSection({
                   ? ""
                   : isLoading
                     ? "..."
-                    : `${count} ${user ? "of yours" : count === 1 ? "recipe" : "recipes"}`}
+                    : `${count} ${count === 1 ? "recipe" : "recipes"}`}
               </span>
             </Link>
           );

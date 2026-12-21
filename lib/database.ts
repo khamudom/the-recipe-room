@@ -16,7 +16,7 @@
  *
  * Authentication & Authorization:
  * - Uses Supabase RLS policies for automatic filtering
- * - Featured recipes are visible to everyone
+ * - Public recipes are visible to everyone unless hidden by the current account
  * - User recipes are only visible to the owner
  * - Admin users can create featured recipes
  *
@@ -26,8 +26,9 @@
  * - All methods return normalized Recipe objects
  */
 
+import { recipeRemovalKind } from "@/lib/recipe-visibility";
 import type { Recipe, IngredientGroup, InstructionGroup } from "@/types/recipe";
-import { SupabaseClient } from "@supabase/supabase-js";
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { normalizeInstagramUrl } from "@/lib/instagram-url";
 import { normalizeRecipeWebsiteUrl } from "@/lib/recipe-website-url";
 import { MAX_RECIPE_NOTES_LENGTH, normalizeRecipeNotes } from "@/lib/recipe-notes";
@@ -37,7 +38,7 @@ export const database = {
   // RLS policies automatically filter based on user permissions
   async getRecipes(supabase: SupabaseClient): Promise<Recipe[]> {
     // Let RLS policies handle the filtering automatically
-    // Featured recipes are visible to everyone
+    // Public recipes are visible to everyone unless hidden by the current account
     // User recipes are only visible to the owner
     const { data, error } = await supabase
       .from("recipes")
@@ -70,7 +71,7 @@ export const database = {
     const {
       data: { user },
     } = await supabase.auth.getUser();
-    if (!user) throw new Error("User not authenticated");
+    if (!user || user.is_anonymous) throw new Error("User not authenticated");
 
     const { data, error } = await supabase
       .from("recipes")
@@ -105,6 +106,7 @@ export const database = {
       .from("recipes")
       .select("*")
       .eq("featured", true)
+      .eq("is_public", true)
       .order("featured_order", { ascending: true, nullsFirst: true })
       .order("created_at", { ascending: false });
     if (error) throw new Error("Failed to fetch featured recipes");
@@ -299,11 +301,12 @@ export const database = {
     const {
       data: { user },
     } = await supabase.auth.getUser();
-    if (!user) throw new Error("User not authenticated");
+    if (!user || user.is_anonymous) throw new Error("User not authenticated");
 
     const {
       prepTime,
       cookTime,
+      isPublic,
       featured,
       featuredOrder,
       ingredientGroups,
@@ -315,6 +318,7 @@ export const database = {
       ...rest
     } = recipe;
 
+    delete rest.byAdmin; // Database controls the legacy attribution flag.
     // Check if user is admin for featured recipe creation
     const isAdmin = user.id === process.env.NEXT_PUBLIC_ADMIN_USER_ID;
 
@@ -335,8 +339,9 @@ export const database = {
           ...(sourceUrl !== undefined && {
             source_url: validatedWebsiteSource(sourceUrl),
           }),
-          featured: isAdmin && featured ? true : false,
-          featured_order: isAdmin && featuredOrder ? featuredOrder : null,
+          is_public: isAdmin && isPublic === true,
+          featured: isAdmin && isPublic === true && featured === true,
+          featured_order: isAdmin && isPublic === true && featured && featuredOrder ? featuredOrder : null,
           by_admin: isAdmin, // Mark if created by admin
         },
       ])
@@ -496,11 +501,12 @@ export const database = {
     const {
       data: { user },
     } = await supabase.auth.getUser();
-    if (!user) throw new Error("User not authenticated");
+    if (!user || user.is_anonymous) throw new Error("User not authenticated");
 
     const {
       prepTime,
       cookTime,
+      isPublic,
       featured,
       featuredOrder,
       ingredientGroups,
@@ -511,9 +517,12 @@ export const database = {
       notes,
       ...rest
     } = updates;
+    delete rest.byAdmin; // Attribution is not client editable.
     const isAdmin = user.id === process.env.NEXT_PUBLIC_ADMIN_USER_ID;
 
-    console.log("Updating recipe:", { id, isAdmin });
+    const existing = await this.getRecipe(supabase, id);
+    if (!existing || existing.userId !== user.id) throw new Error("Recipe not owned by this account");
+    const publicVisibility = isAdmin && isPublic !== undefined ? isPublic : !!existing.isPublic;
 
     const { error } = await supabase
       .from("recipes")
@@ -529,9 +538,11 @@ export const database = {
         ...(sourceUrl !== undefined && {
           source_url: validatedWebsiteSource(sourceUrl),
         }),
-        ...(featured !== undefined && isAdmin && { featured }),
-        ...(featuredOrder !== undefined &&
-          isAdmin && { featured_order: featuredOrder }),
+        ...(isAdmin && {
+          is_public: publicVisibility,
+          featured: publicVisibility && (featured ?? existing.featured ?? false),
+          featured_order: publicVisibility && (featured ?? existing.featured) ? (featuredOrder ?? existing.featuredOrder ?? null) : null,
+        }),
         updated_at: new Date().toISOString(),
       })
       .eq("id", id)
@@ -554,54 +565,40 @@ export const database = {
     }
 
     const normalizedRecipe = await this.getRecipe(supabase, id);
-    console.log("Recipe updated in database:", normalizedRecipe);
     return normalizedRecipe!;
   },
 
-  // Delete a recipe
-  // RLS policies ensure users can only delete their own recipes
+  // Public recipes are hidden per account; private recipes are deleted only by their owner.
   async deleteRecipe(supabase: SupabaseClient, id: string): Promise<void> {
-    // Get the recipe first to check if it has an image to delete
-    // Use a try-catch to handle case where image_path column doesn't exist yet
-    let recipe: { image_path?: string } | null = null;
-    try {
-      const { data } = await supabase
-        .from("recipes")
-        .select("image_path")
-        .eq("id", id)
-        .single();
-      recipe = data;
-    } catch {
-      // If image_path column doesn't exist, continue without it
-      console.log("image_path column not available, skipping image deletion");
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user || user.is_anonymous) throw new Error("User not authenticated");
+
+    const { data, error } = await supabase
+      .from("recipes")
+      .select("id,user_id,is_public,image_path")
+      .eq("id", id)
+      .single();
+    if (error || !data) throw new Error("Recipe unavailable");
+    const kind = recipeRemovalKind({ userId: data.user_id, isPublic: data.is_public }, user.id);
+    if (kind === "hide") {
+      const { error: hideError } = await supabase.from("hidden_recipes").insert({ recipe_id: id });
+      if (hideError) throw new Error("Failed to remove public recipe");
+      return;
     }
+    if (kind !== "delete") throw new Error("Recipe not owned by this account");
 
-    // Delete ingredients, ingredient groups, instructions, and instruction groups first (cascade should handle this, but being explicit)
-    await supabase.from("ingredients").delete().eq("recipe_id", id);
-    await supabase.from("ingredient_groups").delete().eq("recipe_id", id);
-    await supabase.from("instructions").delete().eq("recipe_id", id);
-    await supabase.from("instruction_groups").delete().eq("recipe_id", id);
+    // Foreign keys cascade grouped content and personal associations. Verify the
+    // row was actually removed before attempting storage cleanup.
+    const { error: deleteError } = await supabase.from("recipes").delete()
+      .eq("id", id).eq("user_id", user.id).eq("is_public", false).select("id").single();
+    if (deleteError) throw new Error("Failed to delete recipe");
 
-    const { error } = await supabase.from("recipes").delete().eq("id", id);
-    if (error) {
-      console.error("Supabase delete recipe error:", error);
-      throw new Error("Failed to delete recipe");
-    }
-
-    // Delete the image from storage if it exists
-    if (recipe?.image_path) {
+    if (data.image_path) {
       try {
-        const { error: storageError } = await supabase.storage
-          .from("recipe-images")
-          .remove([recipe.image_path]);
-
-        if (storageError) {
-          console.error("Error deleting image from storage:", storageError);
-          // Don't throw error here as the recipe was already deleted
-        }
+        const { error: storageError } = await supabase.storage.from("recipe-images").remove([data.image_path]);
+        if (storageError) console.error("Error deleting image from storage:", storageError);
       } catch (storageError) {
         console.error("Error deleting image from storage:", storageError);
-        // Don't throw error here as the recipe was already deleted
       }
     }
   },
@@ -611,11 +608,8 @@ export const database = {
     supabase: SupabaseClient,
     query: string
   ): Promise<Recipe[]> {
-    // Get user authentication status
-    const { data: userData } = await supabase.auth.getUser();
-
     // Search for title, description, and category
-    let fallbackQuery = supabase
+    const fallbackQuery = supabase
       .from("recipes")
       .select("*")
       .or(
@@ -626,11 +620,6 @@ export const database = {
         ].join(",")
       )
       .order("created_at", { ascending: false });
-
-    // Apply RLS filtering for anonymous users
-    if (!userData?.user) {
-      fallbackQuery = fallbackQuery.or("featured.eq.true,by_admin.eq.true");
-    }
 
     const { data: fallbackData, error: fallbackError } = await fallbackQuery;
 
@@ -643,28 +632,10 @@ export const database = {
     }
 
     // Search for recipes with matching ingredients in the new grouped structure
-    let ingredientQuery = supabase
+    const ingredientQuery = supabase
       .from("ingredients")
       .select("recipe_id")
       .ilike("content", `%${query}%`);
-
-    // Apply RLS filtering for anonymous users
-    if (!userData?.user) {
-      const { data: featuredRecipeIds } = await supabase
-        .from("recipes")
-        .select("id")
-        .or("featured.eq.true,by_admin.eq.true");
-
-      if (featuredRecipeIds && featuredRecipeIds.length > 0) {
-        const ids = featuredRecipeIds.map((r) => r.id);
-        ingredientQuery = ingredientQuery.in("recipe_id", ids);
-      } else {
-        ingredientQuery = ingredientQuery.eq(
-          "recipe_id",
-          "00000000-0000-0000-0000-000000000000"
-        );
-      }
-    }
 
     const { data: ingredientMatches, error: ingredientError } =
       await ingredientQuery;
@@ -778,71 +749,18 @@ export const database = {
     return recipesWithGroups.map(normalizeRecipe);
   },
 
-  // Admin function: Create a featured recipe (visible to everyone)
-  // This should only be used by developers/admins
+  // Admin convenience helper follows the same server-enforced publishing policy.
   async createFeaturedRecipe(
     supabase: SupabaseClient,
-    recipe: Omit<Recipe, "id" | "createdAt" | "userId">
+    recipe: Omit<Recipe, "id" | "createdAt" | "userId" | "slug">
   ): Promise<Recipe> {
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
-    if (!user) throw new Error("User not authenticated");
-
-    const {
-      prepTime,
-      cookTime,
-      ingredientGroups,
-      instructionGroups,
-      imagePath,
-      instagramUrl,
-      sourceUrl,
-      notes,
-      ...rest
-    } = recipe;
-
-    const { data, error } = await supabase
-      .from("recipes")
-      .insert([
-        {
-          ...rest,
-          ...(notes !== undefined && { notes: validatedRecipeNotes(notes) }),
-          user_id: user.id,
-          prep_time: prepTime,
-          cook_time: cookTime,
-          ...(imagePath && { image_path: imagePath }), // Only include if imagePath exists
-          ...(instagramUrl !== undefined && {
-            instagram_url: validatedInstagramSource(instagramUrl),
-          }),
-          ...(sourceUrl !== undefined && {
-            source_url: validatedWebsiteSource(sourceUrl),
-          }),
-          featured: true, // Featured recipes are visible to everyone
-          by_admin: true, // Admin-created recipes are visible to everyone
-        },
-      ])
-      .select()
-      .single();
-
-    if (error) {
-      console.error("Supabase create featured recipe error:", error);
-      throw new Error("Failed to create featured recipe");
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user || user.id !== process.env.NEXT_PUBLIC_ADMIN_USER_ID || user.is_anonymous) {
+      throw new Error("Publishing requires an administrator");
     }
-
-    // Save ingredient groups if provided
-    if (ingredientGroups && ingredientGroups.length > 0) {
-      await this.saveIngredientGroups(supabase, data.id, ingredientGroups);
-    }
-
-    // Save instruction groups if provided
-    if (instructionGroups && instructionGroups.length > 0) {
-      await this.saveInstructionGroups(supabase, data.id, instructionGroups);
-    }
-
-    // Fetch the complete recipe with ingredient groups
-    const completeRecipe = await this.getRecipe(supabase, data.id);
-    return completeRecipe!;
+    return this.createRecipe(supabase, { ...recipe, isPublic: true, featured: true });
   },
+
 };
 
 function validatedRecipeNotes(value: string): string | null {
@@ -868,7 +786,7 @@ function validatedWebsiteSource(value: string): string | null {
 
 // Helper function to normalize database records to application format
 // Converts snake_case database fields to camelCase application fields
-const normalizeRecipe = (recipe: Record<string, unknown>): Recipe => ({
+export const normalizeRecipe = (recipe: Record<string, unknown>): Recipe => ({
   id: recipe.id as string,
   userId: recipe.user_id as string,
   title: recipe.title as string,
@@ -890,6 +808,7 @@ const normalizeRecipe = (recipe: Record<string, unknown>): Recipe => ({
   featured: recipe.featured as boolean,
   featuredOrder: recipe.featured_order as number,
   byAdmin: recipe.by_admin as boolean,
+  isPublic: recipe.is_public as boolean,
   createdAt: recipe.created_at as string,
   updatedAt: recipe.updated_at as string,
 });

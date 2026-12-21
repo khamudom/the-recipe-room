@@ -102,7 +102,7 @@ async function recordView({
 export function useRecordView(recipe: Recipe) {
   const { user, loading } = useAuth();
   const owner = user?.id;
-  const visible = recipe.featured || recipe.byAdmin || recipe.userId === owner;
+  const visible = recipe.isPublic || recipe.userId === owner;
   const id = recipe.id;
   const client = useQueryClient();
   const last = useRef<string | null>(null);
@@ -176,7 +176,7 @@ export function useRecentlyViewed(owner: string) {
       const { data, error } = await supabase
         .from("recipe_views")
         .select(
-          "recipe:recipes!inner(id,title,slug,image,description,category)",
+          "recipe:recipes!inner(id,title,slug,image,description,category,userId:user_id,isPublic:is_public)",
         )
         .eq("user_id", owner)
         .order("viewed_at", { ascending: false })

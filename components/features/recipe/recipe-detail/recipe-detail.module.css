@@ -333,3 +333,14 @@
   margin: 0;
   line-height: 1.55;
 }
+
+.ownership {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  border-radius: 2rem;
+  background: var(--binding);
+  color: var(--cream);
+  padding: 0.2em 0.65em;
+  font-weight: 600;
+}

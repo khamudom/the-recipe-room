@@ -44,6 +44,7 @@ import { normalizeInstagramUrl } from "@/lib/instagram-url";
 import { normalizeRecipeWebsiteUrl } from "@/lib/recipe-website-url";
 import { MAX_RECIPE_NOTES_LENGTH, normalizeRecipeNotes } from "@/lib/recipe-notes";
 import { URLRecipeExtractor } from "@/components/features/url-recipe-extractor/url-recipe-extractor";
+import { isRecipeAdministrator } from "@/lib/admin-access";
 import { useAuth } from "@/lib/auth-context";
 import styles from "./recipe-form.module.css";
 import { PhotoUploader } from "@/components/ui/photo-uploader/photo-uploader";
@@ -83,6 +84,7 @@ interface RecipeFormProps {
   onCancel: () => void;
   isSubmitting?: boolean;
   saveFailed?: boolean;
+  catalogMode?: boolean;
 }
 
 export function RecipeForm({
@@ -91,10 +93,11 @@ export function RecipeForm({
   onCancel,
   isSubmitting = false,
   saveFailed,
+  catalogMode = false,
 }: RecipeFormProps) {
   const { user } = useAuth();
   const [privateNote, setPrivateNote] = useState("");
-  const isAdmin = user?.id === process.env.NEXT_PUBLIC_ADMIN_USER_ID;
+  const isAdmin = isRecipeAdministrator(user);
 
   // Initialize ingredient groups from existing recipe or create default structure
   const initializeIngredientGroups = (): IngredientGroup[] => {
@@ -166,6 +169,7 @@ export function RecipeForm({
     category: recipe?.category || "",
     image: recipe?.image || "",
     imagePath: recipe?.imagePath || "",
+    isPublic: catalogMode || !!recipe?.isPublic,
     featured: recipe?.featured || false,
     featuredOrder: recipe?.featuredOrder || undefined,
   });
@@ -244,6 +248,7 @@ export function RecipeForm({
     onSubmit(
       {
         ...formData,
+        isPublic: catalogMode || formData.isPublic,
         notes: normalizeRecipeNotes(formData.notes) || (recipe?.notes ? "" : undefined),
         instagramUrl: normalizedSource || (recipe?.instagramUrl ? "" : undefined),
         sourceUrl: normalizedWebsite || (recipe?.sourceUrl ? "" : undefined),
@@ -253,7 +258,7 @@ export function RecipeForm({
         instructions: flattenedInstructions,
         instructionGroups: filteredInstructionGroups,
       },
-      privateNote.trim(),
+      catalogMode ? "" : privateNote.trim(),
     );
   };
 
@@ -534,6 +539,7 @@ export function RecipeForm({
       category: recipeData.category || "",
       image: recipeData.image || formData.image,
       imagePath: recipeData.imagePath || formData.imagePath, // Use AI result or preserve existing
+      isPublic: formData.isPublic,
       featured: formData.featured, // Preserve the featured setting
       featuredOrder: formData.featuredOrder, // Preserve the featured order
     });
@@ -637,12 +643,12 @@ export function RecipeForm({
   return (
     <div className={`book-page ${styles.editor}`}>
       <div className="book-width">
-        <Chapter onBack={recipe ? onCancel : undefined} />
+        <Chapter onBack={recipe || catalogMode ? onCancel : undefined} />
         <section className="book-sheet">
           <header className={styles.heading}>
             <h1>
               <Feather aria-hidden="true" />
-              {recipe ? "Edit Recipe" : "Create Recipe"}
+              {catalogMode ? (recipe ? "Edit Public Recipe" : "Create Public Recipe") : (recipe ? "Edit Recipe" : "Create Recipe")}
             </h1>
             <p>
               {recipe
@@ -699,8 +705,27 @@ export function RecipeForm({
                   />
                 </div>
 
+                {catalogMode ? (
+                  <p>Public recipe — visible to everyone, including guests.</p>
+                ) : isAdmin ? (
+                  <Switch
+                    id="isPublic"
+                    checked={formData.isPublic}
+                    onChange={(e) => setFormData((prev) => ({
+                      ...prev,
+                      isPublic: e.target.checked,
+                      featured: e.target.checked && prev.featured,
+                      featuredOrder: e.target.checked ? prev.featuredOrder : undefined,
+                    }))}
+                    label="Public recipe"
+                    helperText="Everyone can see this recipe, including guests. Turn off to keep it private."
+                    className={styles.inputGroup}
+                  />
+                ) : (
+                  <p>Private recipe — only you can see it.</p>
+                )}
                 {/* Admin-only featured recipe toggle */}
-                {isAdmin && (
+                {isAdmin && formData.isPublic && (
                   <Switch
                     id="featured"
                     checked={formData.featured}
@@ -717,7 +742,7 @@ export function RecipeForm({
                 )}
 
                 {/* Admin-only featured order input */}
-                {isAdmin && formData.featured && (
+                {isAdmin && formData.isPublic && formData.featured && (
                   <Input
                     id="featuredOrder"
                     type="number"
@@ -1093,7 +1118,7 @@ export function RecipeForm({
                 className={styles.inputGroup}
               />
             </details>
-            {!recipe && (
+            {!recipe && !catalogMode && (
               <details className="book-panel">
                 <summary>
                   <Feather aria-hidden="true" /> Private Journal Note <em>(optional)</em>

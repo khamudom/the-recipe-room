@@ -29,10 +29,10 @@ begin
   end loop;
 
   select r.user_id,r.id into strict a,private_id from public.recipes r
-    where r.user_id is not null and not coalesce(r.featured,false) and not coalesce(r.by_admin,false)
+    where r.user_id is not null and not r.is_public
     limit 1;
   select id into strict b from auth.users where id<>a limit 1;
-  select id into strict shared_id from public.recipes r where (r.featured or r.by_admin)
+  select id into strict shared_id from public.recipes r where r.is_public
     and not exists (select 1 from public.recipe_favorites f where f.recipe_id=r.id and f.user_id=a) limit 1;
 
   perform set_config('request.jwt.claim.sub',a::text,true);

@@ -14,6 +14,7 @@ export type LibraryFilter = {
   category: string;
   sort: (typeof sortOptions)[number]["value"];
   page: number;
+  visibility?: "all" | "mine" | "public" | "owned";
 };
 
 export async function getLibraryPage(
@@ -21,11 +22,12 @@ export async function getLibraryPage(
   signal: AbortSignal,
 ): Promise<LibraryPage> {
   const { data, error } = await supabase
-    .rpc("my_recipe_page", {
+    .rpc("visible_recipe_page", {
       search_term: filter.term,
       category_filter: filter.category,
       sort_by: filter.sort,
       page_number: filter.page,
+      visibility_filter: filter.visibility ?? "all",
     })
     .abortSignal(signal);
   if (error) throw error;
