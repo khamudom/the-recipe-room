@@ -43,7 +43,7 @@ export async function GET(request: NextRequest) {
       recipes = await database.getRecipes(supabase);
     }
 
-    return NextResponse.json(recipes);
+    return NextResponse.json(recipes, { headers: { "Cache-Control": "private, no-store" } });
   } catch (error) {
     console.error("Error in GET /api/recipes:", error);
     return NextResponse.json(

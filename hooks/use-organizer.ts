@@ -23,7 +23,7 @@ type Change =
     };
 
 const key = (user?: string) => [...recipeKeys.all, "organizer", user];
-const card = "recipe:recipes!inner(id,slug,title,description,image,category)";
+const card = "recipe:recipes!inner(id,slug,title,description,image,category,userId:user_id,isPublic:is_public)";
 
 // Read in stable batches even when the project's API row cap is below our page size.
 async function readRows<T>(

@@ -14,10 +14,10 @@ declare
  second_review uuid;
 begin
  select user_id,id into strict a,personal from public.recipes r
- where user_id is not null and not coalesce(featured,false) and not coalesce(by_admin,false)
+ where user_id is not null and not is_public
  and not exists (select from public.recipe_reviews where recipe_id=r.id) limit 1;
  select id into strict b from auth.users where id<>a limit 1;
- select id into strict dish from public.recipes r where (featured or by_admin)
+ select id into strict dish from public.recipes r where is_public
  and not exists (select from public.recipe_reviews where recipe_id=r.id) limit 1;
  if not exists(select from pg_class where oid='public.recipe_rating_summary'::regclass
    and reloptions @> array['security_invoker=true']) then raise exception 'View bypasses RLS'; end if;

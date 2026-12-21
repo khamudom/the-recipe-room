@@ -212,6 +212,27 @@ test("recipe notes are stored and retrieved on the recipe independently of the p
   assert.equal((await database.updateRecipe(db, "recipe-id", { notes: "" })).notes, undefined);
   assert.equal(db.writes.at(-1).notes, null);
   await assert.rejects(database.updateRecipe(db, "recipe-id", { notes: "x".repeat(8001) }), /invalid recipe notes/i);
-  const featured = await database.createFeaturedRecipe(db, { title: "Featured", notes });
-  assert.equal(featured.notes, notes);
+  await assert.rejects(database.createFeaturedRecipe(db, { title: "Featured", notes }), /administrator/);
+  const priorAdmin = process.env.NEXT_PUBLIC_ADMIN_USER_ID;
+  process.env.NEXT_PUBLIC_ADMIN_USER_ID = "member";
+  try {
+    const featured = await database.createFeaturedRecipe(db, { title: "Featured", notes });
+    assert.equal(featured.notes, notes);
+    assert.equal(featured.isPublic, true);
+  } finally {
+    if (priorAdmin === undefined) delete process.env.NEXT_PUBLIC_ADMIN_USER_ID;
+    else process.env.NEXT_PUBLIC_ADMIN_USER_ID = priorAdmin;
+  }
+});
+
+test("ordinary members cannot publish or feature a recipe through create", async () => {
+  const db = mockDatabase();
+  const created = await database.createRecipe(db, {
+    title: "Personal recipe", isPublic: true, featured: true, byAdmin: true,
+  });
+  assert.equal(created.isPublic, false);
+  assert.equal(created.featured, false);
+  assert.equal(db.writes[0].by_admin, false);
+  assert.equal("isPublic" in db.writes[0], false);
+  assert.equal("byAdmin" in db.writes[0], false);
 });

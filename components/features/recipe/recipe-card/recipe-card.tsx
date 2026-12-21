@@ -13,6 +13,7 @@ import {
 import { FavoriteButton } from "../../cookbook/organizer-controls";
 import { Sprig } from "../../cookbook/masthead";
 import type { Recipe } from "@/types/recipe";
+import { isPersonalRecipe } from "@/lib/recipe-visibility";
 import { useAuth } from "@/lib/auth-context";
 import { formatShortRecipeTime } from "@/lib/recipe-time";
 import styles from "./recipe-card.module.css";
@@ -29,7 +30,7 @@ export const RecipeCard = React.memo(function RecipeCard({
   priority = false,
 }: RecipeCardProps) {
   const { user } = useAuth();
-  const isMyRecipe = user && recipe.userId === user.id;
+  const isMyRecipe = isPersonalRecipe(recipe, user?.id);
   const prepTime = formatShortRecipeTime(recipe.prepTime);
   const cookTime = formatShortRecipeTime(recipe.cookTime);
 
@@ -39,7 +40,7 @@ export const RecipeCard = React.memo(function RecipeCard({
         <Link
           className={styles.cardLink}
           href={`/recipe/${recipe.slug}`}
-          aria-label={`View recipe: ${recipe.title}`}
+          aria-label={`View recipe: ${recipe.title}${isMyRecipe ? " (My Recipe)" : ""}`}
         >
           {/* Recipe Image */}
           <div className={styles.imageContainer}>
@@ -62,9 +63,9 @@ export const RecipeCard = React.memo(function RecipeCard({
               <Tag size={16} />
               <span>{recipe.category}</span>
             </div>
-            {isMyRecipe && !recipe.featured && (
+            {isMyRecipe && (
               <span className={styles.myRecipeBadge}>
-                <User size={16} />
+                <User size={16} aria-hidden="true" />
                 <span className={styles.myRecipeText}>My Recipe</span>
               </span>
             )}

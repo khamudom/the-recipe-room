@@ -1,0 +1,1 @@
+self.addEventListener("activate",e=>{e.waitUntil(Promise.all([caches.delete("offlineCache"),caches.delete("start-url")]))});

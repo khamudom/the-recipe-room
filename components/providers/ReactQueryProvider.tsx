@@ -4,7 +4,6 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useState, useEffect } from "react";
 import { supabase } from "@/lib/supabase";
 import { useQueryClient } from "@tanstack/react-query";
-import { recipeKeys } from "@/lib/recipe-keys";
 
 export function ReactQueryProvider({
   children,
@@ -39,17 +38,14 @@ export function ReactQueryProvider({
 function ReactQueryAuthSync() {
   const queryClient = useQueryClient();
   useEffect(() => {
-    const { data: listener } = supabase.auth.onAuthStateChange((event) => {
-      if (event === "SIGNED_OUT") {
+    let previousOwner: string | null | undefined;
+    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
+      const owner = session?.user.id ?? null;
+      if (previousOwner !== undefined && owner !== previousOwner) {
+        // Drop all account data on identity change (including switching accounts).
         queryClient.clear();
-      } else if (event === "SIGNED_IN" || event === "USER_UPDATED") {
-        // Invalidate queries but don't force immediate refetch
-        queryClient.invalidateQueries({ queryKey: recipeKeys.all });
-        queryClient.invalidateQueries({ queryKey: ["category-counts"] });
-
-        // Only refetch category counts immediately as they're critical for navigation
-        queryClient.refetchQueries({ queryKey: ["category-counts"] });
       }
+      previousOwner = owner;
     });
     return () => {
       listener?.subscription.unsubscribe();

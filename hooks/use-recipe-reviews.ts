@@ -37,7 +37,7 @@ export function useRecipeReviews(recipe: Recipe) {
   const { user, loading } = useAuth();
   const owner = user?.id;
   const client = useQueryClient();
-  const shared = !!(recipe.byAdmin || recipe.featured);
+  const shared = !!recipe.isPublic;
   const key = ["recipe-reviews", recipe.id];
   const scope = [...key, owner, shared];
   const storage = "recipe-room:review:v1:" + owner + ":" + recipe.id;

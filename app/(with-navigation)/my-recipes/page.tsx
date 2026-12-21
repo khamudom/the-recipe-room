@@ -5,6 +5,9 @@ import { Suspense, useEffect, useRef } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
+import { useHiddenRecipes } from "@/hooks/use-recipes-query";
+import { AlertDialog } from "@khamudom/lumen-ui-react";
+import { useState } from "react";
 import {
   ChevronLeft,
   ChevronRight,
@@ -35,7 +38,7 @@ export default function MyRecipesPage() {
           </header>
           {loading ? (
             <LoadingSpinner label="Opening your cookbook…" />
-          ) : !user ? (
+          ) : !user || user.is_anonymous ? (
             <Link href="/auth/signin" className="book-action">
               Sign in to view your recipes
             </Link>
@@ -56,13 +59,16 @@ function Library({ owner }: { owner: string }) {
   const category = CATEGORIES.find((c) => c === params.get("category")) ?? "";
   const sort =
     sortOptions.find((s) => s.value === params.get("sort"))?.value ?? "newest";
+  const visibility = params.get("visibility") === "mine" ? "mine" : params.get("visibility") === "public" ? "public" : "all";
+  const [restoreOpen, setRestoreOpen] = useState(false);
+  const { query: hidden, restore } = useHiddenRecipes(owner);
   const view = params.get("view") === "list" ? "list" : "grid";
   const page = Math.min(
     1000000,
     Math.max(1, Math.floor(Number(params.get("page"))) || 1),
   );
   const results = useRef<HTMLDivElement>(null);
-  const filter = { term, category, sort, page };
+  const filter = { term, category, sort, page, visibility } as const;
   const query = useQuery({
     queryKey: [...recipeKeys.lists(), "library", owner, filter],
     queryFn: ({ signal }) => getLibraryPage(filter, signal),
@@ -72,7 +78,7 @@ function Library({ owner }: { owner: string }) {
   });
   const count = query.data?.count ?? 0;
   const pages = Math.max(1, Math.ceil(count / pageSize));
-  const filtered = !!(term || category);
+  const filtered = !!(term || category || visibility !== "all");
   const scrollKey = JSON.stringify(["library", owner, params.toString()]);
   function update(changes: Record<string, string>) {
     const next = new URLSearchParams(params.toString());
@@ -173,6 +179,15 @@ function Library({ owner }: { owner: string }) {
           </button>
         </form>
         <select
+          aria-label="Recipe visibility"
+          value={visibility}
+          onChange={(e) => update({ visibility: e.target.value === "all" ? "" : e.target.value })}
+        >
+          <option value="all">All recipes</option>
+          <option value="mine">My own recipes</option>
+          <option value="public">Public recipes</option>
+        </select>
+        <select
           aria-label="Category"
           value={category}
           onChange={(e) => update({ category: e.target.value })}
@@ -194,6 +209,18 @@ function Library({ owner }: { owner: string }) {
           ))}
         </select>
       </div>
+      {hidden.isError && (
+        <button className={styles.searchAll} onClick={() => hidden.refetch()}>Couldn’t load hidden recipes. Try again.</button>
+      )}
+      {!!hidden.data && (
+        <div className={styles.hidden}>
+          <p>{hidden.data} public {hidden.data === 1 ? "recipe hidden" : "recipes hidden"}</p>
+          <button className="book-action" onClick={() => { restore.reset(); setRestoreOpen(true); }}>
+            Restore hidden recipes
+          </button>
+          {restore.isError && <p role="alert">Couldn’t restore recipes. Try again.</p>}
+        </div>
+      )}
       <div ref={results} tabIndex={-1} className={styles.summary}>
         <div role="status">
           {query.isPending ? (
@@ -215,7 +242,7 @@ function Library({ owner }: { owner: string }) {
         {filtered && (
           <button
             className={styles.clear}
-            onClick={() => update({ q: "", category: "" })}
+            onClick={() => update({ q: "", category: "", visibility: "" })}
           >
             Clear filters
           </button>
@@ -276,6 +303,17 @@ function Library({ owner }: { owner: string }) {
         ))
       )}
       {pagination}
+      <AlertDialog
+        open={restoreOpen}
+        onOpenChange={setRestoreOpen}
+        title="Restore hidden recipes?"
+        description="All public recipes you’ve removed will appear in your cookbook again."
+        actionLabel={restore.isPending ? "Restoring…" : "Restore"}
+        cancelLabel="Cancel"
+        onAction={() => {
+          if (!restore.isPending) restore.mutate(undefined, { onSuccess: () => setRestoreOpen(false) });
+        }}
+      />
       <Link className={styles.searchAll} href="/search">
         Search all recipes
       </Link>

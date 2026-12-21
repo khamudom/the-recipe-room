@@ -8,15 +8,17 @@ import { ErrorBoundary } from "@/components/ui/error-boundary/error-boundary";
 import { ProtectedRoute } from "@/components/layout/protected-route/protected-route";
 import { useRecipeBySlug, useUpdateRecipe } from "@/hooks/use-recipes-query";
 import type { Recipe } from "@/types/recipe";
+import { useAuth } from "@/lib/auth-context";
 import { Notice } from "@/components/features/cookbook/notice";
 import { deleteImageFromSupabase } from "@/lib/image-upload";
 
 export default function EditRecipePage() {
   const router = useRouter();
+  const { user, loading } = useAuth();
   const params = useParams();
   const recipeSlug = params.slug as string;
 
-  const { data: recipe, isLoading, error } = useRecipeBySlug(recipeSlug);
+  const { data: recipe, isPending, error } = useRecipeBySlug(recipeSlug);
 
   const updateRecipeMutation = useUpdateRecipe();
 
@@ -55,13 +57,13 @@ export default function EditRecipePage() {
     }
   }, [recipe, router]);
 
-  if (isLoading)
+  if (loading || isPending)
     return (
       <div className="book-page">
         <LoadingSpinner label="Loading recipe…" />
       </div>
     );
-  if (error || !recipe)
+  if (error || !recipe || !user || user.is_anonymous || recipe.userId !== user.id)
     return (
       <Notice title="Recipe unavailable">
         We couldn’t open this recipe for editing.

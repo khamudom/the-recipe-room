@@ -12,7 +12,7 @@ Related: [pages and APIs](page-inventory.md) · [design system](design-system.md
 | --- | --- |
 | Server state and rendering | Removed Redux in favor of React Query plus React state/context. Featured SSR hydration, lightweight shelves, local fonts, optimized images and lazy-loaded assistant. |
 | Shared UI | Integrated Lumen UI React; now uses ^0.6.0. Cookbook-specific tokens, CSS Modules, illustrated chapter headers, reusable paper panels and responsive navigation. |
-| Personal-first home | Illustrated kitchen, full-width header background, search, personal cover story with a searchable spotlight picker, Surprise me and Reset to automatic, plus a recent shelf for members, public featured and categories for discovery. |
+| Personal-first home | Illustrated kitchen, full-width header background, search, personal cover story with a searchable spotlight picker, Surprise me and Reset to automatic, plus a visible-recipe recent shelf for members, public featured and categories for discovery. |
 | Recipe library | Implemented `/my-recipes` (not the proposed `/library`), paginated owner-only search/filter/sort, grid/list, counts and scroll restoration. |
 | Recipe workflow | Shared add/edit editor with single-cover photo upload, manual entry, multi-photo analysis, Instagram link + caption and website import on creation. File picker, camera, clipboard and drag/drop intake; structured website data first, pasted-text fallback, editable source links, recipe-level notes and supplied nutrition facts, and grouped/legacy ingredients and instructions. Recipe detail adds section tabs, source links, yield scaling, checklist, sharing and cooking mode. |
 | Private cookbook organization | Favorites, named collections, cooking history, notes/journal and recently viewed. Account data is backed by Supabase; visibility follows current policies. |
@@ -24,7 +24,7 @@ Related: [pages and APIs](page-inventory.md) · [design system](design-system.md
 
 ## Reader journeys
 
-1. **Find dinner.** A member opens their own My Recipes or uses global search; a guest browses public recipes. Both can open a recipe, adjust its yield and use the checklist or cooking mode.
+1. **Find dinner.** A member opens My Recipes (public plus their own private recipes) or uses global search; a guest browses public recipes. Both can open a recipe, adjust its yield and use the checklist or cooking mode.
 2. **Keep a recipe.** Sign in, select Add Recipe, enter recipe details or import photos, an Instagram link with its caption, or a recipe website link (paste recipe text when needed). Review extracted fields, notes and source links, then save. Return to the recipe's slug and use the same editor for changes.
 3. **Make the cookbook yours.** Choose an owned recipe for the home spotlight, try Surprise me, or reset to automatic selection. The preference follows your account.
 4. **Organize and remember.** Save favorites, organize collections, mark a cook, create private notes, review recipes and return via Recently Viewed. Never infer a cook from simply opening a recipe.
@@ -56,7 +56,7 @@ These are validation targets, not an assertion that every item has been tested a
 | AI route access | Chef chat, Instagram import and website import enforce non-anonymous authentication. Photo analysis still lacks an equivalent server-side check; review request limits and URL-fetch security before treating those paths as fully audited. |
 | Import coverage | Instagram requires pasted caption text; no video or link-only extraction. Website import only supports eligible public HTTPS pages and respects restrictions, with user-pasted text as an alternative. Imports need review; nutrition is not estimated. Assistant-driven cookbook writes are not implemented. |
 | Profile | Account deletion is temporarily disabled. Do not promise that it works. |
-| Offline | Static/image/runtime caching and retry are implemented; robust offline private data synchronization and editing are not. |
+| Offline | Static/image caching and account-scoped network-only requests and retry are implemented; robust offline private data synchronization and editing are not. |
 | Other proposals | Native camera capture is implemented within photo import and the cover uploader, not as a standalone scanner. Barcode scanning, notifications and durable editor drafts are not implemented. Do not add controls unless backed by working behavior. |
 
 This record describes checked-in application behavior. It does not establish live migration status, production configuration, design reference provenance or WCAG conformance.

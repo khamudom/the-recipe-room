@@ -7,7 +7,7 @@ import { normalizeRecipeWebsiteUrl } from "./recipe-website-url";
 // the current page's query string, fragment, or private recipe slug.
 export function publicRecipeUrl(recipe: Recipe) {
   if (
-    !(recipe.featured || recipe.byAdmin) ||
+    !recipe.isPublic ||
     !recipe.slug ||
     /^\.{1,2}$/.test(recipe.slug)
   )

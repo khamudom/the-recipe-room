@@ -1,9 +1,10 @@
 "use client";
 
 import Image from "next/image";
-import { ExternalLink, Globe, Instagram, Pencil, Trash2 } from "lucide-react";
+import { ExternalLink, Globe, Instagram, Pencil, Trash2, EyeOff, User } from "lucide-react";
 import { normalizeInstagramUrl } from "@/lib/instagram-url";
 import { normalizeRecipeWebsiteUrl } from "@/lib/recipe-website-url";
+import { isPersonalRecipe, recipeRemovalKind } from "@/lib/recipe-visibility";
 import { useAuth } from "@/lib/auth-context";
 import type { Recipe } from "@/types/recipe";
 import { CollectionButton } from "../../cookbook/organizer-controls";
@@ -22,6 +23,7 @@ interface RecipeDetailProps {
   onBack: () => void;
   onEdit: () => void;
   onDelete: () => void;
+  removalError?: boolean;
 }
 
 export function RecipeDetail({
@@ -29,8 +31,11 @@ export function RecipeDetail({
   onBack,
   onEdit,
   onDelete,
+  removalError,
 }: RecipeDetailProps) {
   const { user } = useAuth();
+  const owner = user && !user.is_anonymous ? user.id : undefined;
+  const removal = recipeRemovalKind(recipe, owner);
   const viewFailed = useRecordView(recipe);
   const reviews = useRecipeReviews(recipe);
   const instagramUrl = normalizeInstagramUrl(recipe.instagramUrl);
@@ -57,24 +62,37 @@ export function RecipeDetail({
           )}
           <div className={reviewStyles.meta}>
             <span>{recipe.category}</span>
+            {isPersonalRecipe(recipe, owner) ? (
+              <span className={styles.ownership}><User size={15} aria-hidden="true" /> My Recipe · Private</span>
+            ) : recipe.isPublic ? (
+              <span className={styles.ownership}><Globe size={15} aria-hidden="true" /> Public Recipe</span>
+            ) : null}
             <RatingLink reviews={reviews} />
           </div>
           <div className={styles.actions}>
             <CollectionButton recipe={recipe} />
-            {user?.id === recipe.userId && (
-              <>
-                <button onClick={onEdit} aria-label="Edit recipe">
-                  <Pencil size={18} /> Edit
-                </button>
-                <button onClick={onDelete} aria-label="Delete recipe">
-                  <Trash2 size={18} /> Delete
-                </button>
-              </>
+            {owner && owner === recipe.userId && (
+              <button onClick={onEdit} aria-label="Edit recipe">
+                <Pencil size={18} aria-hidden="true" /> Edit
+              </button>
+            )}
+            {removal === "delete" && (
+              <button onClick={onDelete} aria-label="Delete recipe">
+                <Trash2 size={18} aria-hidden="true" /> Delete
+              </button>
+            )}
+            {removal === "hide" && (
+              <button onClick={onDelete}>
+                <EyeOff size={18} aria-hidden="true" /> Remove from My Recipes
+              </button>
             )}
             <div className={styles.account}>
               <AvatarDropdown />
             </div>
           </div>
+          {removalError && (
+            <p role="alert">Couldn’t {recipe.isPublic ? "remove" : "delete"} the recipe. Please try again.</p>
+          )}
           {recipe.description && (
             <p className={styles.description}>{recipe.description}</p>
           )}

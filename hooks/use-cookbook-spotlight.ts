@@ -42,7 +42,7 @@ export function useSpotlightRecipes(owner: string, term: string, enabled: boolea
   return useInfiniteQuery({
     queryKey: [...recipeKeys.lists(), "spotlight-picker", owner, term],
     queryFn: ({ pageParam, signal }) => getLibraryPage(
-      { term, sort: "newest", category: "", page: pageParam },
+      { term, sort: "newest", category: "", page: pageParam, visibility: "owned" },
       signal,
     ),
     enabled,
