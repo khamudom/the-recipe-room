@@ -417,13 +417,6 @@ export function AIRecipeAnalyzer({
           </ul>
         </div>
 
-        <div className={styles.pricing}>
-          <h3>AI Analysis Cost:</h3>
-          <p>
-            Each image analysis uses OpenAI&apos;s GPT-6 Luna and costs a
-            fraction of a cent.
-          </p>
-        </div>
       </div>
     </div>
   );
