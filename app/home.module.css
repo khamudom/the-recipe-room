@@ -477,6 +477,14 @@
   display: grid;
   gap: var(--book-gap);
 }
+.personalSpread > :is(.recent, .saved) {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.personalSpread > :is(.recent, .saved) .heading + div {
+  flex: 1;
+}
 .heading a {
   display: flex;
   align-items: center;
