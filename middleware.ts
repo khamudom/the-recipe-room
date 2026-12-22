@@ -3,6 +3,12 @@ import { NextResponse, type NextRequest } from "next/server";
 import { CATEGORY_SLUGS } from "@/lib/constants";
 
 export async function middleware(request: NextRequest) {
+  // The OAuth callback exchanges the PKCE code and writes its own session
+  // cookies. Do not refresh old auth cookies before that exchange.
+  if (request.nextUrl.pathname === "/auth/callback") {
+    return NextResponse.next({ request });
+  }
+
   let response = NextResponse.next({
     request,
   });

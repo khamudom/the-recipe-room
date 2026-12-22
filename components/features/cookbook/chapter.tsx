@@ -14,12 +14,13 @@ import {
 import { usePathname } from "next/navigation";
 import { AvatarDropdown } from "@/components/ui/avatar-dropdown/avatar-dropdown";
 import { useAuth } from "@/lib/auth-context";
+import { isLegalPage } from "@/lib/legal-pages";
 import { useChef } from "../ai-chef/chef-context";
 import { Masthead, Sprig } from "./masthead";
 import styles from "./chapter.module.css";
 
 export function isStandalonePage(path: string) {
-  return path.startsWith("/auth/") || path === "/offline";
+  return path.startsWith("/auth/") || path === "/offline" || isLegalPage(path);
 }
 
 const chapterQuotes = {

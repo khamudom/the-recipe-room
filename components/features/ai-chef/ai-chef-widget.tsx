@@ -5,7 +5,7 @@ import { useAuth } from "@/lib/auth-context";
 import { usePathname } from "next/navigation";
 import { useChef } from "./chef-context";
 import dynamic from "next/dynamic";
-import { isStandalonePage } from "../cookbook/chapter";
+import { isLegalPage } from "@/lib/legal-pages";
 import { AIChefButton } from "./ai-chef-button/ai-chef-button";
 
 const AIChefChatWindow = dynamic(
@@ -20,11 +20,11 @@ export function AIChefWidget() {
   const { user, loading } = useAuth();
   const { open: isChatOpen, setOpen } = useChef();
   const path = usePathname();
-  const showButton = isStandalonePage(path) && !path.startsWith("/auth/");
+  const showButton = path === "/offline";
   const buttonRef = useRef<HTMLButtonElement>(null);
 
   const handleCloseChat = useCallback(() => setOpen(false), [setOpen]);
-  const canShowChat = isChatOpen && !loading && !!user && !user.is_anonymous;
+  const canShowChat = !isLegalPage(path) && isChatOpen && !loading && !!user && !user.is_anonymous;
 
   return (
     <>

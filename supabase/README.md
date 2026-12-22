@@ -16,6 +16,31 @@ For a development/staging project:
 
 The repo does not contain a Supabase CLI `config.toml` or a complete bootstrap migration. In particular `schema.sql` does not establish the current slug generation, and has an older integer servings definition. Inspect the target schema and reconcile these baseline gaps rather than assuming the legacy files alone can initialize a working project.
 
+## Google and Facebook sign-in
+
+The shared sign-in/sign-up form uses Supabase Auth's OAuth flow with PKCE. On the first successful provider login, Supabase creates a user if registrations are enabled; subsequent logins use the existing identity. The app exchanges the authorization code at `/auth/callback` using the existing cookie-backed server client and returns to the home page. Email/password and password recovery continue to work independently. No SQL migration or additional app environment variables are needed.
+
+Before deploying the new buttons, configure the same Supabase project the app uses:
+
+1. In **Authentication → URL Configuration**, set the Site URL to the canonical deployed origin (`https://www.thereciperoom.net`). Add `https://www.thereciperoom.net/auth/callback` and `http://localhost:3000/auth/callback` as allowed redirect URLs. Keep the existing recovery URLs. Add exact callback URLs for any other origins used for testing.
+2. In [Google Auth Platform](https://console.cloud.google.com/auth/overview), configure the consent screen, audience and basic identity scopes (`openid`, email and profile). Create a **Web application** OAuth client. Set its authorized redirect URI to the **Supabase** OAuth callback URL from **Authentication → Sign In / Providers → Google** (typically `https://<project-ref>.supabase.co/auth/v1/callback`). Add the application's origins as authorized JavaScript origins when required. Enable Google in Supabase and save the OAuth client ID and secret there.
+3. In [Meta for Developers](https://developers.facebook.com/), create a Facebook Login application. Configure the required `public_profile` and `email` permissions. Add the Supabase OAuth callback URL from **Authentication → Sign In / Providers → Facebook** to Valid OAuth Redirect URIs. Complete the Meta app's required settings and publish it when ready for users outside the test roles. Enable Facebook in Supabase and save the app ID and app secret there.
+4. Ensure account registrations are enabled if you want first-time provider users to join. Do not enable unverified-email linking or bypass provider email verification to resolve account issues. Supabase manages identity linking; the app does not merge accounts or copy recipes based on email.
+5. Test each provider in a disposable account: first-time signup, repeat sign-in, sign-out, cancellation, and an existing email/password account with the same verified email. Confirm that the account's private cookbook and administrator access remain scoped to its legitimate Supabase user ID.
+
+The provider redirect URI (`/auth/v1/callback` on Supabase) and the application's redirect URL (`/auth/callback` on The Recipe Room) are different. Never commit OAuth client secrets, store them in `NEXT_PUBLIC_*` variables, or ask users to share them. See the official [Google](https://supabase.com/docs/guides/auth/social-sign-in/auth-google), [Facebook](https://supabase.com/docs/guides/auth/social-sign-in/auth-facebook) and [redirect URL](https://supabase.com/docs/guides/auth/redirect-urls) guides.
+
+## Meta app review and manual data deletion requests
+
+Once deployed, use these public URLs in Meta App settings: `https://www.thereciperoom.net/privacy`, `https://www.thereciperoom.net/terms`, and `https://www.thereciperoom.net/data-deletion` (select Data deletion instructions URL). Verify that each loads without a session. Review the policy content and confirm the contact mailbox in `lib/legal-pages.ts` is actively monitored before publication.
+
+The application offers a manual email request workflow, not automated account deletion. For an incoming request:
+
+- Reply to the verified account email and confirm ownership and the requested scope before making any changes. Do not ask for passwords or tokens. A provider-only request may require removing the linked identity or provider-derived data; confirm another sign-in method if the account will remain.
+- For full deletion, identify the exact Supabase user ID, review the actual project's foreign keys and affected recipe/storage references, and revoke sessions through trusted administrative tools. Never expose service-role credentials or enable client-side admin deletion. Remove the account and its personal records through the verified administrative process; check all related tables and any provider-derived metadata.
+- Inspect owned uploaded files in the `recipe-images` bucket separately because database row cascades do not delete storage objects. Check for shared references before deleting files. Review relevant provider retention and backup/log exceptions, verify the result, and respond to the requestor regarding completion and any retained data.
+- Test these operational steps on a disposable account before handling a production request. The automatic deletion implementation and hosted provider retention settings have not been verified by the repository tests.
+
 ## Dated migrations
 
 These are the canonical incremental SQL scripts in `migrations/`; source presence does not prove they have been applied to any particular database.

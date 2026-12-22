@@ -28,6 +28,14 @@ The configured publishing administrator sees **Admin** in the avatar menu. The s
 
 Admin routes check the session on the server and client. Catalog operations also check the authenticated administrator identity in the database; they do not expose other users' private recipes or grant ordinary members additional privileges. Apply the admin catalog migration after recipe visibility before using the new page.
 
+### Sign in and create an account
+
+Use email and password, Google, or Facebook to access the same personal cookbook. Social sign-in also creates an account on the first successful login when registrations are enabled. Guests can still browse public recipes without an account.
+
+### Privacy and account data
+
+The public [Privacy Policy](https://www.thereciperoom.net/privacy), [Terms of Service](https://www.thereciperoom.net/terms), and [Data Deletion Instructions](https://www.thereciperoom.net/data-deletion) pages are linked from the authentication screens and About panel. The profile links to the email-based deletion request instructions; account deletion is manually handled, not automated. Review the contact address and published policies before release.
+
 ### Your cookbook
 
 - The home page welcomes guests into the illustrated kitchen; returning cooks see their visible recent recipes, a personal cover story when available, and shortcuts to My Recipes, Favorites, Collections and Recently Cooked. Categories and featured recipes provide inspiration for both audiences.
@@ -125,7 +133,7 @@ The current application does not use a Supabase service-role key. Do not expose 
 
 ### Database and storage
 
-Start with [the Supabase setup and migration guide](supabase/README.md). The recipe visibility and admin public-recipe management migrations must be applied to the compatible database before deploying this version; verify the administrator identity and policies on staging first. The historical `schema.sql` is **not** a complete fresh-install schema; the current app also expects slug generation, grouping, featured ordering, current search/count functions, storage policies and the dated migrations. Use a verified compatible baseline before applying pending migrations in order. Configure Auth email verification and recovery URLs for your local and deployed origins.
+Start with [the Supabase setup and migration guide](supabase/README.md). The recipe visibility and admin public-recipe management migrations must be applied to the compatible database before deploying this version; verify the administrator identity and policies on staging first. The historical `schema.sql` is **not** a complete fresh-install schema; the current app also expects slug generation, grouping, featured ordering, current search/count functions, storage policies and the dated migrations. Use a verified compatible baseline before applying pending migrations in order. Configure Auth email verification and recovery URLs for your local and deployed origins. To enable Google and Facebook sign-in, follow the [social authentication setup](supabase/README.md#google-and-facebook-sign-in). Provider credentials belong in Supabase, not the application environment.
 
 ### Run locally
 
@@ -146,7 +154,7 @@ npm run build           # Production build
 npm start               # Serve the production build
 ```
 
-The tracked tests cover Chef Milo authentication/model/streaming, recipe quantity scaling and shopping aggregation, navigation direction, compact recipe times, image intake and camera preparation, Instagram and website imports, recipe notes and sharing, and cookbook spotlight selection. External services are mocked where needed. There is no npm test, coverage or watch script currently defined. Database access and RPC tests live in [supabase/tests/](supabase/tests/) and require a compatible test project with appropriately seeded accounts and recipes. See the [database guide](supabase/README.md) for test prerequisites and commands.
+The tracked tests cover Google/Facebook OAuth requests and callback redirects, Chef Milo authentication/model/streaming, recipe quantity scaling and shopping aggregation, navigation direction, compact recipe times, image intake and camera preparation, Instagram and website imports, recipe notes and sharing, and cookbook spotlight selection. External services are mocked where needed. There is no npm test, coverage or watch script currently defined. Database access and RPC tests live in [supabase/tests/](supabase/tests/) and require a compatible test project with appropriately seeded accounts and recipes. See the [database guide](supabase/README.md) for test prerequisites and commands.
 
 For UI changes, smoke-test guest and signed-in flows, keyboard/focus behavior, reduced motion, responsive layouts, account switching, loading/error recovery and private data access. See the [redesign implementation record](docs/design/redesign-plan.md) for the regression checklist.
 
@@ -155,7 +163,7 @@ For UI changes, smoke-test guest and signed-in flows, keyboard/focus behavior, r
 ```text
 app/
   (with-navigation)/     Home, search, add, profile and cookbook pages
-  (without-navigation)/  Recipe detail/edit, category, auth and offline
+  (without-navigation)/  Recipe detail/edit, category, auth, legal and offline
   api/                   Recipes, category counts, upload, AI and chef routes
   fonts/                 Local WOFF2 font files
   globals.css            Global styles and compatibility variables
@@ -183,7 +191,7 @@ next.config.mjs          Image, build and PWA configuration
 - Connect the GitHub repository to a Next.js-capable Vercel project and configure the environment variables above; use the project dashboard to verify which branch publishes to production.
 - Apply required database migrations to the target Supabase project before releasing dependent app features, including the December 20 migrations for Instagram and website sources, recipe-level notes and cookbook spotlights. Verify RLS and storage access using separate guest, member and admin fixtures; a client-side admin check is not a substitute for database authorization.
 - The service worker is disabled in development. In a production build it caches static resources and images, uses network-only handling for account-dependent pages, Supabase REST requests and API routes, and supports an update prompt. Offline availability depends on cached content; full offline search, sync, editing and AI are not guaranteed.
-- Chef chat, Instagram import and website import enforce non-anonymous authentication server-side. Photo analysis is available in the signed-in editor, but its API route does not yet independently enforce authentication. Account deletion is currently disabled; standalone barcode scanning, notifications, and assistant-driven cookbook updates are not implemented.
+- Chef chat, Instagram import and website import enforce non-anonymous authentication server-side. Photo analysis is available in the signed-in editor, but its API route does not yet independently enforce authentication. Account deletion requires a verified manual email request; standalone barcode scanning, notifications, and assistant-driven cookbook updates are not implemented.
 
 ## Documentation
 

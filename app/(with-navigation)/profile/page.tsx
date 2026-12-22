@@ -7,7 +7,6 @@ import { useAuth } from "../../../lib/auth-context";
 import {
   Alert,
   AlertDescription,
-  AlertDialog,
   Button,
   Card,
   CardContent,
@@ -50,7 +49,6 @@ export default function ProfilePage() {
   const [isUpdateProfileOpen, setIsUpdateProfileOpen] = useState(false);
   const [isChangePasswordOpen, setIsChangePasswordOpen] = useState(false);
   const [isUpdateEmailOpen, setIsUpdateEmailOpen] = useState(false);
-  const [isDeleteAccountOpen, setIsDeleteAccountOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
 
@@ -58,7 +56,6 @@ export default function ProfilePage() {
   const [profileError, setProfileError] = useState<string | null>(null);
   const [passwordError, setPasswordError] = useState<string | null>(null);
   const [emailError, setEmailError] = useState<string | null>(null);
-  const [deleteError, setDeleteError] = useState<string | null>(null);
 
   // Form states
   const [profileForm, setProfileForm] = useState({
@@ -84,7 +81,6 @@ export default function ProfilePage() {
     setProfileError(null);
     setPasswordError(null);
     setEmailError(null);
-    setDeleteError(null);
   };
 
   const handleUpdateProfile = async (e: React.FormEvent) => {
@@ -177,38 +173,6 @@ export default function ProfilePage() {
     }
   };
 
-  const handleDeleteAccount = async () => {
-    setIsLoading(true);
-    setDeleteError(null);
-
-    try {
-      // Delete user account
-      // const { error } = await supabase.auth.admin.deleteUser(user?.id || '');
-
-      // if (error) {
-      //   // If admin delete fails, try to delete user data and sign out
-      //   await signOut();
-      //   showSuccessMessage('Account deletion initiated. Please contact support if you need to recover your data.');
-      // } else {
-      //   showSuccessMessage('Account deleted successfully.');
-      // }
-
-      // Temporarily disabled for safety
-      setDeleteError(
-        "Account deletion is temporarily disabled for safety reasons.",
-      );
-
-      setIsDeleteAccountOpen(false);
-    } catch (error) {
-      console.error("Error deleting account:", error);
-      setDeleteError(
-        "Failed to delete account. Please try again or contact support.",
-      );
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
   function editProfile() {
     clearModalErrors();
     setProfileForm({ fullName: name, bio });
@@ -245,12 +209,6 @@ export default function ProfilePage() {
             description={successMessage}
             onClose={() => setSuccessMessage(null)}
           />
-        )}
-
-        {deleteError && (
-          <Alert variant="destructive">
-            <AlertDescription>{deleteError}</AlertDescription>
-          </Alert>
         )}
 
         <div className={styles.body}>
@@ -380,16 +338,10 @@ export default function ProfilePage() {
                 >
                   Update Email Address
                 </Button>
-                <Button
-                  variant="destructive"
-                  icon={<Trash2 size={20} />}
-                  onClick={() => {
-                    clearModalErrors();
-                    setIsDeleteAccountOpen(true);
-                  }}
-                >
-                  Delete Account
-                </Button>
+                <Link href="/data-deletion" className={styles.deletionLink}>
+                  <Trash2 size={20} aria-hidden="true" />
+                  Request Account Deletion
+                </Link>
               </CardContent>
             </Card>
           </div>
@@ -558,19 +510,6 @@ export default function ProfilePage() {
           </form>
         </Dialog>
 
-        {/* Delete Account AlertDialog */}
-        <AlertDialog
-          open={isDeleteAccountOpen}
-          onOpenChange={(open) => {
-            setIsDeleteAccountOpen(open);
-            if (!open) setDeleteError(null);
-          }}
-          title="Delete Account"
-          description="Warning: This action cannot be undone. All your data, including recipes and preferences, will be permanently deleted. Are you sure you want to delete your account?"
-          destructive
-          actionLabel={isLoading ? "Deleting..." : "Delete Account"}
-          onAction={handleDeleteAccount}
-        />
       </div>
     </div>
   );
