@@ -523,10 +523,14 @@
 @media (min-width: 375px) and (max-width: 579px) {
   .personalSpread {
     grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
-    gap: 10px;
+    gap: 1rem;
   }
   .personalSpread > :first-child {
     grid-column: 1/-1;
+  }
+  .saved {
+    border-left: 1px solid #cb9a56;
+    padding-left: 1rem;
   }
   .personalSpread .heading h2 {
     font-size: 1.01rem;
@@ -554,5 +558,12 @@
   }
   .saved p {
     font-size: 1rem;
+  }
+}
+
+@media (max-width: 374px) {
+  .saved {
+    border-top: 1px solid #cb9a56;
+    padding-top: var(--book-gap);
   }
 }
