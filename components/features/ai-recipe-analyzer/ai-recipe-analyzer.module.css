@@ -62,8 +62,7 @@
 .description,
 .uploadSection,
 .analyzeSection,
-.tips,
-.pricing {
+.tips {
   background: var(--color-background-primary-light);
   padding: 2rem;
   border-radius: var(--radius-large);
@@ -93,26 +92,6 @@
 
 .tips li {
   margin-bottom: 0.5rem;
-  line-height: 1.5;
-}
-
-.pricing {
-  background: rgba(255, 255, 255, 0.95);
-  padding: 1.5rem;
-  text-align: center;
-}
-
-.pricing h3 {
-  color: #374151;
-  margin: 0 0 0.5rem 0;
-  font-size: 1.1rem;
-  font-weight: 600;
-}
-
-.pricing p {
-  margin: 0;
-  color: #6b7280;
-  font-size: 0.9rem;
   line-height: 1.5;
 }
 
@@ -367,8 +346,7 @@
 
   .uploadSection,
   .analyzeSection,
-  .tips,
-  .pricing {
+  .tips {
     padding: 1.5rem;
   }
 
@@ -408,8 +386,7 @@
 .container .description,
 .container .uploadSection,
 .container .analyzeSection,
-.container .tips,
-.container .pricing {
+.container .tips {
   background: var(--raised-paper);
   border-radius: var(--book-radius);
   box-shadow: var(--paper-shadow);
