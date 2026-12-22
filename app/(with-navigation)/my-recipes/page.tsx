@@ -209,18 +209,6 @@ function Library({ owner }: { owner: string }) {
           ))}
         </select>
       </div>
-      {hidden.isError && (
-        <button className={styles.searchAll} onClick={() => hidden.refetch()}>Couldn’t load hidden recipes. Try again.</button>
-      )}
-      {!!hidden.data && (
-        <div className={styles.hidden}>
-          <p>{hidden.data} public {hidden.data === 1 ? "recipe hidden" : "recipes hidden"}</p>
-          <button className="book-action" onClick={() => { restore.reset(); setRestoreOpen(true); }}>
-            Restore hidden recipes
-          </button>
-          {restore.isError && <p role="alert">Couldn’t restore recipes. Try again.</p>}
-        </div>
-      )}
       <div ref={results} tabIndex={-1} className={styles.summary}>
         <div role="status">
           {query.isPending ? (
@@ -314,9 +302,30 @@ function Library({ owner }: { owner: string }) {
           if (!restore.isPending) restore.mutate(undefined, { onSuccess: () => setRestoreOpen(false) });
         }}
       />
-      <Link className={styles.searchAll} href="/search">
-        Search all recipes
-      </Link>
+      <div className={styles.footer}>
+        {hidden.isError && (
+          <button className={styles.searchAll} onClick={() => hidden.refetch()}>
+            Couldn’t load hidden recipes. Try again.
+          </button>
+        )}
+        {!!hidden.data && (
+          <button
+            className={styles.searchAll}
+            onClick={() => {
+              restore.reset();
+              setRestoreOpen(true);
+            }}
+          >
+            Restore hidden {hidden.data === 1 ? "recipe" : "recipes"}
+          </button>
+        )}
+        {restore.isError && (
+          <p role="alert">Couldn’t restore recipes. Try again.</p>
+        )}
+        <Link className={styles.searchAll} href="/search">
+          Search all recipes
+        </Link>
+      </div>
     </>
   );
 }

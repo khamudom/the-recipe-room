@@ -121,6 +121,20 @@
 .searchAll {
   display: inline-block;
   padding: 1rem;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  font: inherit;
+}
+.footer {
+  display: grid;
+  justify-items: center;
+  gap: 0;
+  margin-top: 0.25rem;
+}
+.footer p {
+  color: var(--wine-deep);
+  margin: 0;
 }
 @media (max-width: 760px) {
   .controls {
@@ -149,5 +163,3 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
-
-.hidden { margin: 1.25rem 0; display: grid; justify-items: center; gap: 0.5rem; }
