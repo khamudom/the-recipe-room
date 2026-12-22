@@ -78,6 +78,8 @@ export function AvatarDropdown() {
     try {
       await signOut();
       router.push("/");
+      // Session-dependent redirects, including /auth/signin, must be refetched.
+      router.refresh();
     } catch (error) {
       console.error("Error signing out:", error);
     }
@@ -142,7 +144,7 @@ export function AvatarDropdown() {
             <Info size={19} aria-hidden /> About
           </button>
           <Separator />
-          {user ? (
+          {loading ? null : user ? (
             <button type="button" className={styles.popoverItem} onClick={handleSignOut}>
               <LogOut size={19} aria-hidden /> Sign Out
             </button>

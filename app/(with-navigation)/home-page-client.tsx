@@ -115,7 +115,9 @@ function Home() {
     : first && first.length <= 12
       ? `Welcome, ${first}!`
       : "Welcome back!";
-  const add = user ? "/add" : "/auth/signin";
+  // Prefetching /auth/signin while cookies still identify a member caches the
+  // middleware redirect home, so wait until the session is known.
+  const add = user || loading ? "/add" : "/auth/signin";
   const router = useRouter();
   const openRecent = () =>
     user ? router.push("/my-recipes") : setPanel("recent");

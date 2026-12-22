@@ -112,24 +112,38 @@ export function BookNavigation() {
           Search
         </Link>
       )}
-      <Link
-        href={user ? "/add" : "/auth/signin"}
-        aria-current={path === "/add" ? "page" : undefined}
-      >
-        <CirclePlus />
-        Add Recipe
-      </Link>
+      {loading ? (
+        <span>
+          <CirclePlus />
+          Add Recipe
+        </span>
+      ) : (
+        <Link
+          href={user ? "/add" : "/auth/signin"}
+          aria-current={path === "/add" ? "page" : undefined}
+        >
+          <CirclePlus />
+          Add Recipe
+        </Link>
+      )}
       <button type="button" disabled={loading} onClick={(event) => setOpen(true, event.currentTarget)}>
         <ChefHat />
         Chef Milo
       </button>
-      <Link
-        href={user ? "/profile" : "/auth/signin"}
-        aria-current={path === "/profile" ? "page" : undefined}
-      >
-        <User />
-        {user ? "Profile" : "Sign In"}
-      </Link>
+      {loading ? (
+        <span>
+          <User />
+          Sign In
+        </span>
+      ) : (
+        <Link
+          href={user ? "/profile" : "/auth/signin"}
+          aria-current={path === "/profile" ? "page" : undefined}
+        >
+          <User />
+          {user ? "Profile" : "Sign In"}
+        </Link>
+      )}
     </nav>
   );
 }
