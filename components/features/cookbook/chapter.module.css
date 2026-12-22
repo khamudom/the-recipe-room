@@ -26,7 +26,10 @@
 .tools > * {
   pointer-events: auto;
 }
-.tools > div:only-child {
+.actions {
+  display: flex;
+  align-items: center;
+  gap: clamp(0.2rem, 1.6vw, 0.65rem);
   margin-inline-start: auto;
 }
 .tools > button,
@@ -204,13 +207,13 @@
 }
 
 @media (max-width: 500px) {
-  .bar:has(.tools > [role="group"]) {
+  .bar:has(.actions [role="group"]) {
     --mast-size: clamp(1.35rem, 6.8vw, 2rem);
     height: clamp(4.75rem, 19vw, 5.7rem);
   }
-  .bar:has(.tools > [role="group"]) .logo {
+  .bar:has(.actions [role="group"]) .logo {
     left: 16%;
-    width: 52%;
+    width: 42%;
   }
 }
 

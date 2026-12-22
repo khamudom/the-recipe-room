@@ -12,7 +12,6 @@ import { RatingLink, RecipeReviews } from "../../cookbook/recipe-reviews";
 import reviewStyles from "../../cookbook/recipe-reviews.module.css";
 import { useRecordView } from "@/hooks/use-recently-viewed";
 import { useRecipeReviews } from "@/hooks/use-recipe-reviews";
-import { AvatarDropdown } from "@/components/ui/avatar-dropdown/avatar-dropdown";
 import { RecipeSharing } from "../../cookbook/recipe-sharing";
 import { Chapter } from "../../cookbook/chapter";
 import { RecipeMethod } from "./recipe-method";
@@ -93,9 +92,6 @@ export function RecipeDetail({
                 <EyeOff size={18} aria-hidden="true" /> Remove from My Recipes
               </button>
             )}
-            <div className={styles.account}>
-              <AvatarDropdown />
-            </div>
           </div>
           {removalError && (
             <p role="alert">Couldn’t {recipe.isPublic ? "remove" : "delete"} the recipe. Please try again.</p>

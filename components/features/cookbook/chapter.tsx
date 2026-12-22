@@ -68,7 +68,12 @@ export function Chapter({
             <House />
           </Link>
         ) : null}
-        {actions ?? (account && <AvatarDropdown />)}
+        {(actions || account) && (
+          <div className={styles.actions}>
+            {actions}
+            {account && <AvatarDropdown />}
+          </div>
+        )}
       </div>
       <Link className={styles.logo} href="/" aria-label="The Recipe Room home">
         <Masthead compact />
