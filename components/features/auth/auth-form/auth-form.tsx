@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   Alert,
@@ -9,12 +9,19 @@ import {
   Input,
 } from "@khamudom/lumen-ui-react";
 import { supabase } from "../../../../lib/supabase";
+import {
+  getSocialAuthUrl,
+  SOCIAL_PROVIDERS,
+  type SocialProvider,
+} from "@/lib/social-auth";
+import { ProviderIcon } from "./provider-icon";
 import styles from "./auth-form.module.css";
 
 type AuthMode = "signin" | "signup" | "forgot-password";
 
 interface AuthFormProps {
   mode: AuthMode;
+  initialError?: string;
   onSuccess?: () => void;
   onModeChange?: (mode: AuthMode) => void;
 }
@@ -68,21 +75,61 @@ const AUTH_LINKS = {
   ],
 } as const;
 
-export function AuthForm({ mode, onSuccess, onModeChange }: AuthFormProps) {
+export function AuthForm({
+  mode,
+  initialError,
+  onSuccess,
+  onModeChange,
+}: AuthFormProps) {
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [pending, setPending] = useState<"email" | SocialProvider | null>(null);
+  const [error, setError] = useState<string | null>(initialError ?? null);
+  const loading = pending === "email";
+  const busy = pending !== null;
   const [message, setMessage] = useState<string | null>(null);
+
+  // Returning from a provider via browser Back can restore this page from
+  // the back/forward cache, including its pending UI state.
+  useEffect(() => {
+    const handlePageShow = (event: PageTransitionEvent) => {
+      if (event.persisted) setPending(null);
+    };
+
+    window.addEventListener("pageshow", handlePageShow);
+    return () => window.removeEventListener("pageshow", handlePageShow);
+  }, []);
+
+  const handleSocialAuth = async (provider: SocialProvider, label: string) => {
+    if (busy) return;
+    setPending(provider);
+    setError(null);
+    setMessage(null);
+
+    try {
+      const url = await getSocialAuthUrl(
+        supabase.auth,
+        provider,
+        window.location.origin
+      );
+      window.location.assign(url);
+    } catch {
+      setError(
+        `Couldn't connect to ${label}. Please try again or continue with email.`
+      );
+      setPending(null);
+    }
+  };
 
   const currentContent = AUTH_CONTENT[mode];
   const currentLinks = AUTH_LINKS[mode];
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setLoading(true);
+    if (busy) return;
+    setPending("email");
     setError(null);
     setMessage(null);
 
@@ -112,11 +159,12 @@ export function AuthForm({ mode, onSuccess, onModeChange }: AuthFormProps) {
       if (error instanceof Error) setError(error.message);
       else setError("An unknown error occurred.");
     } finally {
-      setLoading(false);
+      setPending(null);
     }
   };
 
   const handleModeChange = (newMode: AuthMode) => {
+    if (busy) return;
     setEmail("");
     setPassword("");
     setError(null);
@@ -137,6 +185,8 @@ export function AuthForm({ mode, onSuccess, onModeChange }: AuthFormProps) {
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           required
+          disabled={busy}
+          autoComplete="email"
           className={styles.field}
           placeholder="your@email.com"
         />
@@ -150,6 +200,10 @@ export function AuthForm({ mode, onSuccess, onModeChange }: AuthFormProps) {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required
+              disabled={busy}
+              autoComplete={
+                mode === "signup" ? "new-password" : "current-password"
+              }
               className={styles.passwordInput}
               placeholder="••••••••"
               minLength={6}
@@ -157,6 +211,7 @@ export function AuthForm({ mode, onSuccess, onModeChange }: AuthFormProps) {
             <button
               type="button"
               className={styles.eyeButton}
+              disabled={busy}
               onClick={() => setShowPassword(!showPassword)}
               aria-label={showPassword ? "Hide password" : "Show password"}
             >
@@ -197,12 +252,35 @@ export function AuthForm({ mode, onSuccess, onModeChange }: AuthFormProps) {
         <Button
           type="submit"
           loading={loading}
+          disabled={busy}
           fullWidth
           className={styles.button}
         >
           {loading ? currentContent.loadingText : currentContent.buttonText}
         </Button>
       </form>
+      {shouldShowPasswordField && (
+        <div className={styles.social}>
+          <div className={styles.divider}>or</div>
+          {SOCIAL_PROVIDERS.map(({ id, label }) => (
+            <Button
+              key={id}
+              type="button"
+              variant="outline"
+              fullWidth
+              className={styles.providerButton}
+              icon={<ProviderIcon provider={id} />}
+              loading={pending === id}
+              disabled={busy}
+              onClick={() => handleSocialAuth(id, label)}
+            >
+              {pending === id
+                ? `Connecting to ${label}…`
+                : `Continue with ${label}`}
+            </Button>
+          ))}
+        </div>
+      )}
       <div className={styles.links}>
         {onModeChange &&
           currentLinks.map((link, index) => (
@@ -211,6 +289,7 @@ export function AuthForm({ mode, onSuccess, onModeChange }: AuthFormProps) {
               type="button"
               variant="ghost"
               className={styles.linkButton}
+              disabled={busy}
               onClick={() => handleModeChange(link.mode)}
             >
               {link.text}
@@ -222,6 +301,7 @@ export function AuthForm({ mode, onSuccess, onModeChange }: AuthFormProps) {
           type="button"
           variant="ghost"
           className={styles.guestButton}
+          disabled={busy}
           onClick={() => router.push("/")}
         >
           Continue as Guest

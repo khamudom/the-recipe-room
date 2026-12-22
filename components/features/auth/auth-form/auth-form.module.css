@@ -49,3 +49,42 @@
 .guestSection button:hover {
   text-decoration: underline;
 }
+
+.social {
+  display: grid;
+  gap: 0.65rem;
+  margin-top: 1rem;
+}
+.divider {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: var(--ink);
+  text-align: center;
+  font: 600 1rem var(--book-text);
+}
+.divider::before,
+.divider::after {
+  content: "";
+  flex: 1;
+  border-top: 1px solid var(--foil);
+}
+.social button.providerButton {
+  min-height: 44px;
+  border: 1px solid #747775;
+  border-radius: 8px;
+  background: #fff;
+  color: #1f1f1f;
+  font: 500 0.875rem/1.4 system-ui, sans-serif;
+  white-space: normal;
+  --lumen-button-hover-bg: #f0f4f9;
+  --lumen-button-hover-color: #1f1f1f;
+  --lumen-button-hover-border: #747775;
+}
+.social button.providerButton:not(:disabled):hover {
+  background: #f0f4f9;
+}
+.social button.providerButton:focus-visible {
+  outline: var(--book-focus);
+  outline-offset: 3px;
+}

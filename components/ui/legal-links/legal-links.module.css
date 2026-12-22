@@ -1,0 +1,19 @@
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0.1rem 1rem;
+  margin-top: 1rem;
+  font: 600 1rem/1.4 var(--book-text);
+}
+
+.links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 0.25rem 0;
+  color: var(--wine-deep);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

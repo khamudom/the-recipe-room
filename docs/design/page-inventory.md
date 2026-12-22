@@ -6,7 +6,7 @@ Source audit of the December 2026 cookbook redesign, including recipe creation a
 
 Next.js 15.2.8 App Router, React 18, TypeScript 5. The root layout loads local Playfair Display, Cormorant Garamond and Crimson Text font files. Providers wrap the app in React Query v5, Lumen's light ThemeProvider, Supabase AuthProvider and ChefProvider. PageTransition wraps the main landmark; OverlayScrollLock, BookNavigation, the dynamically loaded Chef Milo widget and service worker update handler remain outside the transitioning page. ExposeSupabase runs only in development.
 
-The route group names are not URL segments. The with-navigation layout adds a Chapter header to search; other pages compose their own kitchen/Chapter headers. The root cookbook navigation is shared across both groups except auth and offline. It switches between bottom navigation and desktop side rail at 900px.
+The route group names are not URL segments. The with-navigation layout adds a Chapter header to search; other pages compose their own kitchen/Chapter headers. The root cookbook navigation is shared across both groups except auth, legal and offline. It switches between bottom navigation and desktop side rail at 900px.
 
 Account access uses a controlled Lumen Popover (v0.6.x), not details/summary or a menu widget. Profile, Recipe Journal and Recently Viewed are signed-in destinations; Shopping List and About are accessible to guests as well. The panel offers Sign Out for members or Sign In/Sign Up for guests, and About opens a separate dialog (not a route) explaining recipe imports, personal spotlight, cookbook organization, shopping/cooking, private journal and signed-in Chef Milo access.
 
@@ -29,25 +29,27 @@ Account access uses a controlled Lumen Popover (v0.6.x), not details/summary or 
 | `/journal` | Signed-in searchable private recipe notes and cooking notes; cooking notes are sourced from history, not copied. |
 | `/recently-viewed` | Account recent recipe openings, one latest visit per recipe, limit 30, removal/clear and explicit legacy browser history import when available. |
 | `/shopping-list` | Guest local list or private account list, recipe items and extras, combined compatible quantities, check purchased, remove/clear purchased, optional previous browser list import. |
-| `/profile` | Guest sign-in fallback; member inside-cover profile with identity, own counts, name/bio editing, password and email changes, journal/recently-viewed access. Account deletion is disabled. |
+| `/profile` | Guest sign-in fallback; member inside-cover profile with identity, own counts, name/bio editing, password and email changes, journal/recently-viewed access. Request Account Deletion links to public email-based instructions; no automated deletion. |
 
 ### Without-navigation group
 
 | Route | Behavior |
 | --- | --- |
-| `/auth/signin` | Shared AuthForm offers email/password sign-in, registration and forgot password; recovery URL points at reset route. |
-| `/auth/signup` | Direct registration entry using AuthForm. |
+| `/auth/signin` | Shared AuthForm offers email/password sign-in and registration, Google and Facebook OAuth, and forgot password. Callback failures show a retry message; recovery URL points at reset route. |
+| `/auth/signup` | Direct registration entry using AuthForm with email/password, Google and Facebook. |
+| `/auth/callback` | Cookie-aware server PKCE code exchange. Fixed same-origin redirects to home on success or sign-in on cancellation/failure; never cached. |
 | `/auth/reset-password` | New/confirmation password fields, show/hide, validation, Supabase password update, return to sign-in. |
 | `/category/[category]` | Category slug lookup, back to home categories, visible results, invalid/empty/loading/error states and contextual Add or Sign In. |
 | `/recipe/[slug]` | Slug detail, facts, serving/batch scaling, ingredient checklist, section tabs, favorites/share, original Instagram/website links, recipe notes for all authorized viewers, private journal notes for members, ratings and reviews, Add to Shopping List, cooking mode and Mark as Cooked. Public read and account-private ownership badge; owner-only edit/private delete and per-account removal of public recipes with confirmation. Signed-in visits update Recently Viewed. |
 | `/recipe/[slug]/edit` | Protected prefilled RecipeForm, update by ID, editable cover, recipe notes and existing source links; save/cancel return to detail. Import actions are creation-only; retains slug/back behavior and grouped/legacy models. |
+| `/privacy`, `/terms`, `/data-deletion` | Standalone public legal pages with no sign-in requirement; linked from the auth layout and About panel, with deletion instructions linked from profile. |
 | `/offline` | Standalone connection notice and retry; reconnect to load current recipes and save changes. |
 
 `app/not-found.tsx` and `app/error.tsx` provide branded missing-page and error recovery surfaces in addition to local error boundaries, retry notices, loading skeletons and Lottie spinners. Cooking mode and Chef Milo are overlays, not separate routes.
 
 ## Recipe and data contracts
 
-- **Identity:** Middleware refreshes Supabase cookie state, redirects authenticated visitors from sign-in/up, handles permanent old category-name redirects and guards the legacy `/auth/protected` prefix. Add/edit use ProtectedRoute and auth context. RLS and verified server authentication are the actual authorization boundaries.
+- **Identity:** Middleware refreshes Supabase cookie state (except the OAuth callback, which exchanges its own code), redirects authenticated visitors from sign-in/up, handles permanent old category-name redirects and guards the legacy `/auth/protected` prefix. Add/edit use ProtectedRoute and auth context. RLS and verified server authentication are the actual authorization boundaries.
 - **Visibility:** Recipe RLS allows public rows and privately owned rows, excluding public recipes hidden by the current account. Grouped content, category counts, search and the library inherit these rules. Admins explicitly mark recipes public; featured placement is independent and requires public visibility. Preserve all eight categories and the slug mapping in `lib/constants.ts`.
 - **Queries:** Most recipe pages use `hooks/use-recipes-query.ts` → `lib/database.ts` with Supabase. Home reads visibility-scoped recipe data in the client after authentication resolves. Default freshness is five minutes, garbage collection ten minutes. Identity changes clear query data and shared recipe reads key by account. Removing/restoring recipes evicts inactive entries and refreshes recipe and category data.
 - **Editor:** Required title/category, optional description and recipe notes, single cover photo upload (file picker, camera, drag/drop, clipboard)/preview/removal via shared PhotoUploader and useImageIntake; each input image is limited to 20 MB; camera originals are resized and converted to JPEG where supported, free-text prep/cook/yield, named ingredient and instruction groups. Empty entries are filtered. Store flattened arrays for compatibility alongside grouped rows. Admin controls use the configured admin UUID to publish and optionally feature recipes; members create private recipes. Preserve slug stability and review mutations/errors. No durable editor drafts.

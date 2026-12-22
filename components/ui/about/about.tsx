@@ -1,5 +1,6 @@
 import Image from "next/image";
 import styles from "./about.module.css";
+import { LegalLinks } from "../legal-links/legal-links";
 
 export function About() {
   return (
@@ -51,6 +52,7 @@ export function About() {
           </p>
         </div>
       </section>
+      <LegalLinks />
     </div>
   );
 }

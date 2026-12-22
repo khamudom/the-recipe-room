@@ -1,3 +1,4 @@
+import { LegalLinks } from "@/components/ui/legal-links/legal-links";
 import styles from "./auth.module.css";
 
 export default function AuthLayout({
@@ -8,7 +9,10 @@ export default function AuthLayout({
   return (
     <div className={`book-page ${styles.auth}`}>
       <div className={styles.cover}>
-        <div className="book-sheet">{children}</div>
+        <div className="book-sheet">
+          {children}
+          <LegalLinks />
+        </div>
       </div>
     </div>
   );
