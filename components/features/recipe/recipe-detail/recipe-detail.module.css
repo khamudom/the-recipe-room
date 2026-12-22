@@ -80,14 +80,30 @@
   font-weight: 700;
   font-size: 1.22rem;
 }
+.method {
+  gap: 0;
+  font-family: inherit;
+}
+.method :global(.lumen-tabs__content) {
+  font-size: inherit;
+  line-height: inherit;
+  color: inherit;
+}
 .tabs {
   scroll-margin-top: 1rem;
   display: flex;
+  width: 100%;
   background: var(--raised-paper);
   padding: 0.3rem;
   border-radius: 3rem;
   box-shadow: var(--paper-shadow);
   margin-block: 1rem;
+  gap: 0;
+}
+.tabs :global(.lumen-tabs__indicator) {
+  background: var(--binding);
+  border-radius: 2rem;
+  box-shadow: none;
 }
 .tabs button {
   font: inherit;
@@ -105,9 +121,19 @@
   min-height: 44px;
   border-radius: 2rem;
 }
-.tabs button[aria-selected="true"] {
-  background: var(--binding);
+.tabs :global(.lumen-tabs__trigger):hover:not(:disabled) {
+  color: var(--wine);
+}
+.tabs :global(.lumen-tabs__trigger)[aria-selected="true"],
+.tabs :global(.lumen-tabs__trigger)[aria-selected="true"]:hover:not(:disabled) {
+  background: transparent;
   color: var(--cream);
+  box-shadow: none;
+}
+.tabs :global(.lumen-tabs__trigger):focus-visible {
+  outline: var(--book-focus);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px white;
 }
 .spread h2 {
   font: italic 700 2rem/1.15 var(--book-title);

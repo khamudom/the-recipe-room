@@ -61,7 +61,7 @@ Keep meaningful headings and labels as HTML, not baked into illustration pixels.
 | Recipe editor | Lumen form controls and native grouped fields; visible Servings, Prep Time and Cook Time labels with metadata icons; optional recipe notes below Description |
 | Image intake | Shared PhotoUploader and useImageIntake support file picker, native camera, drag/drop and clipboard (keyboard paste fallback); one cover or multiple analysis images, busy/error states and preview/removal |
 | Recipe import | Photo analyzer plus Instagram and website import panels; shared text-import styles, review notices and source fields in the editor. |
-| Recipe detail | `RecipeFacts`, `RecipeMethod`, tablist and tabpanels, serving controls, checklist, Add to Shopping List, cooking mode, source links, reviews and recipe-level/private notes |
+| Recipe detail | `RecipeFacts`, `RecipeMethod`, Lumen `Tabs`, serving controls, checklist, Add to Shopping List, cooking mode, source links, reviews and recipe-level/private notes |
 | Guest chef access | Lumen Toast styled with raised paper and a separate `milo-signin.webp` portrait; nonmodal, status-announced, no auto sign-in |
 
 Account popover items close on ordinary navigation, outside focus/click and Escape through component behavior; modified link clicks can open elsewhere without closing. About opens separately. Verify focus restoration and keyboard navigation when upgrading Lumen.

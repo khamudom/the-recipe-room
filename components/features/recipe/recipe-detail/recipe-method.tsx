@@ -10,6 +10,12 @@ import {
   Feather,
   Star,
 } from "lucide-react";
+import {
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+} from "@khamudom/lumen-ui-react";
 import { useShoppingAmounts } from "@/hooks/use-shopping-list";
 import { servingBase, scaleIngredient, scaleInstruction, shoppingAmounts } from "@/lib/recipe-scaling";
 import { RecipeFacts } from "./recipe-facts";
@@ -82,14 +88,8 @@ export function RecipeMethod({
     window.history.replaceState(null, "", "#" + id);
   }
 
-  function panel(id: Section) {
-    return {
-      role: "tabpanel",
-      id: "panel-" + id,
-      "aria-labelledby": "tab-" + id,
-      hidden: active !== id,
-      tabIndex: 0,
-    };
+  function isSection(value: string): value is Section {
+    return tabs.some(({ id }) => id === value);
   }
 
   const [progress, setProgress] = useState(initial);
@@ -216,54 +216,59 @@ export function RecipeMethod({
       {shopping.isSuccess && shopping.data > 0 && (
         <p role="status" className={styles.result}>Shopping list amounts updated.</p>
       )}
-      <div
-        ref={tabList}
-        className={styles.tabs}
-        role="tablist"
-        aria-label="Recipe sections"
+      <Tabs
+        className={styles.method}
+        value={active}
+        onValueChange={(value) => {
+          if (isSection(value)) selectTab(value);
+        }}
       >
-        {tabs.map(({ id, label, Icon }, index) => (
-          <button
-            type="button"
-            key={id}
-            id={"tab-" + id}
-            role="tab"
-            aria-selected={active === id}
-            aria-controls={"panel-" + id}
-            tabIndex={active === id ? 0 : -1}
-            onClick={() => selectTab(id)}
-            onKeyDown={(event) => {
-              let next;
-              switch (event.key) {
-                case "ArrowRight":
-                  next = (index + 1) % tabs.length;
-                  break;
-                case "ArrowLeft":
-                  next = (index + tabs.length - 1) % tabs.length;
-                  break;
-                case "Home":
-                  next = 0;
-                  break;
-                case "End":
-                  next = tabs.length - 1;
-                  break;
-                default:
-                  return;
-              }
-              event.preventDefault();
-              selectTab(tabs[next].id);
-              document
-                .getElementById("tab-" + tabs[next].id)
-                ?.focus({ preventScroll: true });
-            }}
-          >
-            <Icon aria-hidden />
-            {label}
-          </button>
-        ))}
-      </div>
-      <div className={styles.spread}>
-        <section {...panel("ingredients")} className="book-panel">
+        <TabsList
+          ref={tabList}
+          className={styles.tabs}
+          aria-label="Recipe sections"
+        >
+          {tabs.map(({ id, label, Icon }, index) => (
+            <TabsTrigger
+              key={id}
+              value={id}
+              id={"tab-" + id}
+              tabIndex={active === id ? 0 : -1}
+              onKeyDown={(event) => {
+                let next;
+                switch (event.key) {
+                  case "ArrowRight":
+                    next = (index + 1) % tabs.length;
+                    break;
+                  case "ArrowLeft":
+                    next = (index + tabs.length - 1) % tabs.length;
+                    break;
+                  case "Home":
+                    next = 0;
+                    break;
+                  case "End":
+                    next = tabs.length - 1;
+                    break;
+                  default:
+                    return;
+                }
+                event.preventDefault();
+                selectTab(tabs[next].id);
+                document
+                  .getElementById("tab-" + tabs[next].id)
+                  ?.focus({ preventScroll: true });
+              }}
+            >
+              <Icon aria-hidden />
+              {label}
+            </TabsTrigger>
+          ))}
+        </TabsList>
+        <TabsContent
+          value="ingredients"
+          className={`${styles.spread} book-panel`}
+          tabIndex={0}
+        >
           <div className={styles.ingredientTitle}>
             <h2>Ingredients</h2>
             {!!total && (
@@ -275,8 +280,12 @@ export function RecipeMethod({
             )}
           </div>
           {total ? checklist : <p>No ingredients listed.</p>}
-        </section>
-        <section {...panel("instructions")} className="book-panel">
+        </TabsContent>
+        <TabsContent
+          value="instructions"
+          className={`${styles.spread} book-panel`}
+          tabIndex={0}
+        >
           <h2>Instructions</h2>
           {!steps.length && <p>No instructions listed.</p>}
           {instructions.map((group, i) => (
@@ -294,22 +303,24 @@ export function RecipeMethod({
               </ol>
             </div>
           ))}
-        </section>
-      </div>
-      {(owner || hasRecipeNotes) && (
-        <div {...panel("notes")}>
-          <section id="notes" className={styles.recipeNotes}>
-            <h2>Recipe Notes</h2>
-            {hasRecipeNotes && (
-              <div className={`book-panel ${styles.sourceNotes}`}>
-                <p>{recipe.notes}</p>
-              </div>
-            )}
-            {owner && <RecipeNotes recipe={recipe} />}
-          </section>
-        </div>
-      )}
-      <div {...panel("reviews")}>{reviews}</div>
+        </TabsContent>
+        {(owner || hasRecipeNotes) && (
+          <TabsContent value="notes" tabIndex={0}>
+            <section id="notes" className={styles.recipeNotes}>
+              <h2>Recipe Notes</h2>
+              {hasRecipeNotes && (
+                <div className={`book-panel ${styles.sourceNotes}`}>
+                  <p>{recipe.notes}</p>
+                </div>
+              )}
+              {owner && <RecipeNotes recipe={recipe} />}
+            </section>
+          </TabsContent>
+        )}
+        <TabsContent value="reviews" tabIndex={0}>
+          {reviews}
+        </TabsContent>
+      </Tabs>
       {cookingTab && (!!steps.length || !!owner) && (
         <div className={styles.start}>
           <Sprig />
