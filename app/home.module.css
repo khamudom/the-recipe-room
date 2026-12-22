@@ -529,8 +529,14 @@
     grid-column: 1/-1;
   }
   .saved {
+    min-width: 0;
+    position: relative;
+  }
+  .saved::before {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 calc(-0.5rem - 0.5px);
     border-left: 1px solid #cb9a56;
-    padding-left: 1rem;
   }
   .personalSpread .heading h2 {
     font-size: 1.01rem;
