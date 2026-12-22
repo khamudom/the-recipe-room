@@ -7,6 +7,12 @@
 .hero > img {
   object-fit: cover;
 }
+.heroBadge {
+  position: absolute;
+  right: 0.85rem;
+  bottom: calc(1.1rem + 0.7rem);
+  z-index: 1;
+}
 .page {
   padding: 1.25rem var(--book-gutter);
   position: relative;

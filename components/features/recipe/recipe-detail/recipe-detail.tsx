@@ -40,6 +40,8 @@ export function RecipeDetail({
   const reviews = useRecipeReviews(recipe);
   const instagramUrl = normalizeInstagramUrl(recipe.instagramUrl);
   const websiteUrl = normalizeRecipeWebsiteUrl(recipe.sourceUrl);
+  const personal = isPersonalRecipe(recipe, owner);
+  const showPublicBadge = !!recipe.isPublic && !personal;
   return (
     <div className="book-page">
       <article className="book-width" key={recipe.id}>
@@ -53,6 +55,11 @@ export function RecipeDetail({
               sizes="(max-width: 900px) 100vw, 1088px"
               priority
             />
+            {showPublicBadge && (
+              <span className={`${styles.ownership} ${styles.heroBadge}`}>
+                <Globe size={15} aria-hidden="true" /> Public Recipe
+              </span>
+            )}
           </div>
         )}
         <div className={styles.page}>
@@ -62,9 +69,9 @@ export function RecipeDetail({
           )}
           <div className={reviewStyles.meta}>
             <span>{recipe.category}</span>
-            {isPersonalRecipe(recipe, owner) ? (
+            {personal ? (
               <span className={styles.ownership}><User size={15} aria-hidden="true" /> My Recipe · Private</span>
-            ) : recipe.isPublic ? (
+            ) : showPublicBadge && !recipe.image ? (
               <span className={styles.ownership}><Globe size={15} aria-hidden="true" /> Public Recipe</span>
             ) : null}
             <RatingLink reviews={reviews} />
