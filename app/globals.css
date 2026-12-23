@@ -227,7 +227,7 @@
 html,
 body {
   max-width: 100vw;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 /* Opt out of browser dark-mode recoloring (Edge on iPad applies it to the page). */
@@ -336,9 +336,9 @@ main {
     -webkit-overflow-scrolling: touch;
   }
 
-  /* Prevent horizontal scroll during transitions */
+  /* Prevent horizontal overflow without creating a nested scroll container. */
   main {
-    overflow-x: hidden;
+    overflow-x: clip;
   }
 
   /* Touch optimizations for interactive elements */
