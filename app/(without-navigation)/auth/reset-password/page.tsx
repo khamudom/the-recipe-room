@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import {
   Alert,
   AlertDescription,
@@ -12,6 +13,7 @@ import { supabase } from "../../../../lib/supabase";
 import styles from "../auth.module.css";
 
 export default function ResetPasswordPage() {
+  const t = useTranslations("Auth");
   const router = useRouter();
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -28,13 +30,13 @@ export default function ResetPasswordPage() {
     setMessage(null);
 
     if (password !== confirmPassword) {
-      setError("Passwords do not match");
+      setError(t("passwordMismatch"));
       setLoading(false);
       return;
     }
 
     if (password.length < 6) {
-      setError("Password must be at least 6 characters long");
+      setError(t("passwordMinimum"));
       setLoading(false);
       return;
     }
@@ -46,13 +48,13 @@ export default function ResetPasswordPage() {
 
       if (error) throw error;
 
-      setMessage("Password updated successfully! Redirecting to sign in...");
+      setMessage(t("passwordUpdated"));
       setTimeout(() => {
         router.push("/auth/signin");
       }, 2000);
     } catch (error: unknown) {
       if (error instanceof Error) setError(error.message);
-      else setError("An unknown error occurred.");
+      else setError(t("unknownError"));
     } finally {
       setLoading(false);
     }
@@ -61,14 +63,14 @@ export default function ResetPasswordPage() {
   return (
     <div>
       <div className={styles.content}>
-        <h1 className={`${styles.header} auth-header`}>Set New Password</h1>
-        <p className={styles.subtitle}>Enter your new password below</p>
+        <h1 className={`${styles.header} auth-header`}>{t("setNewPassword")}</h1>
+        <p className={styles.subtitle}>{t("newPasswordSubtitle")}</p>
 
         <form onSubmit={handleSubmit} className={styles.form}>
           <div className={styles.field}>
             <Input
               id="password"
-              label="New Password"
+              label={t("newPassword")}
               type={showPassword ? "text" : "password"}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
@@ -81,16 +83,16 @@ export default function ResetPasswordPage() {
               type="button"
               className={styles.eyeButton}
               onClick={() => setShowPassword(!showPassword)}
-              aria-label={showPassword ? "Hide password" : "Show password"}
+              aria-label={showPassword ? t("hidePassword") : t("showPassword")}
             >
-              {showPassword ? "Hide" : "Show"}
+              {showPassword ? t("hide") : t("show")}
             </button>
           </div>
 
           <div className={styles.field}>
             <Input
               id="confirmPassword"
-              label="Confirm New Password"
+              label={t("confirmNewPassword")}
               type={showConfirmPassword ? "text" : "password"}
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
@@ -104,10 +106,10 @@ export default function ResetPasswordPage() {
               className={styles.eyeButton}
               onClick={() => setShowConfirmPassword(!showConfirmPassword)}
               aria-label={
-                showConfirmPassword ? "Hide password" : "Show password"
+                showConfirmPassword ? t("hidePassword") : t("showPassword")
               }
             >
-              {showConfirmPassword ? "Hide" : "Show"}
+              {showConfirmPassword ? t("hide") : t("show")}
             </button>
           </div>
 
@@ -128,7 +130,7 @@ export default function ResetPasswordPage() {
             fullWidth
             className={styles.button}
           >
-            {loading ? "Updating..." : "Update Password"}
+            {loading ? t("updating") : t("updatePassword")}
           </Button>
         </form>
 
@@ -139,7 +141,7 @@ export default function ResetPasswordPage() {
             className={styles.linkButton}
             onClick={() => router.push("/auth/signin")}
           >
-            Back to sign in
+            {t("backToSignIn")}
           </Button>
         </div>
       </div>

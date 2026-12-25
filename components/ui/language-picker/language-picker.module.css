@@ -1,0 +1,38 @@
+.picker {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  width: 100%;
+  min-height: 44px;
+  gap: 0.7rem;
+  padding: 0.45rem 0.45rem 0.45rem 0.8rem;
+  color: var(--wine-deep);
+  font: 600 1.1rem/1.2 var(--book-text);
+}
+
+.picker svg {
+  flex-shrink: 0;
+  color: var(--wine);
+}
+
+.picker select {
+  min-width: 6.4rem;
+  min-height: 36px;
+  padding: 0.3rem 1.7rem 0.3rem 0.55rem;
+  border: 1px solid #a06b3e;
+  border-radius: 0.65rem;
+  color: var(--wine-deep);
+  background-color: #fffcf6;
+  font: 600 1rem/1.2 var(--book-text);
+  cursor: pointer;
+}
+
+.picker select:focus-visible {
+  outline: 2px solid var(--wine);
+  outline-offset: 1px;
+}
+
+.picker select:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}

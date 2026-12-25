@@ -2,28 +2,14 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { AuthForm } from "@/components/features/auth/auth-form/auth-form";
 import styles from "../auth.module.css";
 
 type AuthMode = "signin" | "signup" | "forgot-password";
 
-// Constants for better maintainability and performance
-const AUTH_CONTENT = {
-  signup: {
-    title: "Join The Recipe Room",
-    subtitle: "Create a personal cookbook for your favorite recipes",
-  },
-  "forgot-password": {
-    title: "Reset Your Password",
-    subtitle: "Enter your email to receive a password reset link",
-  },
-  signin: {
-    title: "Welcome Back",
-    subtitle: "Sign in to create and access your recipes",
-  },
-} as const;
-
 export function SignInContent({ initialError }: { initialError?: string }) {
+  const t = useTranslations("Auth");
   const router = useRouter();
   const [mode, setMode] = useState<AuthMode>("signin");
 
@@ -35,7 +21,20 @@ export function SignInContent({ initialError }: { initialError?: string }) {
     setMode(newMode);
   };
 
-  const currentContent = AUTH_CONTENT[mode];
+  const currentContent = {
+    signup: {
+      title: t("joinTitle"),
+      subtitle: t("joinSubtitle"),
+    },
+    "forgot-password": {
+      title: t("resetTitle"),
+      subtitle: t("resetSubtitle"),
+    },
+    signin: {
+      title: t("welcomeBackTitle"),
+      subtitle: t("welcomeBackSubtitle"),
+    },
+  }[mode];
 
   return (
     <div>

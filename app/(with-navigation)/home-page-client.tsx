@@ -4,6 +4,7 @@ import { LoadingSpinner } from "@/components/ui/loading-spinner/loading-spinner"
 import { LoadingSkeleton } from "@/components/ui/loading-skeleton/loading-skeleton";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import Form from "next/form";
 import Image from "next/image";
 import Link from "next/link";
@@ -45,12 +46,13 @@ function KitchenHeader({
   greeting: string;
   member: boolean;
 }) {
+  const t = useTranslations("Home");
   return (
     <header className={styles.kitchen}>
       <div className={styles.scene}>
         <Image
           src="/assets/cookbook/kitchen.webp"
-          alt="Chef Milo welcomes you into the kitchen with his recipe book"
+          alt={t("heroAlt")}
           fill
           priority
           sizes="(min-width: 900px) 70vw, 100vw"
@@ -66,8 +68,8 @@ function KitchenHeader({
         <strong>{greeting}</strong>
         <p>
           {member
-            ? "What shall we cook together today?"
-            : "Your personal cookbook for the recipes you love."}
+            ? t("memberPrompt")
+            : t("guestPrompt")}
         </p>
         <Sprig />
       </div>
@@ -75,13 +77,13 @@ function KitchenHeader({
         <Search aria-hidden="true" />
         <input
           name="q"
-          aria-label="Search recipes, categories or ingredients"
-          placeholder="Search recipes, ingredients…"
+          aria-label={t("searchLabel")}
+          placeholder={t("searchPlaceholder")}
           type="search"
           required
           pattern={String.raw`.*\S.*`}
         />
-        <button aria-label="Search" type="submit">
+        <button aria-label={t("search")} type="submit">
           <ArrowRight aria-hidden="true" />
         </button>
       </Form>
@@ -90,6 +92,7 @@ function KitchenHeader({
 }
 
 function Home() {
+  const t = useTranslations("Home");
   const { user, loading } = useAuth();
   const [panel, setPanel] = useState<"recent" | "featured" | null>(null);
   const { data: organizer } = useOrganizer();
@@ -111,25 +114,25 @@ function Home() {
   const name = user?.user_metadata?.full_name ?? user?.user_metadata?.name;
   const first = typeof name === "string" ? name.trim().split(/\s+/)[0] : "";
   const greeting = !user
-    ? "Welcome, friend!"
+    ? t("welcomeFriend")
     : first && first.length <= 12
-      ? `Welcome, ${first}!`
-      : "Welcome back!";
+      ? t("welcomeName", { name: first })
+      : t("welcomeBack");
   // Prefetching /auth/signin while cookies still identify a member caches the
   // middleware redirect home, so wait until the session is known.
   const add = user || loading ? "/add" : "/auth/signin";
   const router = useRouter();
   const openRecent = () =>
     user ? router.push("/my-recipes") : setPanel("recent");
-  const library = user ? "My Recipes" : "Recipes";
+  const library = user ? t("myRecipes") : t("recipes");
   const total =
-    count == null ? "Browse" : `${count} recipe${count === 1 ? "" : "s"}`;
+    count == null ? t("browse") : t("recipeCount", { count });
 
   return (
     <div className={styles.home} id="home">
       <KitchenHeader greeting={greeting} member={Boolean(user)} />
       <div className={styles.pages}>
-        <nav className={styles.shortcuts} aria-label="Quick access">
+        <nav className={styles.shortcuts} aria-label={t("quickAccess")}>
           <button onClick={openRecent}>
             <BookOpenText aria-hidden="true" />
             {library}
@@ -139,20 +142,18 @@ function Home() {
             <>
               <Link href="/favorites">
                 <Heart aria-hidden />
-                Favorites
+                {t("favorites")}
                 <small>
-                  {organizer.favorites.length}{" "}
-                  {organizer.favorites.length === 1 ? "recipe" : "recipes"}
+                  {t("recipeCount", { count: organizer.favorites.length })}
                 </small>
               </Link>
               <Link href="/collections">
                 <Layers aria-hidden />
-                Collections
+                {t("collections")}
                 <small>
-                  {organizer.collections.length}{" "}
-                  {organizer.collections.length === 1
-                    ? "collection"
-                    : "collections"}
+                  {t("collectionCount", {
+                    count: organizer.collections.length,
+                  })}
                 </small>
               </Link>
             </>
@@ -161,33 +162,32 @@ function Home() {
               {" "}
               <button onClick={() => setPanel("featured")}>
                 <ChefHat aria-hidden="true" />
-                Featured<small>Chef’s picks</small>
+                {t("featured")}<small>{t("chefPicks")}</small>
               </button>
               <a href="#categories">
                 <Layers aria-hidden="true" />
-                Categories<small>{CATEGORIES.length} chapters</small>
+                {t("categories")}<small>{t("chapterCount", { count: CATEGORIES.length })}</small>
               </a>
             </>
           )}{" "}
           {cooked ? (
             <Link href="/history">
               <Clock3 aria-hidden />
-              Recently Cooked
+              {t("recentlyCooked")}
               <small>
-                {cooked.ids.length}{" "}
-                {cooked.ids.length === 1 ? "recipe" : "recipes"}
+                {t("recipeCount", { count: cooked.ids.length })}
               </small>
             </Link>
           ) : (
             <a href="#recent">
               <Clock3 aria-hidden="true" />
-              Recent<small>Latest recipes</small>
+              {t("recent")}<small>{t("latestRecipes")}</small>
             </a>
           )}
         </nav>
         <div className={organizer ? styles.personalSpread : styles.spread}>
           {owner && (spotlight.isPending || owned.isPending) ? (
-            <LoadingSkeleton variant="story" label="Opening the cookbook…" />
+              <LoadingSkeleton variant="story" label={t("openingCookbook")} />
           ) : cover || (!featured.isPending && !shelf.isPending) ? (
             owner && personal && cover ? (
               <CookbookSpotlight
@@ -204,22 +204,22 @@ function Home() {
               <CoverStory recipe={cover} personal={personal} add={add} />
             )
           ) : (
-            <LoadingSkeleton variant="story" label="Opening the cookbook…" />
+            <LoadingSkeleton variant="story" label={t("openingCookbook")} />
           )}
           <section id="recent" className={styles.recent}>
             <div className={styles.heading}>
-              <h2>Recently Added</h2>
+              <h2>{t("recentlyAdded")}</h2>
               {!!recent.length && (
                 <button onClick={openRecent}>
-                  See All <ArrowRight size={18} aria-hidden="true" />
+                  {t("seeAll")} <ArrowRight size={18} aria-hidden="true" />
                 </button>
               )}
             </div>
             {shelf.isPending ? (
-              <LoadingSkeleton variant="shelf" label="Loading recipes…" />
+              <LoadingSkeleton variant="shelf" label={t("loadingRecipes")} />
             ) : shelf.isError && !recent.length ? (
               <button onClick={() => shelf.refetch()}>
-                Couldn’t load recipes. Try again
+                {t("loadError")}
               </button>
             ) : recent.length ? (
               <RecipeShelf
@@ -227,22 +227,22 @@ function Home() {
               />
             ) : (
               <Link href={add}>
-                Start your cookbook with a recipe you love.
+                {t("startCookbook")}
               </Link>
             )}
           </section>
           {organizer && (
             <section className={styles.saved}>
               <div className={styles.heading}>
-                <h2>Favorites</h2>
+                <h2>{t("favorites")}</h2>
                 <Link href="/favorites">
-                  See All <ArrowRight size={18} aria-hidden />
+                  {t("seeAll")} <ArrowRight size={18} aria-hidden />
                 </Link>
               </div>
               {organizer.favorites.length ? (
                 <RecipeShelf pair recipes={organizer.favorites.slice(0, 2)} />
               ) : (
-                <p>Tap a heart to save your favorite recipes here.</p>
+                <p>{t("emptyFavorites")}</p>
               )}
             </section>
           )}
@@ -251,9 +251,9 @@ function Home() {
         {picks.length > 0 && (
           <section>
             <div className={styles.heading}>
-              <h2>Featured Recipes</h2>
+              <h2>{t("featuredRecipes")}</h2>
               <button onClick={() => setPanel("featured")}>
-                See All <ArrowRight size={18} aria-hidden="true" />
+                {t("seeAll")} <ArrowRight size={18} aria-hidden="true" />
               </button>
             </div>
             <RecipeShelf carousel recipes={picks} />
@@ -261,7 +261,7 @@ function Home() {
         )}
         {featured.isError && (
           <button onClick={() => featured.refetch()}>
-            Couldn’t load featured recipes. Try again
+            {t("loadFeaturedError")}
           </button>
         )}
       </div>
@@ -270,35 +270,35 @@ function Home() {
         onOpenChange={(open) => {
           if (!open) setPanel(null);
         }}
-        heading={panel === "featured" ? "Featured Recipes" : library}
+        heading={panel === "featured" ? t("featuredRecipes") : library}
         className={styles.dialog}
       >
         {panel && (
           <div className={styles.list}>
             {currentPanel.isPending ? (
-              <LoadingSkeleton variant="shelf" label="Loading recipes…" />
+              <LoadingSkeleton variant="shelf" label={t("loadingRecipes")} />
             ) : (
               <RecipeShelf recipes={panel === "featured" ? picks : recent} />
             )}
             {currentPanel.isError ? (
-              <button onClick={() => currentPanel.refetch()}>Try again</button>
+              <button onClick={() => currentPanel.refetch()}>{t("tryAgain")}</button>
             ) : panel === "recent" && shelf.hasNextPage ? (
               <button
                 disabled={shelf.isFetchingNextPage}
                 onClick={() => shelf.fetchNextPage()}
               >
                 {shelf.isFetchingNextPage ? (
-                  <LoadingSpinner size="small" centered={false} label="Loading more recipes…" />
+                  <LoadingSpinner size="small" centered={false} label={t("loadingMore")} />
                 ) : (
-                  "More recipes"
+                  t("moreRecipes")
                 )}
               </button>
             ) : null}
             {panel === "recent" && count === 0 && (
-              <Link href={add}>Add your first recipe</Link>
+              <Link href={add}>{t("addFirstRecipe")}</Link>
             )}
             {panel === "featured" && featured.isSuccess && !picks.length && (
-              <p>No featured recipes yet.</p>
+              <p>{t("noFeatured")}</p>
             )}
           </div>
         )}

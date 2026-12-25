@@ -2,6 +2,7 @@ import { FavoriteButton } from "./organizer-controls";
 import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { ArrowRight, User } from "lucide-react";
 import { Sprig } from "./masthead";
 import { useAuth } from "@/lib/auth-context";
@@ -42,6 +43,7 @@ export function CoverStory({
   personal: boolean;
   add: string;
 }) {
+  const t = useTranslations("RecipeShelf");
   return (
     <Link
       className={styles.story}
@@ -58,14 +60,14 @@ export function CoverStory({
         <span>
           {recipe
             ? personal
-              ? "From your cookbook"
-              : "Tonight’s inspiration"
-            : "Your cookbook"}
+              ? t("fromYourCookbook")
+              : t("tonightsInspiration")
+            : t("yourCookbook")}
         </span>
-        <h2>{recipe?.title ?? "Every dish has a story"}</h2>
+        <h2>{recipe?.title ?? t("emptyTitle")}</h2>
         {recipe?.description && <p>{recipe.description}</p>}
         <strong>
-          {recipe ? "View Recipe" : "Add a Recipe"}{" "}
+          {recipe ? t("viewRecipe") : t("addRecipe")}{" "}
           <ArrowRight aria-hidden="true" size={18} />
         </strong>
       </div>
@@ -87,6 +89,7 @@ export function RecipeShelf({
   view?: "grid" | "list";
   onRemove?: (id: string) => void;
 }) {
+  const t = useTranslations("RecipeShelf");
   const { user } = useAuth();
   return (
     <div
@@ -109,7 +112,7 @@ export function RecipeShelf({
             </div>
             <span>{recipe.title}</span>
             {isPersonalRecipe(recipe, user?.id) && (
-              <span className={styles.ownership}><User size={14} aria-hidden="true" /> My Recipe</span>
+              <span className={styles.ownership}><User size={14} aria-hidden="true" /> {t("myRecipe")}</span>
             )}
           </Link>
           <FavoriteButton compact recipe={recipe} />
@@ -117,10 +120,10 @@ export function RecipeShelf({
             <button
               type="button"
               className={styles.remove}
-              aria-label={"Remove " + recipe.title + " from Recently Viewed"}
+              aria-label={t("removeRecent", { title: recipe.title })}
               onClick={() => onRemove(recipe.id)}
             >
-              Remove
+              {t("remove")}
             </button>
           )}
         </div>

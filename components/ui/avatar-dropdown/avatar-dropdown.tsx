@@ -3,6 +3,7 @@
 import { useRef, useState, type MouseEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import {
   Avatar,
   AvatarFallback,
@@ -27,6 +28,7 @@ import type { User } from "@supabase/supabase-js";
 import { useAuth } from "../../../lib/auth-context";
 import { isRecipeAdministrator } from "@/lib/admin-access";
 import { About } from "../about/about";
+import { LanguagePicker } from "../language-picker/language-picker";
 import styles from "./avatar-dropdown.module.css";
 
 function firstLetter(value: unknown): string | null {
@@ -46,6 +48,7 @@ function getUserInitials(user: User): string {
 }
 
 export function AvatarDropdown() {
+  const t = useTranslations("Account");
   const { user, loading, signOut } = useAuth();
   const router = useRouter();
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -102,7 +105,7 @@ export function AvatarDropdown() {
       >
         <PopoverTrigger
           ref={triggerRef}
-          aria-label="User menu"
+          aria-label={t("userMenu")}
           className={styles.avatarButton}
         >
           <Avatar size="md" className={styles.avatar} aria-hidden="true">
@@ -123,38 +126,39 @@ export function AvatarDropdown() {
               </div>
               {!loading && isRecipeAdministrator(user) && (
                 <Link href="/admin" className={styles.popoverItem} onClick={closeForNavigation}>
-                  <ShieldCheck size={19} aria-hidden="true" /> Admin
+                  <ShieldCheck size={19} aria-hidden="true" /> {t("admin")}
                 </Link>
               )}
               <Link href="/profile" className={styles.popoverItem} onClick={closeForNavigation}>
-                <UserIcon size={19} aria-hidden /> Profile
+                <UserIcon size={19} aria-hidden /> {t("profile")}
               </Link>
               <Link href="/journal" className={styles.popoverItem} onClick={closeForNavigation}>
-                <BookOpen size={19} aria-hidden /> Recipe Journal
+                <BookOpen size={19} aria-hidden /> {t("recipeJournal")}
               </Link>
               <Link href="/recently-viewed" className={styles.popoverItem} onClick={closeForNavigation}>
-                <Clock size={19} aria-hidden /> Recently Viewed
+                <Clock size={19} aria-hidden /> {t("recentlyViewed")}
               </Link>
             </>
           )}
           <Link href="/shopping-list" className={styles.popoverItem} onClick={closeForNavigation}>
-            <ShoppingBasket size={19} aria-hidden /> Shopping List
+            <ShoppingBasket size={19} aria-hidden /> {t("shoppingList")}
           </Link>
           <button type="button" className={styles.popoverItem} onClick={handleAbout}>
-            <Info size={19} aria-hidden /> About
+            <Info size={19} aria-hidden /> {t("about")}
           </button>
+          <LanguagePicker />
           <Separator />
           {loading ? null : user ? (
             <button type="button" className={styles.popoverItem} onClick={handleSignOut}>
-              <LogOut size={19} aria-hidden /> Sign Out
+              <LogOut size={19} aria-hidden /> {t("signOut")}
             </button>
           ) : (
             <>
               <Link href="/auth/signin" className={styles.popoverItem} onClick={closeForNavigation}>
-                <LogIn size={19} aria-hidden /> Sign In
+                <LogIn size={19} aria-hidden /> {t("signIn")}
               </Link>
               <Link href="/auth/signup" className={styles.popoverItem} onClick={closeForNavigation}>
-                <UserPlus size={19} aria-hidden /> Sign Up
+                <UserPlus size={19} aria-hidden /> {t("signUp")}
               </Link>
             </>
           )}
@@ -164,7 +168,7 @@ export function AvatarDropdown() {
       <Dialog
         open={isAboutModalOpen}
         onOpenChange={setIsAboutModalOpen}
-        heading="About The Recipe Room"
+        heading={t("aboutHeading")}
         className={styles.aboutDialog}
         returnFocusRef={triggerRef}
       >

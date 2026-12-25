@@ -2,6 +2,7 @@
 
 import { useCallback } from "react";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { CATEGORIES, CATEGORY_ICONS, CATEGORY_SLUGS } from "@/lib/constants";
 import {
   HandPlatter,
@@ -34,8 +35,9 @@ interface CategoriesSectionProps {
 }
 
 export function CategoriesSection({
-  title = "Categories",
+  title,
 }: CategoriesSectionProps) {
+  const t = useTranslations("Categories");
   const queryClient = useQueryClient();
   const { owner, ready } = useRecipeScope();
   const { data: categoryCounts = {}, isLoading, isError } = useCategoryCounts();
@@ -59,7 +61,9 @@ export function CategoriesSection({
 
   return (
     <section id="categories" className={styles.categoriesSection}>
-      <h2 className={`${styles.sectionTitle} section-header`}>{title}</h2>
+      <h2 className={`${styles.sectionTitle} section-header`}>
+        {title ?? t("title")}
+      </h2>
 
       <div className={styles.categoriesGrid}>
         {CATEGORIES.map((category) => {
@@ -69,6 +73,7 @@ export function CategoriesSection({
             ];
           const count = categoryCounts[category] || 0;
           const slug = CATEGORY_SLUGS[category as keyof typeof CATEGORY_SLUGS];
+          const translatedCategory = t(`names.${category}`);
 
           return (
             <Link
@@ -77,19 +82,19 @@ export function CategoriesSection({
               onMouseEnter={() => handleCategoryHover(category)}
               onFocus={() => handleCategoryHover(category)}
               className={`${styles.categoryCard} category-card`}
-              aria-label={`View ${category} recipes`}
+              aria-label={t("viewRecipes", { category: translatedCategory })}
             >
               <IconComponent
                 aria-hidden="true"
                 className={styles.categoryIcon}
               />
-              <span className={styles.categoryTitle}>{category}</span>
+              <span className={styles.categoryTitle}>{translatedCategory}</span>
               <span className={`${styles.categoryCount} card-meta`}>
                 {isError
                   ? ""
                   : isLoading
                     ? "..."
-                    : `${count} ${count === 1 ? "recipe" : "recipes"}`}
+                    : t("recipeCount", { count })}
               </span>
             </Link>
           );

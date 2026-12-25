@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { useTranslations } from "next-intl";
 import styles from "./masthead.module.css";
 
 export function Sprig() {
@@ -16,7 +17,9 @@ export function Sprig() {
 }
 
 export function Masthead({ compact = false }: { compact?: boolean }) {
+  const t = useTranslations("Masthead");
   const Title = compact ? "div" : "h1";
+  const [firstLine, secondLine] = t("tagline").split("\n");
   return (
     <div className={styles.brand}>
       <Title className={styles.name}>
@@ -31,8 +34,8 @@ export function Masthead({ compact = false }: { compact?: boolean }) {
       </Title>
       {!compact && (
         <p>
-          Every recipe has a story
-          <br /> worth keeping.
+          {firstLine}
+          <br /> {secondLine}
         </p>
       )}
     </div>
