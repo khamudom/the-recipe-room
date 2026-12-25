@@ -203,7 +203,7 @@
   scroll-margin-top: 1rem;
 }
 .pages > section {
-  margin: 1rem 0 2rem;
+  margin: 2rem 0;
 }
 .home .dialog,
 .dialog:global(.lumen-dialog) {
