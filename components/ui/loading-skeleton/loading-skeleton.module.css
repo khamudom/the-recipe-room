@@ -1,88 +1,328 @@
-.skeletonGrid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 1.5rem;
-}
-
-@media (min-width: 768px) {
-  .skeletonGrid {
-    grid-template-columns: repeat(2, 1fr);
-  }
-}
-
-@media (min-width: 1024px) {
-  .skeletonGrid {
-    grid-template-columns: repeat(3, 1fr);
-  }
-}
-
-.skeleton {
-  background: #fefcf3;
-  border: 2px solid var(--foil);
-  border-radius: var(--radius-large);
-  overflow: hidden;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-}
-
-.imageSkeleton {
-  height: 200px;
-  background: linear-gradient(90deg, var(--cream) 25%, var(--paper) 50%, var(--cream) 75%);
-  background-size: 200% 100%;
-  animation: shimmer 1.5s infinite;
-}
-
-.contentSkeleton {
-  padding: 1rem;
-}
-
-.titleSkeleton {
-  height: 1.5rem;
-  background: linear-gradient(90deg, var(--cream) 25%, var(--paper) 50%, var(--cream) 75%);
-  background-size: 200% 100%;
-  animation: shimmer 1.5s infinite;
-  border-radius: var(--radius-small);
-  margin-bottom: 0.5rem;
-  width: 80%;
-}
-
-.descriptionSkeleton {
-  height: 1rem;
-  background: linear-gradient(90deg, var(--cream) 25%, var(--paper) 50%, var(--cream) 75%);
-  background-size: 200% 100%;
-  animation: shimmer 1.5s infinite;
-  border-radius: var(--radius-small);
-  margin-bottom: 1rem;
+.region {
   width: 100%;
 }
 
-.metaSkeleton {
+.bone:global(.lumen-skeleton) {
+  display: block;
+  background: #d7b98a;
+  border-radius: calc(var(--book-radius) * 0.45);
+}
+
+.story {
   display: flex;
-  gap: 1rem;
+  align-items: center;
+  min-height: clamp(9rem, 32vw, 16rem);
+  padding: 4% 0 4% 5%;
+  border-radius: var(--book-radius);
+  background: var(--binding);
+  box-shadow: var(--paper-shadow);
 }
 
-.metaItemSkeleton {
+.storyCopy {
+  display: grid;
+  gap: 0.55rem;
+  width: min(55%, 22rem);
+}
+
+.storyKicker:global(.lumen-skeleton) {
+  width: 42%;
+  height: 0.7rem;
+  background: #c9a36a;
+}
+
+.storyTitle:global(.lumen-skeleton) {
+  width: 88%;
+  height: clamp(1.5rem, 5vw, 2.3rem);
+  background: #f0d7a8;
+}
+
+.storyLine:global(.lumen-skeleton) {
+  width: 70%;
   height: 1rem;
-  background: linear-gradient(90deg, var(--cream) 25%, var(--paper) 50%, var(--cream) 75%);
-  background-size: 200% 100%;
-  animation: shimmer 1.5s infinite;
-  border-radius: var(--radius-small);
-  width: 4rem;
+  background: #c9a36a;
 }
 
-.categorySkeleton {
-  height: 100px;
-  background: linear-gradient(90deg, var(--cream) 25%, var(--paper) 50%, var(--cream) 75%);
-  background-size: 200% 100%;
-  animation: shimmer 1.5s infinite;
-  border-radius: var(--radius-small);
-  margin: 1rem;
+.storyAction:global(.lumen-skeleton) {
+  width: 7.5rem;
+  height: 2rem;
+  margin-top: 0.35rem;
+  border-radius: 2em;
+  background: var(--raised-paper);
 }
 
-@keyframes shimmer {
-  0% {
-    background-position: -200% 0;
+.shelf,
+.library {
+  display: grid;
+  gap: var(--book-gap);
+}
+
+.shelf {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.library[data-view="grid"] {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 12rem), 1fr));
+}
+
+.library[data-view="list"] {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.6rem;
+}
+
+.shelfCard {
+  overflow: hidden;
+  background: var(--raised-paper);
+  box-shadow: var(--paper-shadow);
+  border-radius: calc(var(--book-radius) * 0.77);
+}
+
+.shelfPhoto:global(.lumen-skeleton) {
+  width: 100%;
+  aspect-ratio: 1.32;
+  border-radius: 0;
+}
+
+.shelfTitle {
+  width: 68%;
+  height: 0.95rem;
+  margin: 0.7rem auto 0.85rem;
+}
+
+.library[data-view="list"] .shelfCard {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 4.5rem;
+  padding-right: 0.75rem;
+}
+
+.library[data-view="list"] .shelfPhoto {
+  flex: 0 0 clamp(4.5rem, 12vw, 7rem);
+  width: auto;
+  aspect-ratio: auto;
+  align-self: stretch;
+  min-height: 4.5rem;
+}
+
+.library[data-view="list"] .shelfTitle {
+  width: min(16rem, 55%);
+  margin: 0;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(17rem, 100%), 1fr));
+  gap: 1.3rem;
+  margin-top: 1.6rem;
+}
+
+.recipeCard {
+  overflow: hidden;
+  background: var(--raised-paper);
+  box-shadow: var(--paper-shadow);
+  border-radius: var(--book-radius);
+}
+
+.recipePhoto:global(.lumen-skeleton) {
+  width: 100%;
+  aspect-ratio: 1.55;
+  border-radius: 0;
+}
+
+.recipeBody {
+  display: grid;
+  gap: 0.55rem;
+  padding: 1rem;
+}
+
+.recipeTitle {
+  width: 78%;
+  height: 1.35rem;
+}
+
+.recipeLine {
+  width: 100%;
+  height: 0.95rem;
+}
+
+.recipeMeta {
+  width: 46%;
+  height: 0.85rem;
+  margin-top: 0.35rem;
+}
+
+.detailHero:global(.lumen-skeleton) {
+  width: 100%;
+  height: clamp(14rem, 55vw, 25rem);
+  border-radius: 0;
+}
+
+.detailBody {
+  display: grid;
+  gap: 0.85rem;
+  padding: 1.25rem var(--book-gutter);
+  background: var(--page-texture);
+  border-top: 2px solid var(--foil);
+}
+
+.detailHero + .detailBody {
+  margin-top: -1.1rem;
+  border-radius: 58% 25% 0 0 / 1.5rem 1rem 0 0;
+}
+
+.detailTitle {
+  width: min(22rem, 78%);
+  height: clamp(2.1rem, 6vw, 3.4rem);
+}
+
+.detailMeta {
+  width: 9rem;
+  height: 1rem;
+}
+
+.detailLine,
+.detailLineShort {
+  height: 1.15rem;
+}
+
+.detailLine {
+  width: min(42rem, 100%);
+}
+
+.detailLineShort {
+  width: min(28rem, 72%);
+}
+
+.detailFacts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+  padding-block: 0.6rem;
+  border-block: 1px solid #bd874050;
+}
+
+.detailFact {
+  height: 2.4rem;
+}
+
+.detailBlock {
+  width: 100%;
+  height: 7.5rem;
+}
+
+.rows,
+.admin,
+.covers {
+  display: grid;
+  gap: var(--book-gap);
+}
+
+.covers {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+}
+
+.row,
+.adminItem,
+.cover {
+  background: var(--raised-paper);
+  box-shadow: var(--paper-shadow);
+}
+
+.row,
+.adminItem {
+  display: grid;
+  grid-template-columns: 5.2rem minmax(0, 1fr);
+  gap: 1rem;
+  align-items: center;
+  padding: 1rem;
+  border-radius: 1rem;
+}
+
+.adminItem {
+  grid-template-columns: 6rem minmax(0, 1fr);
+  border: 1px solid var(--foil);
+  border-radius: var(--book-radius);
+  padding: 0.75rem;
+}
+
+.rowPhoto,
+.adminPhoto {
+  width: 100%;
+  aspect-ratio: 1.3;
+}
+
+.adminPhoto {
+  aspect-ratio: 1;
+}
+
+.rowCopy {
+  display: grid;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.rowTitle {
+  width: min(16rem, 72%);
+  height: 1.2rem;
+}
+
+.rowLine {
+  width: min(24rem, 92%);
+  height: 0.9rem;
+}
+
+.cover {
+  padding: 0.55rem 0.55rem 1rem;
+  border: 1px solid white;
+  border-radius: var(--book-radius);
+}
+
+.coverArt {
+  width: 100%;
+  height: clamp(9rem, 18vw, 13rem);
+  border-radius: calc(var(--book-radius) - 6px);
+}
+
+.coverTitle {
+  width: 70%;
+  height: 1.4rem;
+  margin: 0.7rem 0.5rem 0;
+}
+
+.coverMeta {
+  width: 40%;
+  height: 0.9rem;
+  margin: 0.45rem 0.5rem 0;
+}
+
+@media (max-width: 520px) {
+  .library[data-view="grid"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  100% {
-    background-position: 200% 0;
+}
+
+@media (max-width: 480px) {
+  .shelfPhoto:global(.lumen-skeleton) {
+    aspect-ratio: 1.24;
+  }
+
+  .storyLine:global(.lumen-skeleton) {
+    display: none;
+  }
+}
+
+@media (min-width: 700px) and (max-width: 899px) {
+  .story {
+    min-height: 13rem;
+  }
+
+  .shelfPhoto:global(.lumen-skeleton) {
+    aspect-ratio: 1;
+  }
+}
+
+@media (max-width: 720px) {
+  .adminItem {
+    grid-template-columns: 5rem minmax(0, 1fr);
   }
 }

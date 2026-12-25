@@ -44,7 +44,7 @@ export default function CategoryPage() {
 
   const {
     data: recipes = [],
-    isLoading,
+    isPending,
     error,
     isSuccess,
   } = useRecipesByCategoryWithUser(category || "");
@@ -62,7 +62,7 @@ export default function CategoryPage() {
       return (
         <div className={styles.grid}>
           {recipes.map((recipe) => (
-            <RecipeCard key={recipe.id} recipe={recipe} />
+            <RecipeCard key={recipe.id} recipe={recipe} showCategory={false} />
           ))}
         </div>
       );
@@ -111,8 +111,14 @@ export default function CategoryPage() {
 
   const renderResults = () => {
     // Show loading state
-    if (isLoading) {
-      return <LoadingSkeleton count={1} type="recipe" />;
+    if (isPending) {
+      return (
+        <LoadingSkeleton
+          variant="cards"
+          count={6}
+          label="Loading category recipes…"
+        />
+      );
     }
 
     // Show error state

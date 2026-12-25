@@ -1,6 +1,7 @@
 "use client";
 
 import { LoadingSpinner } from "@/components/ui/loading-spinner/loading-spinner";
+import { LoadingSkeleton } from "@/components/ui/loading-skeleton/loading-skeleton";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Form from "next/form";
@@ -186,7 +187,7 @@ function Home() {
         </nav>
         <div className={organizer ? styles.personalSpread : styles.spread}>
           {owner && (spotlight.isPending || owned.isPending) ? (
-            <LoadingSpinner label="Opening the cookbook…" />
+            <LoadingSkeleton variant="story" label="Opening the cookbook…" />
           ) : cover || (!featured.isPending && !shelf.isPending) ? (
             owner && personal && cover ? (
               <CookbookSpotlight
@@ -203,7 +204,7 @@ function Home() {
               <CoverStory recipe={cover} personal={personal} add={add} />
             )
           ) : (
-            <LoadingSpinner label="Opening the cookbook…" />
+            <LoadingSkeleton variant="story" label="Opening the cookbook…" />
           )}
           <section id="recent" className={styles.recent}>
             <div className={styles.heading}>
@@ -215,7 +216,7 @@ function Home() {
               )}
             </div>
             {shelf.isPending ? (
-              <LoadingSpinner label="Loading recipes…" />
+              <LoadingSkeleton variant="shelf" label="Loading recipes…" />
             ) : shelf.isError && !recent.length ? (
               <button onClick={() => shelf.refetch()}>
                 Couldn’t load recipes. Try again
@@ -274,8 +275,11 @@ function Home() {
       >
         {panel && (
           <div className={styles.list}>
-            <RecipeShelf recipes={panel === "featured" ? picks : recent} />
-            {currentPanel.isPending && <LoadingSpinner label="Loading recipes…" />}
+            {currentPanel.isPending ? (
+              <LoadingSkeleton variant="shelf" label="Loading recipes…" />
+            ) : (
+              <RecipeShelf recipes={panel === "featured" ? picks : recent} />
+            )}
             {currentPanel.isError ? (
               <button onClick={() => currentPanel.refetch()}>Try again</button>
             ) : panel === "recent" && shelf.hasNextPage ? (

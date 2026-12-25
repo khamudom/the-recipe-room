@@ -7,7 +7,7 @@ import { ChevronLeft, ChevronRight, EyeOff, Globe, Pencil, Plus, Search, Star, T
 import { Dialog, Button } from "@khamudom/lumen-ui-react";
 import { Chapter } from "@/components/features/cookbook/chapter";
 import { Sprig } from "@/components/features/cookbook/masthead";
-import { LoadingSpinner } from "@/components/ui/loading-spinner/loading-spinner";
+import { LoadingSkeleton } from "@/components/ui/loading-skeleton/loading-skeleton";
 import { useAdminRecipes, useDeleteAdminRecipe } from "@/hooks/use-admin-recipes";
 import { ADMIN_PAGE_SIZE, type AdminRecipeCard } from "@/lib/admin-recipes";
 import { CATEGORIES } from "@/lib/constants";
@@ -99,7 +99,9 @@ export default function AdminPage() {
             <p role="status">{recipes.isPending ? "Loading…" : recipes.isError ? "Unavailable" : `${count} ${count === 1 ? "recipe" : "recipes"}`}</p>
           </div>
           {message && <p role="status" className={styles.message}>{message}</p>}
-          {recipes.isPending ? <LoadingSpinner label="Loading public recipes…" /> : recipes.isError ? (
+          {recipes.isPending ? (
+            <LoadingSkeleton variant="admin" label="Loading public recipes…" />
+          ) : recipes.isError ? (
             <div className="book-panel">
               <p role="alert">Couldn’t load the public catalog.</p>
               <button className="book-action" onClick={() => void recipes.refetch()}>Try Again</button>

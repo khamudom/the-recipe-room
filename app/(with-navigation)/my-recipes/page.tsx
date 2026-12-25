@@ -1,6 +1,7 @@
 "use client";
 
 import { LoadingSpinner } from "@/components/ui/loading-spinner/loading-spinner";
+import { LoadingSkeleton } from "@/components/ui/loading-skeleton/loading-skeleton";
 import { Suspense, useEffect, useRef } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -43,7 +44,14 @@ export default function MyRecipesPage() {
               Sign in to view your recipes
             </Link>
           ) : (
-            <Suspense fallback={<LoadingSpinner label="Opening your cookbook…" />}>
+            <Suspense
+              fallback={
+                <LoadingSkeleton
+                  variant="library"
+                  label="Opening your cookbook…"
+                />
+              }
+            >
               <Library key={user.id} owner={user.id} />
             </Suspense>
           )}
@@ -212,7 +220,7 @@ function Library({ owner }: { owner: string }) {
       <div ref={results} tabIndex={-1} className={styles.summary}>
         <div role="status">
           {query.isPending ? (
-            <LoadingSpinner size="small" centered={false} label="Finding recipes…" />
+            "Finding recipes…"
           ) : query.isError ? (
             "Couldn’t load recipes."
           ) : (
@@ -253,7 +261,13 @@ function Library({ owner }: { owner: string }) {
         </div>
       </div>
       {pagination}
-      {query.isError ? (
+      {query.isPending ? (
+        <LoadingSkeleton
+          variant="library"
+          view={view}
+          label="Finding recipes…"
+        />
+      ) : query.isError ? (
         <button className="book-action" onClick={() => query.refetch()}>
           Try again
         </button>

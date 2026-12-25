@@ -23,11 +23,13 @@ import Link from "next/link";
 interface RecipeCardProps {
   recipe: Recipe;
   priority?: boolean;
+  showCategory?: boolean;
 }
 
 export const RecipeCard = React.memo(function RecipeCard({
   recipe,
   priority = false,
+  showCategory = true,
 }: RecipeCardProps) {
   const { user } = useAuth();
   const isMyRecipe = isPersonalRecipe(recipe, user?.id);
@@ -59,10 +61,12 @@ export const RecipeCard = React.memo(function RecipeCard({
                 <Sprig />
               </div>
             )}
-            <div className={styles.categoryTag}>
-              <Tag size={16} />
-              <span>{recipe.category}</span>
-            </div>
+            {showCategory && (
+              <div className={styles.categoryTag}>
+                <Tag size={16} />
+                <span>{recipe.category}</span>
+              </div>
+            )}
             {isMyRecipe && (
               <span className={styles.myRecipeBadge}>
                 <User size={16} aria-hidden="true" />

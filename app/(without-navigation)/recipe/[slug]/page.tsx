@@ -6,9 +6,9 @@ import { Notice } from "@/components/features/cookbook/notice";
 import { AlertDialog } from "@khamudom/lumen-ui-react";
 import { RecipeDetail } from "@/components/features/recipe/recipe-detail/recipe-detail";
 import { ErrorBoundary } from "@/components/ui/error-boundary/error-boundary";
-import { LoadingSpinner } from "@/components/ui/loading-spinner/loading-spinner";
+import { LoadingSkeleton } from "@/components/ui/loading-skeleton/loading-skeleton";
+import { Chapter } from "@/components/features/cookbook/chapter";
 import { useRecipeBySlug, useDeleteRecipe } from "@/hooks/use-recipes-query";
-import styles from "./page.module.css";
 
 function RecipeDetailContent() {
   const router = useRouter();
@@ -57,8 +57,11 @@ function RecipeDetailContent() {
 
   if (isPending)
     return (
-      <div className={`book-page ${styles.loadingPage}`} data-recipe-loading>
-        <LoadingSpinner centered={false} label="Loading recipe…" />
+      <div className="book-page">
+        <article className="book-width">
+          <Chapter onBack={handleBack} />
+          <LoadingSkeleton variant="detail" label="Loading recipe…" />
+        </article>
       </div>
     );
   if (error || !recipe)

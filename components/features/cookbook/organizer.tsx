@@ -1,6 +1,7 @@
 "use client";
 
 import { LoadingSpinner } from "@/components/ui/loading-spinner/loading-spinner";
+import { LoadingSkeleton } from "@/components/ui/loading-skeleton/loading-skeleton";
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -268,12 +269,18 @@ export function Organizer({
             </h1>
             <Sprig />
           </header>
-          {loading || (user && isPending) ? (
+          {loading ? (
             <LoadingSpinner label="Opening your cookbook…" />
           ) : !user ? (
             <Link href="/auth/signin" className="book-action">
               Sign in to view your {section}
             </Link>
+          ) : isPending ? (
+            <LoadingSkeleton
+              variant={favorites || id ? "shelf" : "covers"}
+              count={favorites || id ? 6 : 4}
+              label="Opening your cookbook…"
+            />
           ) : isError ? (
             <button onClick={() => refetch()}>
               Couldn’t open your cookbook. Try again
