@@ -161,6 +161,7 @@
   display: grid;
   gap: 0.85rem;
   padding: 1.25rem var(--book-gutter);
+  position: relative;
   background: var(--page-texture);
   border-top: 2px solid var(--foil);
 }
