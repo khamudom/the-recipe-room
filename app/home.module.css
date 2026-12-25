@@ -202,41 +202,6 @@
 .recent {
   scroll-margin-top: 1rem;
 }
-.create {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  color: var(--gold);
-  gap: 2%;
-  margin: clamp(1rem, 3vw, 2.25rem) auto;
-}
-.create > svg {
-  width: min(13%, 6rem);
-}
-.create > svg:last-child {
-  transform: scaleX(-1);
-}
-.create a {
-  display: flex;
-  align-items: center;
-  gap: 0.6em;
-  padding: 0.52em 1.7em;
-  color: var(--cream);
-  background: var(--binding);
-  box-shadow: var(--paper-shadow);
-  border: 2px solid var(--foil);
-  border-radius: 3em;
-  font: 700 clamp(1.17rem, 3.7vw, 1.6rem) / 1.1 var(--book-text);
-}
-.create a svg {
-  background: var(--cream);
-  color: var(--wine);
-  border-radius: 50%;
-  width: 1.15em;
-  height: 1.15em;
-  padding: 0.1em;
-  stroke-width: 3;
-}
 .pages > section {
   margin: 1rem 0 2rem;
 }
@@ -263,9 +228,6 @@
   .shortcuts > *:hover {
     border-color: var(--gold);
   }
-  .create a:hover {
-    transform: translateY(-2px);
-  }
   .heading button:hover {
     text-decoration: underline;
   }
@@ -281,9 +243,6 @@
   .welcome {
     width: 48%;
     right: 2%;
-  }
-  .create a {
-    padding: 0.55em 1em;
   }
 }
 @media (min-width: 600px) {
@@ -452,12 +411,6 @@
     font-size: 1.1rem;
   }
 }
-@media (max-width: 480px) {
-  .create {
-    margin-top: 0.8rem;
-  }
-}
-
 .home :is(a, button, input) {
   scroll-margin-block: 5rem;
 }
@@ -468,9 +421,6 @@
   }
   .shortcuts > * {
     padding: 0.6em;
-  }
-  .create {
-    margin: 1.25rem auto;
   }
 }
 .personalSpread {

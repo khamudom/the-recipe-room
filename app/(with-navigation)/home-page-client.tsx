@@ -13,7 +13,6 @@ import {
   Clock3,
   Heart,
   Layers,
-  Plus,
   Search,
 } from "lucide-react";
 import { Dialog } from "@khamudom/lumen-ui-react";
@@ -246,14 +245,6 @@ function Home() {
               )}
             </section>
           )}
-        </div>
-        <div className={styles.create}>
-          <Sprig />
-          <Link href={add}>
-            <Plus aria-hidden="true" />
-            Create a Recipe
-          </Link>
-          <Sprig />
         </div>
         <CategoriesSection />
         {picks.length > 0 && (
