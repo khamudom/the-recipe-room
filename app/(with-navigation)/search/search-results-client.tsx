@@ -5,7 +5,7 @@ import { useSearchRecipes } from "@/hooks/use-recipes-query";
 import { SearchControls } from "@/components/features/search/search-controls/search-controls";
 import { ErrorBoundary } from "@/components/ui/error-boundary/error-boundary";
 import { RecipeCard } from "@/components/features/recipe/recipe-card/recipe-card";
-import { LoadingSpinner } from "@/components/ui/loading-spinner/loading-spinner";
+import { LoadingSkeleton } from "@/components/ui/loading-skeleton/loading-skeleton";
 import styles from "@/components/features/cookbook/index-page.module.css";
 
 export function SearchResultsClient() {
@@ -16,7 +16,7 @@ export function SearchResultsClient() {
       ? rawQuery.charAt(0).toUpperCase() + rawQuery.slice(1)
       : "";
 
-  const { data: recipes = [], isLoading, error } = useSearchRecipes(query);
+  const { data: recipes = [], isPending, error } = useSearchRecipes(query);
 
   const renderContent = () => {
     if (recipes.length > 0) {
@@ -42,18 +42,13 @@ export function SearchResultsClient() {
   };
 
   const renderResults = () => {
-    if (isLoading) {
+    if (query && isPending) {
       return (
-        <div
-          style={{
-            display: "flex",
-            justifyContent: "center",
-            alignItems: "flex-start",
-            marginTop: "30%",
-          }}
-        >
-          <LoadingSpinner />
-        </div>
+        <LoadingSkeleton
+          variant="cards"
+          count={6}
+          label="Loading search results…"
+        />
       );
     }
 

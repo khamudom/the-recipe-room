@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
-import { entersFromLeft, isRecipeDetailPath } from "@/lib/page-transition";
+import { entersFromLeft } from "@/lib/page-transition";
 
 const slide = {
   duration: 300,
@@ -110,55 +110,33 @@ export function usePageTransition() {
     pending.current = null;
     const page = content.current;
     const layer = hold.current;
-    let outgoing =
+    const outgoing =
       held && layer && held.pathname === normalizePath(pathname) ? held : null;
 
     if (!page?.animate || prefersReducedMotion()) return;
 
     let animation: Animation | undefined;
-    let observer: MutationObserver | undefined;
     const clear = () => {
       if (!layer || !outgoing || outgoing.node.parentElement !== layer) return;
       layer.replaceChildren();
       layer.style.height = "0px";
       layer.style.top = "0px";
     };
-    const animate = () => {
-      if (prefersReducedMotion()) return;
 
-      if (outgoing && layer) {
-        layer.style.top = `${window.scrollY}px`;
-        layer.style.height = `${window.innerHeight}px`;
-        layer.replaceChildren(outgoing.node);
-      }
-
-      const offset = fromLeft ? "-100%" : "100%";
-      animation = page.animate(
-        [{ transform: `translateX(${offset})` }, { transform: "none" }],
-        slide
-      );
-      animation.finished.then(clear, clear);
-    };
-
-    // A cold recipe visit initially renders a loader, not the recipe. Wait
-    // for that state to resolve so the actual details get the entrance slide.
-    const loadingRecipe = () => page.querySelector("[data-recipe-loading]");
-    if (isRecipeDetailPath(pathname) && loadingRecipe()) {
-      // Keep the visible loading view underneath the slide instead of flashing
-      // the previous list back onto the screen after a slow network request.
-      outgoing = snapshot(page, normalizePath(pathname));
-      observer = new MutationObserver(() => {
-        if (loadingRecipe()) return;
-        observer?.disconnect();
-        animate();
-      });
-      observer.observe(page, { childList: true, subtree: true });
-    } else {
-      animate();
+    if (outgoing && layer) {
+      layer.style.top = `${window.scrollY}px`;
+      layer.style.height = `${window.innerHeight}px`;
+      layer.replaceChildren(outgoing.node);
     }
 
+    const offset = fromLeft ? "-100%" : "100%";
+    animation = page.animate(
+      [{ transform: `translateX(${offset})` }, { transform: "none" }],
+      slide
+    );
+    animation.finished.then(clear, clear);
+
     return () => {
-      observer?.disconnect();
       animation?.cancel();
       clear();
     };

@@ -1,6 +1,7 @@
 "use client";
 
 import { LoadingSpinner } from "@/components/ui/loading-spinner/loading-spinner";
+import { LoadingSkeleton } from "@/components/ui/loading-skeleton/loading-skeleton";
 import { useState } from "react";
 import Link from "next/link";
 import { Plus, ShoppingBasket, Trash2 } from "lucide-react";
@@ -43,7 +44,7 @@ function List({ owner }: { owner?: string }) {
     return error ? (
       <p role="alert">{error}</p>
     ) : (
-      <LoadingSpinner label="Opening your list…" />
+      <LoadingSkeleton variant="rows" label="Opening your list…" />
     );
   const lines = shoppingTotals(items);
   const purchased = lines.filter((line) => line.bought);

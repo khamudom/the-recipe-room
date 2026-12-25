@@ -1,6 +1,6 @@
 "use client";
 
-import { LoadingSpinner } from "@/components/ui/loading-spinner/loading-spinner";
+import { LoadingSkeleton } from "@/components/ui/loading-skeleton/loading-skeleton";
 import { useState } from "react";
 import Link from "next/link";
 import { Dialog } from "@khamudom/lumen-ui-react";
@@ -181,7 +181,9 @@ export function CookingLog({ recipeId }: { recipeId?: string }) {
           : "Journal Entries"}
       </h2>
       {recipeId && <Link href="/history">All cooking history</Link>}
-      {history.isPending && <LoadingSpinner label="Opening your journal…" />}
+      {history.isPending && (
+        <LoadingSkeleton variant="rows" label="Opening your journal…" />
+      )}
       {history.isSuccess && !entries.length && (
         <div className={styles.empty}>
           {recipeId ? (

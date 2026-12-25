@@ -1,6 +1,6 @@
 "use client";
 
-import { LoadingSpinner } from "@/components/ui/loading-spinner/loading-spinner";
+import { LoadingSkeleton } from "@/components/ui/loading-skeleton/loading-skeleton";
 import Link from "next/link";
 import { useState } from "react";
 import { AlertDialog } from "@khamudom/lumen-ui-react";
@@ -74,7 +74,11 @@ export function RecentlyViewed({
         </p>
       )}
       {pending ? (
-        <LoadingSpinner label="Opening your recipes…" />
+        <LoadingSkeleton
+          variant={preview ? "shelf" : "library"}
+          count={preview ? 3 : 6}
+          label="Opening your recipes…"
+        />
       ) : error ? (
         <button onClick={() => retry()}>
           Retry loading recently viewed recipes

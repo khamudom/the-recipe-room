@@ -1,6 +1,7 @@
 "use client";
 
 import { LoadingSpinner } from "@/components/ui/loading-spinner/loading-spinner";
+import { LoadingSkeleton } from "@/components/ui/loading-skeleton/loading-skeleton";
 import { useState } from "react";
 import Link from "next/link";
 import { Dialog } from "@khamudom/lumen-ui-react";
@@ -208,7 +209,7 @@ export function RecipeNotes({
         )}
       </div>
       {notes.isPending ? (
-        <LoadingSpinner label="Opening your notes…" />
+        <LoadingSkeleton variant="rows" label="Opening your notes…" />
       ) : notes.isError ? (
         <button className="book-action" onClick={() => notes.refetch()}>
           Retry loading notes

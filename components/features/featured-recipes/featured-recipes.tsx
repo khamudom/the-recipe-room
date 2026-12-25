@@ -66,7 +66,11 @@ export function FeaturedRecipes({
       <h2 className={`${styles.sectionTitle} section-header`}>Featured</h2>
       <div className={styles.decorativeLine}></div>
       {isLoading ? (
-        <LoadingSkeleton count={isMobile ? 2 : 3} type="recipe" />
+        <LoadingSkeleton
+          variant="cards"
+          count={isMobile ? 2 : 3}
+          label="Loading featured recipes…"
+        />
       ) : featuredRecipes.length > 0 ? (
         <>
           <div

@@ -1,6 +1,7 @@
 "use client";
 
 import { LoadingSpinner } from "@/components/ui/loading-spinner/loading-spinner";
+import { LoadingSkeleton } from "@/components/ui/loading-skeleton/loading-skeleton";
 import { Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
@@ -69,7 +70,7 @@ function HistoryContent() {
                     {recent.data ? (
                       <RecipeShelf recipes={recent.data} />
                     ) : (
-                      <LoadingSpinner label="Loading recipes…" />
+                      <LoadingSkeleton variant="shelf" label="Loading recipes…" />
                     )}
                   </section>
                 )
