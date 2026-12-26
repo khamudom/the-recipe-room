@@ -81,39 +81,157 @@ button.maximizeButton:hover:not(:disabled) {
   gap: 0.5rem;
 }
 
-.input {
-  border: 2px solid #d2b48c;
-  border-radius: var(--radius-large);
+.composer {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.5rem;
+  min-height: 3.25rem;
+  padding: 0.35rem;
+  border: 1px solid #d2b48c;
+  border-radius: 1.75rem;
   background: var(--white-color);
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.composer:focus-within {
+  border-color: #92400e;
+  box-shadow: 0 0 0 2px rgba(146, 64, 14, 0.1);
+}
+
+.input {
+  flex: 1;
+  min-width: 0;
+  min-height: 2.5rem;
+  max-height: 200px;
+  padding: 0;
+  border: 0;
+  border-radius: 1.25rem;
+  background: transparent;
   font-size: var(--font-size-chat);
   font-family: var(--font-family-body);
   color: var(--color-text-primary);
-  transition: border-color 0.2s ease;
-  min-height: 60px;
-  overflow-y: auto;
-  line-height: 1.5;
+  overflow: visible;
+  line-height: 1.45;
   box-sizing: border-box;
+  resize: none;
 }
 
 .input :global(.lumen-textarea) {
+  width: 100%;
+  min-height: 2.5rem;
+  max-height: 200px;
+  padding: 0.45rem 0.65rem;
+  border: 0;
+  border-radius: 1.25rem;
+  outline: 0;
+  background: transparent;
+  color: var(--color-text-primary);
   font-size: inherit;
+  line-height: 1.45;
   resize: none;
+  box-shadow: none;
+}
+
+.input :global(.lumen-textarea:focus) {
+  border: 0;
+  outline: 0;
+  box-shadow: none;
 }
 
 .input:focus {
   outline: none;
-  border-color: #92400e;
-  box-shadow: 0 0 0 2px rgba(146, 64, 14, 0.1);
+  box-shadow: none;
 }
 
 .input::placeholder {
   color: var(--color-foreground-accent);
 }
 
+.composerButton {
+  flex: 0 0 auto;
+  width: 2.5rem;
+  min-width: 2.5rem;
+  height: 2.5rem;
+  min-height: 2.5rem;
+  padding: 0;
+  border-radius: 50%;
+}
+
 .sendButton {
-  min-width: 80px;
-  width: fit-content;
-  margin-inline-start: auto;
+  background: var(--binding);
+  color: var(--cream);
+}
+
+.recordingComposer {
+  align-items: center;
+}
+
+.recordingStatus {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  align-items: center;
+  gap: 0.75rem;
+  padding-inline-start: 0.65rem;
+}
+
+.recordingTime {
+  min-width: 2.5rem;
+  color: var(--color-text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.soundWave {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  height: 1.5rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.2rem;
+  overflow: hidden;
+}
+
+.soundWave span {
+  width: 0.18rem;
+  height: 35%;
+  border-radius: 999px;
+  background: var(--binding);
+  animation: soundWave 0.9s ease-in-out infinite alternate;
+}
+
+.soundWave span:nth-child(3n + 1) {
+  animation-delay: -0.6s;
+}
+
+.soundWave span:nth-child(3n + 2) {
+  animation-delay: -0.3s;
+}
+
+.soundWave span:nth-child(4n) {
+  animation-duration: 0.7s;
+}
+
+button.stopButton,
+button.stopButton:hover:not(:disabled) {
+  background: var(--binding);
+  color: var(--cream);
+}
+
+.stopButton svg {
+  color: var(--cream);
+  fill: var(--cream);
+}
+
+@keyframes soundWave {
+  from {
+    height: 25%;
+  }
+  to {
+    height: 90%;
+  }
 }
 
 .loadingContainer {
@@ -192,9 +310,6 @@ button.maximizeButton:hover:not(:disabled) {
     padding: 0.75rem;
   }
 
-  .input {
-    min-height: 50px;
-  }
 }
 
 .actions,
@@ -208,10 +323,6 @@ button.maximizeButton:hover:not(:disabled) {
   padding-inline: 0.5rem;
   font-size: 0.9375rem;
   white-space: nowrap;
-}
-
-.composerActions {
-  align-items: flex-end;
 }
 
 .conversationActions {
@@ -324,11 +435,6 @@ button.maximizeButton:hover:not(:disabled) {
 .messages {
   background: var(--page-texture);
 }
-.actions .sendButton {
-  background: var(--binding);
-  border-radius: 2rem;
-  color: var(--cream);
-}
 .prompts {
   display: flex;
   justify-content: center;
@@ -356,5 +462,15 @@ button.maximizeButton:hover:not(:disabled) {
   }
   .introduction {
     padding: 0.25rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .soundWave span {
+    animation: none;
+  }
+
+  .soundWave span:nth-child(odd) {
+    height: 70%;
   }
 }
