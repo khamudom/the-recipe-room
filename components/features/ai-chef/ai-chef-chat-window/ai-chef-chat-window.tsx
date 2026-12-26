@@ -438,17 +438,19 @@ export function AIChefChatWindow({ owner, onClose, buttonRef }: Props) {
               rows={1}
               aria-label={t("messageLabel")}
             />
-            <div className={styles.actions}>
-              <Button variant="ghost" disabled={loading} onClick={openHistory}>
-                <History size={16} /> {t("history")}
-              </Button>
-              <Button
-                variant="ghost"
-                disabled={loading}
-                onClick={() => selectChat()}
-              >
-                <SquarePen size={16} /> {t("newChat")}
-              </Button>
+            <div className={`${styles.actions} ${styles.composerActions}`}>
+              <div className={styles.conversationActions}>
+                <Button variant="ghost" disabled={loading} onClick={openHistory}>
+                  <History size={16} /> {t("history")}
+                </Button>
+                <Button
+                  variant="ghost"
+                  disabled={loading}
+                  onClick={() => selectChat()}
+                >
+                  <SquarePen size={16} /> {t("newChat")}
+                </Button>
+              </div>
               <Button
                 onClick={handleSend}
                 disabled={loading}
