@@ -12,6 +12,7 @@ import {
   ChefHat,
 } from "lucide-react";
 import { usePathname } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { AvatarDropdown } from "@/components/ui/avatar-dropdown/avatar-dropdown";
 import { useAuth } from "@/lib/auth-context";
 import { isLegalPage } from "@/lib/legal-pages";
@@ -23,13 +24,12 @@ export function isStandalonePage(path: string) {
   return path.startsWith("/auth/") || path === "/offline" || isLegalPage(path);
 }
 
-const chapterQuotes = {
-  journal: "Every recipe has a story worth keeping.",
-  favorites: "A favorite? The one they ask you to make again.",
-  history: "Look what you’ve been cooking! Seconds, anyone?",
-  collections: "I’d give Sunday suppers their own collection.",
-  profile: "My favorite ingredient in this cookbook? You.",
-};
+type ChapterVariant =
+  | "journal"
+  | "favorites"
+  | "history"
+  | "collections"
+  | "profile";
 
 export function Chapter({
   onBack,
@@ -38,10 +38,11 @@ export function Chapter({
   actions,
 }: {
   onBack?: () => void;
-  variant?: "bar" | keyof typeof chapterQuotes;
+  variant?: "bar" | ChapterVariant;
   account?: boolean;
   actions?: React.ReactNode;
 }) {
+  const t = useTranslations("Navigation");
   const standalone = isStandalonePage(usePathname());
   const illustrated = variant !== "bar";
   const scene = illustrated && variant !== "journal";
@@ -60,11 +61,11 @@ export function Chapter({
       )}
       <div className={styles.tools}>
         {onBack ? (
-          <button type="button" onClick={onBack} aria-label="Back">
+          <button type="button" onClick={onBack} aria-label={t("back")}>
             <ChevronLeft />
           </button>
         ) : standalone ? (
-          <Link href="/" aria-label="Home">
+          <Link href="/" aria-label={t("home")}>
             <House />
           </Link>
         ) : null}
@@ -75,12 +76,12 @@ export function Chapter({
           </div>
         )}
       </div>
-      <Link className={styles.logo} href="/" aria-label="The Recipe Room home">
+      <Link className={styles.logo} href="/" aria-label={t("homeLabel")}>
         <Masthead compact />
       </Link>
       {illustrated && (
         <blockquote>
-          “{chapterQuotes[variant]}”
+          “{t(`quotes.${variant}`)}”
           <cite>— Chef Milo</cite>
           <Sprig />
         </blockquote>
@@ -90,15 +91,16 @@ export function Chapter({
 }
 
 export function BookNavigation() {
+  const t = useTranslations("Navigation");
   const { user, loading } = useAuth();
   const { setOpen } = useChef();
   const path = usePathname();
   if (isStandalonePage(path)) return null;
   return (
-    <nav className={styles.nav} aria-label="Cookbook">
+    <nav className={styles.nav} aria-label={t("cookbook")}>
       <Link href="/" aria-current={path === "/" ? "page" : undefined}>
         <House />
-        Home
+        {t("home")}
       </Link>
       {user ? (
         <Link
@@ -106,7 +108,7 @@ export function BookNavigation() {
           aria-current={path === "/my-recipes" ? "page" : undefined}
         >
           <BookOpenText aria-hidden />
-          My Recipes
+          {t("myRecipes")}
         </Link>
       ) : (
         <Link
@@ -114,13 +116,13 @@ export function BookNavigation() {
           aria-current={path === "/search" ? "page" : undefined}
         >
           <Search aria-hidden />
-          Search
+          {t("search")}
         </Link>
       )}
       {loading ? (
         <span>
           <CirclePlus />
-          Add Recipe
+          {t("addRecipe")}
         </span>
       ) : (
         <Link
@@ -128,17 +130,17 @@ export function BookNavigation() {
           aria-current={path === "/add" ? "page" : undefined}
         >
           <CirclePlus />
-          Add Recipe
+          {t("addRecipe")}
         </Link>
       )}
       <button type="button" disabled={loading} onClick={(event) => setOpen(true, event.currentTarget)}>
         <ChefHat />
-        Chef Milo
+        {t("chefMilo")}
       </button>
       {loading ? (
         <span>
           <User />
-          Sign In
+          {t("signIn")}
         </span>
       ) : (
         <Link
@@ -146,7 +148,7 @@ export function BookNavigation() {
           aria-current={path === "/profile" ? "page" : undefined}
         >
           <User />
-          {user ? "Profile" : "Sign In"}
+          {user ? t("profile") : t("signIn")}
         </Link>
       )}
     </nav>

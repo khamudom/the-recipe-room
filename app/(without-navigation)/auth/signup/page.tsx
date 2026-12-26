@@ -1,10 +1,12 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { AuthForm } from "@/components/features/auth/auth-form/auth-form";
 import styles from "../auth.module.css";
 
 export default function SignUpPage() {
+  const t = useTranslations("Auth");
   const router = useRouter();
 
   const handleSuccess = () => {
@@ -14,15 +16,15 @@ export default function SignUpPage() {
   return (
     <div>
       <div className={styles.content}>
-        <h1 className={`${styles.header} auth-header`}>Join The Recipe Room</h1>
+        <h1 className={`${styles.header} auth-header`}>{t("joinTitle")}</h1>
         <p className={styles.subtitle}>
-          Create a personal cookbook for your favorite recipes
+          {t("joinSubtitle")}
         </p>
         <AuthForm mode="signup" onSuccess={handleSuccess} />
         <p className={styles.footer}>
-          Already have an account?{" "}
+          {t("signupFooter")}{" "}
           <a href="/auth/signin" className={styles.link}>
-            Sign in here
+            {t("signInHere")}
           </a>
         </p>
       </div>

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import {
   Alert,
   AlertDescription,
@@ -26,61 +27,13 @@ interface AuthFormProps {
   onModeChange?: (mode: AuthMode) => void;
 }
 
-const AUTH_CONTENT = {
-  signup: {
-    title: "Create Account",
-    buttonText: "Create Account",
-    loadingText: "Creating account...",
-  },
-  "forgot-password": {
-    title: "Reset Password",
-    buttonText: "Send Reset Link",
-    loadingText: "Sending reset link...",
-  },
-  signin: {
-    title: "Sign In",
-    buttonText: "Sign In",
-    loadingText: "Signing in...",
-  },
-} as const;
-
-const AUTH_MESSAGES = {
-  signup: "Check your email for the confirmation link!",
-  "forgot-password": "Check your email for the password reset link!",
-  signin: "",
-} as const;
-
-const AUTH_LINKS = {
-  signin: [
-    {
-      text: "Forgot your password?",
-      mode: "forgot-password" as const,
-    },
-    {
-      text: "Don't have an account? Sign up",
-      mode: "signup" as const,
-    },
-  ],
-  signup: [
-    {
-      text: "Already have an account? Sign in",
-      mode: "signin" as const,
-    },
-  ],
-  "forgot-password": [
-    {
-      text: "Back to sign in",
-      mode: "signin" as const,
-    },
-  ],
-} as const;
-
 export function AuthForm({
   mode,
   initialError,
   onSuccess,
   onModeChange,
 }: AuthFormProps) {
+  const t = useTranslations("Auth");
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -117,14 +70,38 @@ export function AuthForm({
       window.location.assign(url);
     } catch {
       setError(
-        `Couldn't connect to ${label}. Please try again or continue with email.`
+        t("providerError", { provider: label })
       );
       setPending(null);
     }
   };
 
-  const currentContent = AUTH_CONTENT[mode];
-  const currentLinks = AUTH_LINKS[mode];
+  const currentContent = {
+    signup: {
+      title: t("createAccount"),
+      buttonText: t("createAccount"),
+      loadingText: t("creatingAccount"),
+    },
+    "forgot-password": {
+      title: t("resetPassword"),
+      buttonText: t("sendResetLink"),
+      loadingText: t("sendingResetLink"),
+    },
+    signin: {
+      title: t("signIn"),
+      buttonText: t("signIn"),
+      loadingText: t("signingIn"),
+    },
+  }[mode];
+  const currentLinks: { text: string; mode: AuthMode }[] =
+    mode === "signin"
+      ? [
+          { text: t("forgotPassword"), mode: "forgot-password" },
+          { text: t("needAccount"), mode: "signup" },
+        ]
+      : mode === "signup"
+        ? [{ text: t("haveAccount"), mode: "signin" }]
+        : [{ text: t("backToSignIn"), mode: "signin" }];
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -140,13 +117,13 @@ export function AuthForm({
           password,
         });
         if (error) throw error;
-        setMessage(AUTH_MESSAGES.signup);
+        setMessage(t("signupConfirmation"));
       } else if (mode === "forgot-password") {
         const { error } = await supabase.auth.resetPasswordForEmail(email, {
           redirectTo: `${window.location.origin}/auth/reset-password`,
         });
         if (error) throw error;
-        setMessage(AUTH_MESSAGES["forgot-password"]);
+        setMessage(t("resetConfirmation"));
       } else {
         const { error } = await supabase.auth.signInWithPassword({
           email,
@@ -157,7 +134,7 @@ export function AuthForm({
       }
     } catch (error: unknown) {
       if (error instanceof Error) setError(error.message);
-      else setError("An unknown error occurred.");
+      else setError(t("unknownError"));
     } finally {
       setPending(null);
     }
@@ -180,7 +157,7 @@ export function AuthForm({
       <form onSubmit={handleSubmit} className={styles.form}>
         <Input
           id="email"
-          label="Email"
+          label={t("email")}
           type="email"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
@@ -188,14 +165,14 @@ export function AuthForm({
           disabled={busy}
           autoComplete="email"
           className={styles.field}
-          placeholder="your@email.com"
+          placeholder={t("emailPlaceholder")}
         />
 
         {shouldShowPasswordField && (
           <div className={styles.field}>
             <Input
               id="password"
-              label="Password"
+              label={t("password")}
               type={showPassword ? "text" : "password"}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
@@ -213,7 +190,7 @@ export function AuthForm({
               className={styles.eyeButton}
               disabled={busy}
               onClick={() => setShowPassword(!showPassword)}
-              aria-label={showPassword ? "Hide password" : "Show password"}
+              aria-label={showPassword ? t("hidePassword") : t("showPassword")}
             >
               {showPassword ? (
                 <svg
@@ -261,7 +238,7 @@ export function AuthForm({
       </form>
       {shouldShowPasswordField && (
         <div className={styles.social}>
-          <div className={styles.divider}>or</div>
+          <div className={styles.divider}>{t("or")}</div>
           {SOCIAL_PROVIDERS.map(({ id, label }) => (
             <Button
               key={id}
@@ -275,8 +252,8 @@ export function AuthForm({
               onClick={() => handleSocialAuth(id, label)}
             >
               {pending === id
-                ? `Connecting to ${label}…`
-                : `Continue with ${label}`}
+                ? t("connecting", { provider: label })
+                : t("continueWith", { provider: label })}
             </Button>
           ))}
         </div>
@@ -304,7 +281,7 @@ export function AuthForm({
           disabled={busy}
           onClick={() => router.push("/")}
         >
-          Continue as Guest
+          {t("continueAsGuest")}
         </Button>
       </div>
     </div>

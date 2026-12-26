@@ -280,7 +280,8 @@
     position: relative;
   }
   .pages {
-    padding-inline: var(--book-gutter) var(--book-nav-clearance);
+    padding-inline: var(--book-gutter)
+      calc(var(--book-nav-clearance) + 1.25rem);
   }
   .kitchen {
     height: clamp(24rem, 32vw, 30rem);

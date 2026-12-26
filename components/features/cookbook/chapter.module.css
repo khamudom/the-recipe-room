@@ -189,6 +189,12 @@
     width: 44%;
   }
 }
+@media (max-width: 350px) {
+  .nav > * {
+    min-width: 0;
+    font-size: 0.72rem;
+  }
+}
 @media (min-width: 900px) {
   .header:not(.bar) {
     height: clamp(21rem, 30vw, 26rem);

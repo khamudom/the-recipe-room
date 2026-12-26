@@ -1,6 +1,8 @@
 import type React from "react";
 import type { Metadata } from "next";
 import localFont from "next/font/local";
+import { NextIntlClientProvider } from "next-intl";
+import { getLocale, getMessages } from "next-intl/server";
 import { ChefProvider } from "@/components/features/ai-chef/chef-context";
 import "./globals.css";
 import { AuthProvider } from "../lib/auth-context";
@@ -53,14 +55,16 @@ export const metadata: Metadata = {
   manifest: "/manifest.json",
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const [locale, messages] = await Promise.all([getLocale(), getMessages()]);
+
   return (
     <html
-      lang="en"
+      lang={locale}
       className={`${playfair.variable} ${crimson.variable} ${cormorant.variable}`}
     >
       <head>
@@ -80,22 +84,24 @@ export default function RootLayout({
         <title>The Recipe Room</title>
       </head>
       <body suppressHydrationWarning={true}>
-        <ReactQueryProvider>
-          <LumenProvider>
-            <AuthProvider>
-              {process.env.NODE_ENV === "development" && <ExposeSupabase />}
-              <ChefProvider>
-                <PageTransition>
-                  <main>{children}</main>
-                </PageTransition>
-                <OverlayScrollLock />
-                <BookNavigation />
-                <LazyAIChefWidget />
-              </ChefProvider>
-              <ServiceWorkerUpdateHandler />
-            </AuthProvider>
-          </LumenProvider>
-        </ReactQueryProvider>
+        <NextIntlClientProvider messages={messages}>
+          <ReactQueryProvider>
+            <LumenProvider>
+              <AuthProvider>
+                {process.env.NODE_ENV === "development" && <ExposeSupabase />}
+                <ChefProvider>
+                  <PageTransition>
+                    <main>{children}</main>
+                  </PageTransition>
+                  <OverlayScrollLock />
+                  <BookNavigation />
+                  <LazyAIChefWidget />
+                </ChefProvider>
+                <ServiceWorkerUpdateHandler />
+              </AuthProvider>
+            </LumenProvider>
+          </ReactQueryProvider>
+        </NextIntlClientProvider>
       </body>
     </html>
   );
