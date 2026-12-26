@@ -2,6 +2,7 @@
 
 import { LoadingSkeleton } from "@/components/ui/loading-skeleton/loading-skeleton";
 import { useState } from "react";
+import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import { Dialog } from "@khamudom/lumen-ui-react";
 import { ChefHat, Pencil, Trash2 } from "lucide-react";
@@ -27,14 +28,15 @@ function today() {
     String(now.getDate()).padStart(2, "0"),
   ].join("-");
 }
-const dateLabel = (day: string) =>
-  new Date(day + "T12:00:00").toLocaleDateString("en-US", {
+const dateLabel = (day: string, locale: string) =>
+  new Date(day + "T12:00:00").toLocaleDateString(locale, {
     month: "short",
     day: "numeric",
     year: "numeric",
   });
 
 function CookDialog({ action, close }: { action: Action; close: () => void }) {
+  const t = useTranslations("CookingHistory");
   const change = useChangeCook();
   const removing = action.kind === "remove";
   return (
@@ -45,10 +47,10 @@ function CookDialog({ action, close }: { action: Action; close: () => void }) {
       }}
       heading={
         removing
-          ? "Remove this entry?"
+          ? t("removeEntryQuestion")
           : action.kind === "edit"
-            ? "Edit Cooking Entry"
-            : "Mark as Cooked"
+            ? t("editEntry")
+            : t("markAsCooked")
       }
     >
       <CookForm action={action} close={close} change={change} />
@@ -67,6 +69,8 @@ export function CookForm({
   change: ReturnType<typeof useChangeCook>;
   finish?: () => void;
 }) {
+  const t = useTranslations("CookingHistory");
+  const locale = useLocale();
   const entry = action.kind === "add" ? undefined : action.entry;
   const recipe = action.kind === "add" ? action.recipe : action.entry.recipe;
   const [date, setDate] = useState(entry?.cooked_on ?? today);
@@ -92,13 +96,14 @@ export function CookForm({
       <strong>{recipe.title}</strong>
       {removing ? (
         <p>
-          Remove the entry from {dateLabel(action.entry.cooked_on)} and its
-          note? Your recipe will stay in your cookbook.
+          {t("removeDescription", {
+            date: dateLabel(action.entry.cooked_on, locale),
+          })}
         </p>
       ) : (
         <>
           <label>
-            Date cooked
+            {t("dateCooked")}
             <input
               type="date"
               required
@@ -108,11 +113,11 @@ export function CookForm({
             />
           </label>
           <label>
-            Private note (optional)
+            {t("privateNoteOptional")}
             <textarea
               rows={4}
               maxLength={1000}
-              placeholder="What would you keep or change next time?"
+              placeholder={t("notePlaceholder")}
               value={note}
               onChange={(e) => setNote(e.target.value)}
             />
@@ -120,24 +125,24 @@ export function CookForm({
         </>
       )}
       {change.isError && (
-        <p role="alert">Couldn’t update your history. Try again.</p>
+        <p role="alert">{t("updateError")}</p>
       )}
       <div className={styles.controls}>
         {!finish && (
           <button disabled={change.isPending} type="button" onClick={close}>
-            Cancel
+            {t("cancel")}
           </button>
         )}
         <button disabled={change.isPending} type="submit">
           {change.isPending
-            ? "Saving…"
+            ? t("saving")
             : removing
-              ? "Remove Entry"
+              ? t("removeEntry")
               : entry
-                ? "Save Changes"
+                ? t("saveChanges")
                 : finish
-                  ? "Save to History"
-                  : "Save Entry"}
+                  ? t("saveToHistory")
+                  : t("saveEntry")}
         </button>
       </div>
     </form>
@@ -145,6 +150,7 @@ export function CookForm({
 }
 
 export function MarkAsCooked({ recipe }: { recipe: Cook["recipe"] }) {
+  const t = useTranslations("CookingHistory");
   const [open, setOpen] = useState(false);
   return (
     <>
@@ -155,7 +161,7 @@ export function MarkAsCooked({ recipe }: { recipe: Cook["recipe"] }) {
         onClick={() => setOpen(true)}
       >
         <ChefHat aria-hidden />
-        Mark as Cooked
+        {t("markAsCooked")}
       </button>
       {open && (
         <CookDialog
@@ -168,30 +174,32 @@ export function MarkAsCooked({ recipe }: { recipe: Cook["recipe"] }) {
 }
 
 export function CookingLog({ recipeId }: { recipeId?: string }) {
+  const t = useTranslations("CookingHistory");
+  const locale = useLocale();
   const { user } = useAuth();
   const history = useCookingHistory(recipeId);
   const [action, setAction] = useState<Action | null>(null);
   if (!user) return null;
   const entries = history.data?.pages.flatMap((page) => page.entries) ?? [];
   return (
-    <section className={styles.log} id="history" aria-label="Cooking history">
+    <section className={styles.log} id="history" aria-label={t("ariaLabel")}>
       <h2>
         {recipeId
-          ? (entries[0]?.recipe.title ?? "Recipe entries")
-          : "Journal Entries"}
+          ? (entries[0]?.recipe.title ?? t("recipeEntries"))
+          : t("journalEntries")}
       </h2>
-      {recipeId && <Link href="/history">All cooking history</Link>}
+      {recipeId && <Link href="/history">{t("allHistory")}</Link>}
       {history.isPending && (
-        <LoadingSkeleton variant="rows" label="Opening your journal…" />
+        <LoadingSkeleton variant="rows" label={t("openingJournal")} />
       )}
       {history.isSuccess && !entries.length && (
         <div className={styles.empty}>
           {recipeId ? (
-            "Mark this recipe as cooked to remember when you made it."
+            t("emptyRecipe")
           ) : (
             <>
-              <p>Choose “Mark as Cooked” on a recipe to start your journal.</p>
-              <Link href="/">Browse recipes</Link>
+              <p>{t("emptyJournal")}</p>
+              <Link href="/">{t("browseRecipes")}</Link>
             </>
           )}
         </div>
@@ -202,7 +210,7 @@ export function CookingLog({ recipeId }: { recipeId?: string }) {
             <li key={entry.id}>
               <div>
                 <time dateTime={entry.cooked_on}>
-                  {dateLabel(entry.cooked_on)}
+                  {dateLabel(entry.cooked_on, locale)}
                 </time>
                 {!recipeId && (
                   <Link href={"/recipe/" + entry.recipe.slug}>
@@ -214,10 +222,10 @@ export function CookingLog({ recipeId }: { recipeId?: string }) {
               <div className={styles.tools}>
                 <button
                   aria-label={
-                    "Edit " +
-                    entry.recipe.title +
-                    " on " +
-                    dateLabel(entry.cooked_on)
+                    t("editLabel", {
+                      title: entry.recipe.title,
+                      date: dateLabel(entry.cooked_on, locale),
+                    })
                   }
                   onClick={() => setAction({ kind: "edit", entry })}
                 >
@@ -225,10 +233,10 @@ export function CookingLog({ recipeId }: { recipeId?: string }) {
                 </button>
                 <button
                   aria-label={
-                    "Remove " +
-                    entry.recipe.title +
-                    " on " +
-                    dateLabel(entry.cooked_on)
+                    t("removeLabel", {
+                      title: entry.recipe.title,
+                      date: dateLabel(entry.cooked_on, locale),
+                    })
                   }
                   onClick={() => setAction({ kind: "remove", entry })}
                 >
@@ -248,7 +256,7 @@ export function CookingLog({ recipeId }: { recipeId?: string }) {
               : history.refetch()
           }
         >
-          Retry loading history
+          {t("retryHistory")}
         </button>
       ) : (
         history.hasNextPage && (
@@ -257,7 +265,7 @@ export function CookingLog({ recipeId }: { recipeId?: string }) {
             disabled={history.isFetchingNextPage}
             onClick={() => history.fetchNextPage()}
           >
-            More entries
+            {t("moreEntries")}
           </button>
         )
       )}
