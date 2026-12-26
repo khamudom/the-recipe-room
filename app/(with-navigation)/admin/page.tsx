@@ -11,9 +11,12 @@ import { LoadingSkeleton } from "@/components/ui/loading-skeleton/loading-skelet
 import { useAdminRecipes, useDeleteAdminRecipe } from "@/hooks/use-admin-recipes";
 import { ADMIN_PAGE_SIZE, type AdminRecipeCard } from "@/lib/admin-recipes";
 import { CATEGORIES } from "@/lib/constants";
+import { useTranslations } from "next-intl";
 import styles from "./admin.module.css";
 
 export default function AdminPage() {
+  const t = useTranslations("Admin");
+  const categoryNames = useTranslations("Categories.names");
   const [term, setTerm] = useState("");
   const [input, setInput] = useState("");
   const [category, setCategory] = useState("");
@@ -50,7 +53,7 @@ export default function AdminPage() {
     remove.mutate(toDelete.id, {
       onSuccess: () => {
         setToDelete(null);
-        setMessage(`${title} was deleted from the public catalog.`);
+        setMessage(t("deleted", { title }));
         requestAnimationFrame(() => resultsRef.current?.focus());
       },
     });
@@ -63,54 +66,54 @@ export default function AdminPage() {
         <section className={styles.catalog} aria-labelledby="admin-title">
           <header className={styles.header}>
             <div>
-              <h1 id="admin-title">Admin</h1>
-              <p>Manage the recipes everyone can see.</p>
+              <h1 id="admin-title">{t("title")}</h1>
+              <p>{t("description")}</p>
             </div>
-            <Link href="/admin/add" className="book-action"><Plus aria-hidden="true" size={20} /> Add Public Recipe</Link>
+            <Link href="/admin/add" className="book-action"><Plus aria-hidden="true" size={20} /> {t("addPublicRecipe")}</Link>
           </header>
           <div className={styles.filters}>
             <form role="search" onSubmit={(event) => { event.preventDefault(); setTerm(input.trim().slice(0, 120)); setPage(1); }}>
-              <label htmlFor="public-recipe-search">Search public recipes</label>
+              <label htmlFor="public-recipe-search">{t("searchLabel")}</label>
               <div className={styles.search}>
                 <input id="public-recipe-search" type="search" value={input} maxLength={120} onChange={(event) => {
                   setInput(event.target.value);
                   if (!event.target.value) { setTerm(""); setPage(1); }
-                }} placeholder="Recipe title…" />
-                <button type="submit" aria-label="Search"><Search size={20} aria-hidden="true" /></button>
+                }} placeholder={t("searchPlaceholder")} />
+                <button type="submit" aria-label={t("search")}><Search size={20} aria-hidden="true" /></button>
               </div>
             </form>
             <label>
-              Category
+              {t("category")}
               <select value={category} onChange={(event) => { setCategory(event.target.value); setPage(1); }}>
-                <option value="">All categories</option>
-                {CATEGORIES.map((item) => <option key={item} value={item}>{item}</option>)}
+                <option value="">{t("allCategories")}</option>
+                {CATEGORIES.map((item) => <option key={item} value={item}>{categoryNames(item)}</option>)}
               </select>
             </label>
             <label>
-              Placement
+              {t("placement")}
               <select value={featured ? "featured" : "all"} onChange={(event) => { setFeatured(event.target.value === "featured"); setPage(1); }}>
-                <option value="all">All public recipes</option>
-                <option value="featured">Featured only</option>
+                <option value="all">{t("allPublicRecipes")}</option>
+                <option value="featured">{t("featuredOnly")}</option>
               </select>
             </label>
           </div>
           <div className={styles.resultsHeader}>
-            <h2 ref={resultsRef} tabIndex={-1}>Public recipes</h2>
-            <p role="status">{recipes.isPending ? "Loading…" : recipes.isError ? "Unavailable" : `${count} ${count === 1 ? "recipe" : "recipes"}`}</p>
+            <h2 ref={resultsRef} tabIndex={-1}>{t("publicRecipes")}</h2>
+            <p role="status">{recipes.isPending ? t("loading") : recipes.isError ? t("unavailable") : t("recipeCount", { count })}</p>
           </div>
           {message && <p role="status" className={styles.message}>{message}</p>}
           {recipes.isPending ? (
-            <LoadingSkeleton variant="admin" label="Loading public recipes…" />
+            <LoadingSkeleton variant="admin" label={t("loadingRecipes")} />
           ) : recipes.isError ? (
             <div className="book-panel">
-              <p role="alert">Couldn’t load the public catalog.</p>
-              <button className="book-action" onClick={() => void recipes.refetch()}>Try Again</button>
+              <p role="alert">{t("loadCatalogError")}</p>
+              <button className="book-action" onClick={() => void recipes.refetch()}>{t("tryAgain")}</button>
             </div>
           ) : !recipes.data?.items.length ? (
             <div className={styles.empty}>
               <Sprig />
-              <p>{term || category || featured ? "No public recipes match your filters." : "There are no public recipes yet."}</p>
-              {term || category || featured ? <button type="button" className="book-action" onClick={resetFilters}>Clear filters</button> : <Link className="book-action" href="/admin/add">Add Public Recipe</Link>}
+              <p>{term || category || featured ? t("noMatches") : t("noRecipes")}</p>
+              {term || category || featured ? <button type="button" className="book-action" onClick={resetFilters}>{t("clearFilters")}</button> : <Link className="book-action" href="/admin/add">{t("addPublicRecipe")}</Link>}
             </div>
           ) : (
             <ul className={styles.list}>
@@ -121,22 +124,22 @@ export default function AdminPage() {
                   </div>
                   <div className={styles.info}>
                     <h3>{recipe.title}</h3>
-                    <p>{recipe.category}</p>
+                    <p>{categoryNames(recipe.category)}</p>
                     <div className={styles.tags}>
-                      <span><Globe size={14} aria-hidden="true" /> Public</span>
-                      {recipe.featured && <span className={styles.featured}><Star size={14} aria-hidden="true" /> Featured{recipe.featuredOrder ? ` · ${recipe.featuredOrder}` : ""}</span>}
-                      {recipe.hiddenByMe && <span><EyeOff size={14} aria-hidden="true" /> Hidden in My Recipes</span>}
+                      <span><Globe size={14} aria-hidden="true" /> {t("public")}</span>
+                      {recipe.featured && <span className={styles.featured}><Star size={14} aria-hidden="true" /> {t("featured")}{recipe.featuredOrder ? ` · ${recipe.featuredOrder}` : ""}</span>}
+                      {recipe.hiddenByMe && <span><EyeOff size={14} aria-hidden="true" /> {t("hiddenInMyRecipes")}</span>}
                     </div>
                   </div>
                   <div className={styles.actions}>
-                    {!recipe.hiddenByMe && <Link href={`/recipe/${recipe.slug}`} aria-label={`View ${recipe.title}`}>View</Link>}
-                    <Link href={`/admin/${recipe.id}/edit`} aria-label={`Edit ${recipe.title}`}><Pencil size={17} aria-hidden="true" /> Edit</Link>
-                    <button type="button" aria-label={`Delete ${recipe.title} for everyone`} disabled={remove.isPending} onClick={() => {
+                    {!recipe.hiddenByMe && <Link href={`/recipe/${recipe.slug}`} aria-label={t("viewRecipe", { title: recipe.title })}>{t("view")}</Link>}
+                    <Link href={`/admin/${recipe.id}/edit`} aria-label={t("editRecipe", { title: recipe.title })}><Pencil size={17} aria-hidden="true" /> {t("edit")}</Link>
+                    <button type="button" aria-label={t("deleteRecipe", { title: recipe.title })} disabled={remove.isPending} onClick={() => {
                       remove.reset();
                       setToDelete(recipe);
                       setMessage("");
                     }}>
-                      <Trash2 size={17} aria-hidden="true" /> Delete
+                      <Trash2 size={17} aria-hidden="true" /> {t("delete")}
                     </button>
                   </div>
                 </li>
@@ -144,22 +147,27 @@ export default function AdminPage() {
             </ul>
           )}
           {pages > 1 && (
-            <nav className={styles.pagination} aria-label="Public recipe pages">
-              <button type="button" aria-label="Previous page" disabled={page <= 1} onClick={() => goTo(page - 1)}><ChevronLeft aria-hidden="true" /></button>
-              <span>Page {page} of {pages}</span>
-              <button type="button" aria-label="Next page" disabled={page >= pages} onClick={() => goTo(page + 1)}><ChevronRight aria-hidden="true" /></button>
+            <nav className={styles.pagination} aria-label={t("pagesLabel")}>
+              <button type="button" aria-label={t("previousPage")} disabled={page <= 1} onClick={() => goTo(page - 1)}><ChevronLeft aria-hidden="true" /></button>
+              <span>{t("pageStatus", { page, pages })}</span>
+              <button type="button" aria-label={t("nextPage")} disabled={page >= pages} onClick={() => goTo(page + 1)}><ChevronRight aria-hidden="true" /></button>
             </nav>
           )}
         </section>
       </div>
-      <Dialog open={!!toDelete} heading="Delete public recipe?" onOpenChange={(open) => {
+      <Dialog open={!!toDelete} heading={t("deleteDialogTitle")} onOpenChange={(open) => {
         if (!open && !remove.isPending) setToDelete(null);
       }}>
-        <p><strong>{toDelete?.title}</strong> will be permanently removed for everyone, including guests and registered users. This also removes favorites, collection entries, reviews, and cooking history linked to this recipe. This cannot be undone.</p>
-        {remove.isError && <p role="alert">Couldn’t delete this recipe. Please try again.</p>}
+        <p>
+          {t.rich("deleteDialogBody", {
+            title: toDelete?.title ?? "",
+            strong: (chunks) => <strong>{chunks}</strong>,
+          })}
+        </p>
+        {remove.isError && <p role="alert">{t("deleteError")}</p>}
         <div className={styles.dialogActions}>
-          <Button variant="outline" disabled={remove.isPending} onClick={() => setToDelete(null)}>Cancel</Button>
-          <Button variant="destructive" disabled={remove.isPending} onClick={confirmDelete}>{remove.isPending ? "Deleting…" : "Delete for Everyone"}</Button>
+          <Button variant="outline" disabled={remove.isPending} onClick={() => setToDelete(null)}>{t("cancel")}</Button>
+          <Button variant="destructive" disabled={remove.isPending} onClick={confirmDelete}>{remove.isPending ? t("deleting") : t("deleteForEveryone")}</Button>
         </div>
       </Dialog>
     </div>

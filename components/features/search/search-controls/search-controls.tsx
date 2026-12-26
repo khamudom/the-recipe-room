@@ -5,12 +5,14 @@ import { useRouter } from "next/navigation";
 import { Button, Input } from "@khamudom/lumen-ui-react";
 import styles from "./search-controls.module.css";
 import { useCallback, useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
 
 interface SearchControlsProps {
   initialQuery?: string;
 }
 
 export function SearchControls({ initialQuery = "" }: SearchControlsProps) {
+  const t = useTranslations("Search");
   const router = useRouter();
   const [searchTerm, setSearchTerm] = useState(initialQuery);
 
@@ -34,17 +36,17 @@ export function SearchControls({ initialQuery = "" }: SearchControlsProps) {
       <form onSubmit={handleSearchSubmit} className={styles.searchContainer}>
         <div className={styles.inputWrapper}>
           <Input
-            placeholder="Search recipes, ingredients, categories"
+            placeholder={t("placeholder")}
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             className={styles.searchInput}
             type="search"
-            aria-label="Search recipes"
+            aria-label={t("searchLabel")}
           />
           <Button
             type="submit"
             className={styles.searchButton}
-            aria-label="Search recipes"
+            aria-label={t("searchLabel")}
             icon={<Search className={styles.buttonIcon} aria-hidden="true" />}
           />
         </div>

@@ -27,12 +27,13 @@ import { RecipeNotes } from "../../cookbook/recipe-notes";
 import { MarkAsCooked } from "../../cookbook/cooking-history";
 import { CookingMode } from "./cooking-mode";
 import styles from "./recipe-detail.module.css";
+import { useTranslations } from "next-intl";
 
 const sections = [
-  { id: "ingredients", label: "Ingredients", Icon: ShoppingBasket },
-  { id: "instructions", label: "Instructions", Icon: NotebookPen },
-  { id: "notes", label: "Notes", Icon: Feather },
-  { id: "reviews", label: "Reviews", Icon: Star },
+  { id: "ingredients", Icon: ShoppingBasket },
+  { id: "instructions", Icon: NotebookPen },
+  { id: "notes", Icon: Feather },
+  { id: "reviews", Icon: Star },
 ] as const;
 const guestSections = sections.filter(({ id }) => id !== "notes");
 type Section = (typeof sections)[number]["id"];
@@ -54,6 +55,7 @@ export function RecipeMethod({
   owner?: string;
   reviews: ReactNode;
 }) {
+  const t = useTranslations("RecipeMethod");
   const router = useRouter();
   const hasRecipeNotes = !!recipe.notes?.trim();
   const tabs = owner || hasRecipeNotes ? sections : guestSections;
@@ -204,17 +206,17 @@ export function RecipeMethod({
       />
       {shopping.isError && (
         <p role="alert" className={styles.scaling}>
-          Couldn’t update shopping list amounts.
+          {t("shoppingUpdateError")}
           <button
             type="button"
             onClick={() => shopping.mutate(shoppingAmounts(recipe.id, groups, factor))}
           >
-            Retry
+            {t("retry")}
           </button>
         </p>
       )}
       {shopping.isSuccess && shopping.data > 0 && (
-        <p role="status" className={styles.result}>Shopping list amounts updated.</p>
+        <p role="status" className={styles.result}>{t("shoppingUpdated")}</p>
       )}
       <Tabs
         className={styles.method}
@@ -226,9 +228,9 @@ export function RecipeMethod({
         <TabsList
           ref={tabList}
           className={styles.tabs}
-          aria-label="Recipe sections"
+          aria-label={t("sections")}
         >
-          {tabs.map(({ id, label, Icon }, index) => (
+          {tabs.map(({ id, Icon }, index) => (
             <TabsTrigger
               key={id}
               value={id}
@@ -260,7 +262,7 @@ export function RecipeMethod({
               }}
             >
               <Icon aria-hidden />
-              {label}
+              {t(id)}
             </TabsTrigger>
           ))}
         </TabsList>
@@ -270,7 +272,7 @@ export function RecipeMethod({
           tabIndex={0}
         >
           <div className={styles.ingredientTitle}>
-            <h2>Ingredients</h2>
+            <h2>{t("ingredients")}</h2>
             {!!total && (
               <AddToList
                 recipe={recipe}
@@ -279,15 +281,15 @@ export function RecipeMethod({
               />
             )}
           </div>
-          {total ? checklist : <p>No ingredients listed.</p>}
+          {total ? checklist : <p>{t("noIngredients")}</p>}
         </TabsContent>
         <TabsContent
           value="instructions"
           className={`${styles.spread} book-panel`}
           tabIndex={0}
         >
-          <h2>Instructions</h2>
-          {!steps.length && <p>No instructions listed.</p>}
+          <h2>{t("instructions")}</h2>
+          {!steps.length && <p>{t("noInstructions")}</p>}
           {instructions.map((group, i) => (
             <div key={i}>
               {group.name && group.name !== "Instructions" && (
@@ -307,7 +309,7 @@ export function RecipeMethod({
         {(owner || hasRecipeNotes) && (
           <TabsContent value="notes" tabIndex={0}>
             <section id="notes" className={styles.recipeNotes}>
-              <h2>Recipe Notes</h2>
+              <h2>{t("recipeNotes")}</h2>
               {hasRecipeNotes && (
                 <div className={`book-panel ${styles.sourceNotes}`}>
                   <p>{recipe.notes}</p>
@@ -332,7 +334,7 @@ export function RecipeMethod({
               aria-haspopup="dialog"
             >
               <CookingPot aria-hidden />
-              {progress.started ? "Resume Cooking" : "Start Cooking"}
+              {progress.started ? t("resumeCooking") : t("startCooking")}
               <ChevronRight aria-hidden />
             </button>
           )}
@@ -348,7 +350,7 @@ export function RecipeMethod({
       {open && steps.length > 0 && (
         <CookingMode
           recipe={recipe}
-          yieldLabel={base ? `Serves ${portions}` : `${portions} ${portions === 1 ? "batch" : "batches"}`}
+          yieldLabel={base ? t("serves", { count: portions }) : t("batchCount", { count: portions })}
           signedIn={!!owner}
           steps={steps}
           index={progress.step}
@@ -362,8 +364,8 @@ export function RecipeMethod({
             setOpen(false);
             setFinished(
               saved
-                ? "Saved to cooking history."
-                : "Cooking complete. Enjoy your meal!"
+                ? t("savedToHistory")
+                : t("cookingComplete")
             );
           }}
         />

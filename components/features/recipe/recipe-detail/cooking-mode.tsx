@@ -22,6 +22,7 @@ import { useChangeCook } from "@/hooks/use-cooking-history";
 import { CookForm } from "../../cookbook/cooking-history";
 import { Masthead, Sprig } from "../../cookbook/masthead";
 import styles from "./cooking-mode.module.css";
+import { useTranslations } from "next-intl";
 
 interface Props {
   recipe: Recipe;
@@ -50,6 +51,7 @@ export function CookingMode({
   pause,
   finish,
 }: Props) {
+  const t = useTranslations("CookingMode");
   const dialog = useRef<HTMLDialogElement>(null);
   const content = useRef<HTMLDivElement>(null);
   const title = useRef<HTMLHeadingElement>(null);
@@ -80,7 +82,7 @@ export function CookingMode({
   return (
     <dialog
       ref={dialog}
-      aria-label={"Cooking mode: " + recipe.title}
+      aria-label={t("label", { title: recipe.title })}
       className={styles.mode}
       onCancel={(event) => {
         event.preventDefault();
@@ -110,7 +112,7 @@ export function CookingMode({
         <Masthead compact />
         <button
           type="button"
-          aria-label="Pause and exit cooking mode"
+          aria-label={t("pauseAndExit")}
           onClick={pause}
           disabled={change.isPending}
         >
@@ -144,11 +146,11 @@ export function CookingMode({
             <section hidden={!done} className={styles.done}>
               <Sprig />
               <h2 ref={done ? title : null} tabIndex={-1}>
-                Bon appétit!
+                {t("bonAppetit")}
               </h2>
               {signedIn ? (
                 <>
-                  <p>Keep this meal in your cooking history?</p>
+                  <p>{t("saveHistoryPrompt")}</p>
                   <CookForm
                     action={{ kind: "add", recipe }}
                     change={change}
@@ -160,17 +162,16 @@ export function CookingMode({
                     disabled={change.isPending}
                     onClick={() => finish(false)}
                   >
-                    Finish without saving
+                    {t("finishWithoutSaving")}
                   </button>
                 </>
               ) : (
                 <>
                   <p>
-                    Enjoy your meal. You’re cooking as a guest, so this cook
-                    won’t be saved.
+                    {t("guestNotSaved")}
                   </p>
                   <button className="book-action" onClick={() => finish(false)}>
-                    Back to Recipe
+                    {t("backToRecipe")}
                   </button>
                 </>
               )}
@@ -180,12 +181,12 @@ export function CookingMode({
             <>
               <div className={styles.progress}>
                 <h2 ref={title} tabIndex={-1}>
-                  Step {index + 1} of {steps.length}
+                  {t("stepProgress", { current: index + 1, total: steps.length })}
                 </h2>
                 <label>
-                  <ListOrdered size={19} /> All steps
+                  <ListOrdered size={19} /> {t("allSteps")}
                   <select
-                    aria-label="Jump to step"
+                    aria-label={t("jumpToStep")}
                     value={index}
                     onChange={(event) => go(Number(event.target.value))}
                   >
@@ -200,7 +201,7 @@ export function CookingMode({
                 </label>
               </div>
               <progress
-                aria-label="Cooking progress"
+                aria-label={t("cookingProgress")}
                 max={steps.length}
                 value={index + 1}
               />
@@ -212,12 +213,12 @@ export function CookingMode({
                 >
                   <h3>
                     <CookingPot aria-hidden />
-                    {current.group || "Instructions"}
+                    {current.group || t("instructions")}
                   </h3>
                   <p>{current.text}</p>
                   {next && (
                     <div className={styles.next}>
-                      <strong>Up next</strong>{" "}
+                      <strong>{t("upNext")}</strong>{" "}
                       {next.group && next.group !== current.group
                         ? next.group + " — "
                         : ""}
@@ -232,7 +233,7 @@ export function CookingMode({
                     className={"book-panel " + styles.list}
                   >
                     <summary>
-                      <ShoppingBasket aria-hidden size={20} /> Ingredients{" "}
+                      <ShoppingBasket aria-hidden size={20} /> {t("ingredients")}{" "}
                       <span>
                         {checked}/{total}
                       </span>
@@ -252,7 +253,7 @@ export function CookingMode({
           onClick={() => (done ? setPhase("review") : go(index - 1))}
         >
           <ChevronLeft size={20} />
-          {done ? "Last Step" : "Previous"}
+          {done ? t("lastStep") : t("previous")}
         </button>
         {!done && (
           <button
@@ -260,7 +261,7 @@ export function CookingMode({
             className="book-action"
             onClick={() => (last ? setPhase("finish") : go(index + 1))}
           >
-            {last ? "Finish Cooking" : "Next Step"}
+            {last ? t("finishCooking") : t("nextStep")}
             {last ? <Check size={20} /> : <ChevronRight size={20} />}
           </button>
         )}

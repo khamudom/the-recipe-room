@@ -2,12 +2,28 @@
 export const MAX_IMAGE_BYTES = 20 * 1024 * 1024;
 export type ImageSource = "file" | "camera" | "drop" | "clipboard";
 
-export function validateImageSelection(files: readonly File[], multiple: boolean): string | null {
+export interface ImageValidationMessages {
+  invalidImage: string;
+  singlePhoto: string;
+  imageTooLarge: string;
+}
+
+const englishValidationMessages: ImageValidationMessages = {
+  invalidImage: "Choose a valid image file.",
+  singlePhoto: "Choose one photo at a time.",
+  imageTooLarge: "Each image must be 20 MB or smaller.",
+};
+
+export function validateImageSelection(
+  files: readonly File[],
+  multiple: boolean,
+  messages: ImageValidationMessages = englishValidationMessages,
+): string | null {
   if (!files.length || files.some((file) => !file.type.startsWith("image/") || !file.size)) {
-    return "Choose a valid image file.";
+    return messages.invalidImage;
   }
-  if (!multiple && files.length > 1) return "Choose one photo at a time.";
-  if (files.some((file) => file.size > MAX_IMAGE_BYTES)) return "Each image must be 20 MB or smaller.";
+  if (!multiple && files.length > 1) return messages.singlePhoto;
+  if (files.some((file) => file.size > MAX_IMAGE_BYTES)) return messages.imageTooLarge;
   return null;
 }
 

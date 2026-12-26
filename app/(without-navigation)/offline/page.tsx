@@ -1,10 +1,13 @@
 "use client";
 import { Notice } from "@/components/features/cookbook/notice";
+import { useTranslations } from "next-intl";
 
 export default function OfflinePage() {
+  const t = useTranslations("App");
+
   return (
-    <Notice title="You’re offline" retry={() => window.location.reload()}>
-      Reconnect to load your latest recipes and save changes.
+    <Notice title={t("offlineTitle")} retry={() => window.location.reload()}>
+      {t("offlineBody")}
     </Notice>
   );
 }

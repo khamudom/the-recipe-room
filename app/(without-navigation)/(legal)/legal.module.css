@@ -63,6 +63,11 @@
   margin-top: 1rem;
 }
 
+.language {
+  width: min(100%, 16rem);
+  margin: 0.75rem auto 0;
+}
+
 @media (max-width: 480px) {
   .sheet {
     overflow-wrap: anywhere;

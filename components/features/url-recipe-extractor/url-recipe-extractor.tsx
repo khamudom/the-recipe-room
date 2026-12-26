@@ -7,6 +7,7 @@ import { Button, Input, Textarea } from "@khamudom/lumen-ui-react";
 import type { AIRecipeAnalysisResult } from "@/types/recipe";
 import { MAX_RECIPE_TEXT_LENGTH, MAX_RECIPE_URL_LENGTH, normalizeRecipeWebsiteUrl } from "@/lib/recipe-website-url";
 import styles from "../recipe-importer/importer.module.css";
+import { useTranslations } from "next-intl";
 
 interface URLRecipeExtractorProps {
   onExtractionComplete: (recipe: AIRecipeAnalysisResult) => void;
@@ -14,6 +15,7 @@ interface URLRecipeExtractorProps {
 }
 
 export function URLRecipeExtractor({ onExtractionComplete, onCancel }: URLRecipeExtractorProps) {
+  const t = useTranslations("WebsiteImporter");
   const [url, setUrl] = useState("");
   const [recipeText, setRecipeText] = useState("");
   const [showPaste, setShowPaste] = useState(false);
@@ -40,12 +42,12 @@ export function URLRecipeExtractor({ onExtractionComplete, onCancel }: URLRecipe
     if (requestRef.current) return;
     const normalized = normalizeRecipeWebsiteUrl(url);
     if (!normalized) {
-      setUrlError("Enter a valid public HTTPS recipe link.");
+      setUrlError(t("urlError"));
       document.getElementById("website-recipe-url")?.focus();
       return;
     }
     if (showPaste && !recipeText.trim()) {
-      setError("Paste the recipe text to continue.");
+      setError(t("textError"));
       document.getElementById("website-recipe-text")?.focus();
       return;
     }
@@ -67,11 +69,11 @@ export function URLRecipeExtractor({ onExtractionComplete, onCancel }: URLRecipe
           focusPasteRef.current = true;
           setShowPaste(true);
         }
-        throw new Error(data?.error || "Couldn’t import this recipe. Please try again.");
+        throw new Error(t("importError"));
       }
       onExtractionComplete(data.recipe);
     } catch (err) {
-      if (!controller.signal.aborted) setError(err instanceof Error ? err.message : "Couldn’t import this recipe. Please try again.");
+      if (!controller.signal.aborted) setError(err instanceof Error ? err.message : t("importError"));
     } finally {
       requestRef.current = null;
       if (!controller.signal.aborted) setImporting(false);
@@ -81,16 +83,16 @@ export function URLRecipeExtractor({ onExtractionComplete, onCancel }: URLRecipe
   return (
     <section className={styles.container} aria-labelledby="website-import-title">
       <div className={styles.header}>
-        <Button type="button" variant="outline" onClick={onCancel} icon={<ArrowLeft aria-hidden="true" />} aria-label="Back to recipe editor" />
+        <Button type="button" variant="outline" onClick={onCancel} icon={<ArrowLeft aria-hidden="true" />} aria-label={t("backToEditor")} />
         <h1 id="website-import-title" ref={headingRef} tabIndex={-1}>
-          <Globe aria-hidden="true" /> Import from a Website
+          <Globe aria-hidden="true" /> {t("title")}
         </h1>
       </div>
       <form className={`book-panel ${styles.form}`} onSubmit={importRecipe}>
-        <p>Paste a link to a recipe. We’ll fill in the ingredients, instructions, and other available details for you to review, replacing your current recipe entries.</p>
+        <p>{t("description")}</p>
         <Input
           id="website-recipe-url"
-          label="Recipe website link"
+          label={t("linkLabel")}
           type="url"
           placeholder="https://example.com/recipes/lasagna"
           value={url}
@@ -99,37 +101,37 @@ export function URLRecipeExtractor({ onExtractionComplete, onCancel }: URLRecipe
           maxLength={MAX_RECIPE_URL_LENGTH}
           required
           disabled={importing}
-          helperText="The original website link is saved with your recipe."
+          helperText={t("linkHelp")}
         />
         {error && <p className={styles.error} role="alert">{error}</p>}
         {showPaste ? (
           <Textarea
             id="website-recipe-text"
-            label="Recipe text"
-            placeholder="Paste the recipe, including any chef notes or nutrition facts…"
+            label={t("textLabel")}
+            placeholder={t("textPlaceholder")}
             value={recipeText}
             onChange={(event) => { setRecipeText(event.target.value); setError(""); }}
             rows={12}
             required
             maxLength={MAX_RECIPE_TEXT_LENGTH}
             disabled={importing}
-            helperText="Chef Milo will use the text you provide instead of visiting the website."
+            helperText={t("textHelp")}
           />
         ) : (
-          <p className={styles.info}>Some websites restrict automated imports. For those sites, you can paste the recipe text instead.</p>
+          <p className={styles.info}>{t("restrictedInfo")}</p>
         )}
         <Button className={styles.textAction} type="button" variant="ghost" disabled={importing} aria-expanded={showPaste} onClick={() => {
           setError("");
           if (!showPaste) focusPasteRef.current = true;
           setShowPaste(!showPaste);
-        }}>{showPaste ? "Try the website link instead" : "Paste recipe text instead"}</Button>
+        }}>{showPaste ? t("tryLink") : t("pasteInstead")}</Button>
         <div className={styles.actions}>
-          <Button type="button" variant="outline" onClick={onCancel}>Cancel</Button>
+          <Button type="button" variant="outline" onClick={onCancel}>{t("cancel")}</Button>
           <Button type="submit" disabled={importing} loading={importing} icon={!importing ? <Sparkles aria-hidden="true" /> : undefined}>
-            {importing ? "Importing recipe…" : "Import Recipe"}
+            {importing ? t("importing") : t("importRecipe")}
           </Button>
         </div>
-        <div role="status" className={styles.status}>{importing ? "Reading recipe details…" : ""}</div>
+        <div role="status" className={styles.status}>{importing ? t("reading") : ""}</div>
       </form>
     </section>
   );

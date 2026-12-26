@@ -7,6 +7,7 @@ import { Button, Input, Textarea } from "@khamudom/lumen-ui-react";
 import { MAX_INSTAGRAM_CAPTION_LENGTH, normalizeInstagramUrl } from "@/lib/instagram-url";
 import type { AIRecipeAnalysisResult } from "@/types/recipe";
 import styles from "../recipe-importer/importer.module.css";
+import { useTranslations } from "next-intl";
 
 interface InstagramRecipeImporterProps {
   onImportComplete: (recipe: AIRecipeAnalysisResult) => void;
@@ -14,6 +15,7 @@ interface InstagramRecipeImporterProps {
 }
 
 export function InstagramRecipeImporter({ onImportComplete, onCancel }: InstagramRecipeImporterProps) {
+  const t = useTranslations("InstagramImporter");
   const [instagramUrl, setInstagramUrl] = useState("");
   const [caption, setCaption] = useState("");
   const [urlError, setUrlError] = useState("");
@@ -32,12 +34,12 @@ export function InstagramRecipeImporter({ onImportComplete, onCancel }: Instagra
     if (requestRef.current) return;
     const url = normalizeInstagramUrl(instagramUrl);
     if (!url) {
-      setUrlError("Enter an Instagram post or Reel link.");
+      setUrlError(t("urlError"));
       document.getElementById("instagram-import-url")?.focus();
       return;
     }
     if (!caption.trim()) {
-      setError("Paste the recipe caption before importing.");
+      setError(t("captionError"));
       document.getElementById("instagram-import-caption")?.focus();
       return;
     }
@@ -55,12 +57,12 @@ export function InstagramRecipeImporter({ onImportComplete, onCancel }: Instagra
       });
       const data = await response.json().catch(() => null);
       if (!response.ok || !data?.recipe) {
-        throw new Error(data?.error || "Couldn’t import this recipe. Please try again.");
+        throw new Error(t("importError"));
       }
       if (!controller.signal.aborted) onImportComplete(data.recipe);
     } catch (err) {
       if (!controller.signal.aborted) {
-        setError(err instanceof Error ? err.message : "Couldn’t import this recipe. Please try again.");
+        setError(err instanceof Error ? err.message : t("importError"));
       }
     } finally {
       requestRef.current = null;
@@ -71,16 +73,16 @@ export function InstagramRecipeImporter({ onImportComplete, onCancel }: Instagra
   return (
     <section className={styles.container} aria-labelledby="instagram-import-title">
       <div className={styles.header}>
-        <Button type="button" variant="outline" onClick={onCancel} icon={<ArrowLeft aria-hidden="true" />} aria-label="Back to recipe editor" />
+        <Button type="button" variant="outline" onClick={onCancel} icon={<ArrowLeft aria-hidden="true" />} aria-label={t("backToEditor")} />
         <h1 id="instagram-import-title" ref={headingRef} tabIndex={-1}>
-          <Instagram aria-hidden="true" /> Import from Instagram
+          <Instagram aria-hidden="true" /> {t("title")}
         </h1>
       </div>
       <form className={`book-panel ${styles.form}`} onSubmit={importRecipe}>
-        <p>Copy the link and caption from an Instagram post or Reel. Chef Milo will fill in your recipe for you to review, replacing your current recipe entries.</p>
+        <p>{t("description")}</p>
         <Input
           id="instagram-import-url"
-          label="Instagram post or Reel link"
+          label={t("linkLabel")}
           type="url"
           placeholder="https://www.instagram.com/reel/…"
           value={instagramUrl}
@@ -89,29 +91,29 @@ export function InstagramRecipeImporter({ onImportComplete, onCancel }: Instagra
           maxLength={2048}
           required
           disabled={importing}
-          helperText="The link will be saved with your recipe so you can return to the original post."
+          helperText={t("linkHelp")}
         />
         <Textarea
           id="instagram-import-caption"
-          label="Recipe caption"
-          placeholder="Paste the ingredients and instructions from the post here…"
+          label={t("captionLabel")}
+          placeholder={t("captionPlaceholder")}
           value={caption}
           onChange={(event) => { setCaption(event.target.value); setError(""); }}
           rows={12}
           maxLength={MAX_INSTAGRAM_CAPTION_LENGTH}
           required
           disabled={importing}
-          helperText="Include the full text, including any ingredient groups and directions."
+          helperText={t("captionHelp")}
         />
-        <p className={styles.info}>Chef Milo reads the pasted text, not the post or video itself. You can add any details the caption is missing before saving.</p>
+        <p className={styles.info}>{t("privacyInfo")}</p>
         {error && <p className={styles.error} role="alert">{error}</p>}
         <div className={styles.actions}>
-          <Button type="button" variant="outline" onClick={onCancel}>Cancel</Button>
+          <Button type="button" variant="outline" onClick={onCancel}>{t("cancel")}</Button>
           <Button type="submit" disabled={importing} loading={importing} icon={!importing ? <Sparkles aria-hidden="true" /> : undefined}>
-            {importing ? "Importing recipe…" : "Import Recipe"}
+            {importing ? t("importing") : t("importRecipe")}
           </Button>
         </div>
-        <div role="status" className={styles.status}>{importing ? "Chef Milo is organizing your recipe…" : ""}</div>
+        <div role="status" className={styles.status}>{importing ? t("organizing") : ""}</div>
       </form>
     </section>
   );

@@ -10,6 +10,7 @@ import { Sprig } from "./masthead";
 import styles from "./recipe-reviews.module.css";
 import notes from "./recipe-notes.module.css";
 import organizer from "./organizer.module.css";
+import { useLocale, useTranslations } from "next-intl";
 
 const stars = [1, 2, 3, 4, 5];
 function Stars({ value }: { value: number }) {
@@ -31,6 +32,7 @@ function Stars({ value }: { value: number }) {
   );
 }
 export function RatingLink({ reviews }: { reviews: Reviews }) {
+  const t = useTranslations("RecipeReviews");
   const { mine, summary, shared, owner } = reviews;
   const stats = shared ? summary.data : null;
   const value = stats?.average ?? mine.data?.rating ?? 0;
@@ -40,14 +42,14 @@ export function RatingLink({ reviews }: { reviews: Reviews }) {
       {stats ? (
         <>
           <strong>{Number(stats.average).toFixed(1)}</strong> ({stats.ratings}{" "}
-          {stats.ratings === 1 ? "rating" : "ratings"})
+          {t("ratingCount", { count: stats.ratings })})
         </>
       ) : mine.data ? (
-        "Your rating · " + value + "/5"
+        t("yourRatingValue", { value })
       ) : owner ? (
-        "Rate recipe"
+        t("rateRecipe")
       ) : (
-        "Reviews"
+        t("reviews")
       )}
     </a>
   );
@@ -62,6 +64,7 @@ function Editor({
   remove: boolean;
   close: () => void;
 }) {
+  const t = useTranslations("RecipeReviews");
   const { mine, change, shared } = reviews;
   const [publish, setPublish] = useState(shared && (mine.data?.shared ?? true));
   const [rating, setRating] = useState(mine.data?.rating ?? 0);
@@ -69,10 +72,10 @@ function Editor({
   const [body, setBody] = useState(mine.data?.body ?? "");
   const pending = change.isPending;
   const title = remove
-    ? "Delete rating and review?"
+    ? t("deleteTitle")
     : mine.data
-      ? "Edit your review"
-      : "Rate this recipe";
+      ? t("editTitle")
+      : t("rateTitle");
   return (
     <Dialog
       open
@@ -102,13 +105,12 @@ function Editor({
       >
         {remove ? (
           <p>
-            This will remove your star rating and any review you wrote for this
-            recipe.
+            {t("deleteDescription")}
           </p>
         ) : (
           <>
             <fieldset disabled={pending}>
-              <legend>Your rating</legend>
+              <legend>{t("yourRating")}</legend>
               <div className={styles.choose} onMouseLeave={() => setHover(0)}>
                 {stars.map((n) => (
                   <label key={n} onMouseEnter={() => setHover(n)}>
@@ -117,7 +119,7 @@ function Editor({
                       name="rating"
                       required
                       value={n}
-                      aria-label={n + " " + (n === 1 ? "star" : "stars")}
+                      aria-label={t("starCount", { count: n })}
                       checked={rating === n}
                       onChange={() => {
                         setHover(0);
@@ -132,17 +134,17 @@ function Editor({
                 ))}
               </div>
               <span aria-live="polite">
-                {rating ? rating + " out of 5" : "Choose a star"}
+                {rating ? t("outOfFive", { value: rating }) : t("chooseStar")}
               </span>
             </fieldset>
             <label>
-              Review (optional)
+              {t("reviewOptional")}
               <textarea
                 rows={4}
                 maxLength={reviewLimit}
                 disabled={pending}
                 value={body}
-                placeholder="How did it turn out? What would you make again?"
+                placeholder={t("reviewPlaceholder")}
                 onChange={(event) => setBody(event.target.value)}
               />
             </label>
@@ -154,31 +156,31 @@ function Editor({
                   checked={publish}
                   onChange={(e) => setPublish(e.target.checked)}
                 />
-                Share with other cooks
+                {t("shareWithCooks")}
               </label>
             )}
             <small>
               {shared && publish
-                ? "Anyone who can view this recipe can read your rating and review."
-                : "Only you can see this rating and review."}
+                ? t("sharedVisibility")
+                : t("privateVisibility")}
             </small>
           </>
         )}
         {change.isError && (
-          <p role="alert">Couldn’t save this change. Please try again.</p>
+          <p role="alert">{t("saveError")}</p>
         )}
         <div className={styles.controls}>
           <button type="button" disabled={pending} onClick={close}>
-            Cancel
+            {t("cancel")}
           </button>
           <button type="submit" disabled={pending || (!remove && !rating)}>
             {pending
-              ? "Saving…"
+              ? t("saving")
               : remove
-                ? "Delete"
+                ? t("delete")
                 : shared && publish
-                  ? "Publish review"
-                  : "Save review"}
+                  ? t("publishReview")
+                  : t("saveReview")}
           </button>
         </div>
       </form>
@@ -187,6 +189,8 @@ function Editor({
 }
 
 export function RecipeReviews({ reviews }: { reviews: Reviews }) {
+  const t = useTranslations("RecipeReviews");
+  const locale = useLocale();
   const { owner, loading, shared, mine, feed, change, summary } = reviews;
   const [editor, setEditor] = useState<"write" | "remove" | null>(null);
   function open(mode: "write" | "remove") {
@@ -209,35 +213,36 @@ export function RecipeReviews({ reviews }: { reviews: Reviews }) {
     >
       <h2 id="reviews-heading">
         <Sprig />
-        Ratings &amp; Reviews
+        {t("ratingsAndReviews")}
         <Sprig />
       </h2>
       {shared && summary.isError ? (
         <button className="book-action" onClick={() => summary.refetch()}>
-          Retry ratings
+          {t("retryRatings")}
         </button>
       ) : shared && summary.data ? (
         <p className={styles.info}>
-          {Number(summary.data.average).toFixed(1)} out of 5 ·{" "}
-          {summary.data.reviews}{" "}
-          {summary.data.reviews === 1 ? "review" : "reviews"}
+          {t("summary", {
+            average: Number(summary.data.average).toFixed(1),
+            count: summary.data.reviews,
+          })}
         </p>
       ) : null}
       {loading || (owner && mine.isPending) ? (
-        <LoadingSpinner label="Opening reviews…" />
+        <LoadingSpinner label={t("openingReviews")} />
       ) : !owner ? (
-        <Link href="/auth/signin">Sign in to rate this recipe</Link>
+        <Link href="/auth/signin">{t("signInToRate")}</Link>
       ) : mine.isError ? (
         <button className="book-action" onClick={() => mine.refetch()}>
-          Retry loading your rating
+          {t("retryYourRating")}
         </button>
       ) : (
         !own && (
           <>
-            <p className={styles.info}>How did this recipe turn out?</p>
+            <p className={styles.info}>{t("howDidItTurnOut")}</p>
             <button className="book-action" onClick={() => open("write")}>
               <Feather size={19} aria-hidden />
-              Rate &amp; Review
+              {t("rateAndReview")}
             </button>
           </>
         )
@@ -248,10 +253,10 @@ export function RecipeReviews({ reviews }: { reviews: Reviews }) {
             <li key={entry.id}>
               <div className={styles.byline}>
                 <strong>
-                  {entry === own ? "Your rating" : "Recipe Room cook"}
+                  {entry === own ? t("yourRating") : t("recipeRoomCook")}
                 </strong>
                 <time dateTime={entry.created_at}>
-                  {new Date(entry.created_at).toLocaleDateString("en-US", {
+                  {new Date(entry.created_at).toLocaleDateString(locale, {
                     year: "numeric",
                     month: "short",
                     day: "numeric",
@@ -269,22 +274,22 @@ export function RecipeReviews({ reviews }: { reviews: Reviews }) {
                   <>
                     <small>
                       {entry.local
-                        ? "This browser only"
+                        ? t("browserOnly")
                         : entry.shared && shared
-                          ? "Shared"
-                          : "Private"}
+                          ? t("shared")
+                          : t("private")}
                     </small>
                     <button
                       onClick={() => open("write")}
-                      aria-label="Edit review"
+                      aria-label={t("editReview")}
                     >
-                      <Pencil size={17} /> Edit
+                      <Pencil size={17} /> {t("edit")}
                     </button>
                     <button
                       onClick={() => open("remove")}
-                      aria-label="Delete review"
+                      aria-label={t("deleteReview")}
                     >
-                      <Trash2 size={17} /> Delete
+                      <Trash2 size={17} /> {t("delete")}
                     </button>
                   </>
                 )}
@@ -297,7 +302,7 @@ export function RecipeReviews({ reviews }: { reviews: Reviews }) {
         !!summary.data?.reviews &&
         (feed.isError ? (
           <button className="book-action" onClick={() => feed.refetch()}>
-            Retry reviews
+            {t("retryReviews")}
           </button>
         ) : feed.hasNextPage ? (
           <button
@@ -305,7 +310,7 @@ export function RecipeReviews({ reviews }: { reviews: Reviews }) {
             disabled={feed.isFetchingNextPage}
             onClick={() => feed.fetchNextPage()}
           >
-            More reviews
+            {t("moreReviews")}
           </button>
         ) : null)}
       {editor && (

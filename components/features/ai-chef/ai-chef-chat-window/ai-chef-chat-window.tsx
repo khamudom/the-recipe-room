@@ -1,5 +1,6 @@
 import Image from "next/image";
 import React, { useState, useRef, useEffect, RefObject } from "react";
+import { useFormatter, useTranslations } from "next-intl";
 import {
   X,
   Maximize2,
@@ -29,10 +30,10 @@ import styles from "./ai-chef-chat-window.module.css";
 function dateGroup(timestamp: number) {
   const today = new Date();
   today.setHours(0, 0, 0, 0);
-  if (timestamp >= today.getTime()) return "Today";
-  if (timestamp >= today.setDate(today.getDate() - 1)) return "Yesterday";
-  if (timestamp >= today.setDate(today.getDate() - 6)) return "Previous 7 days";
-  return "Older";
+  if (timestamp >= today.getTime()) return "today";
+  if (timestamp >= today.setDate(today.getDate() - 1)) return "yesterday";
+  if (timestamp >= today.setDate(today.getDate() - 6)) return "previousWeek";
+  return "older";
 }
 
 interface Props {
@@ -42,6 +43,8 @@ interface Props {
 }
 
 export function AIChefChatWindow({ owner, onClose, buttonRef }: Props) {
+  const t = useTranslations("AIChef");
+  const format = useFormatter();
   const [chats, setChats] = useState<Summary[]>([]);
   const [active, setActive] = useState<Chat>();
   const activeId = active?.id;
@@ -80,9 +83,7 @@ export function AIChefChatWindow({ owner, onClose, buttonRef }: Props) {
       ]);
       setWarning("");
     } catch {
-      setWarning(
-        "Changes haven’t been saved to your account. Check your connection or reopen the chat from History.",
-      );
+      setWarning(t("saveWarning"));
     }
   }
 
@@ -95,12 +96,12 @@ export function AIChefChatWindow({ owner, onClose, buttonRef }: Props) {
       if (saved.current === messages.length) {
         setWarning(
           history.failed
-            ? "Some browser chats could not be loaded or imported."
+            ? t("historyImportWarning")
             : "",
         );
       }
     } catch {
-      setWarning("Couldn’t refresh history. Close History and try again.");
+      setWarning(t("historyRefreshError"));
     } finally {
       setBusy(false);
     }
@@ -109,7 +110,7 @@ export function AIChefChatWindow({ owner, onClose, buttonRef }: Props) {
   async function selectChat(summary?: Summary) {
     if (
       saved.current !== messages.length &&
-      !window.confirm("Discard unsaved messages?")
+      !window.confirm(t("discardConfirm"))
     )
       return;
     setBusy(true);
@@ -121,7 +122,7 @@ export function AIChefChatWindow({ owner, onClose, buttonRef }: Props) {
       setShowHistory(false);
       setWarning("");
     } catch {
-      setWarning("Couldn’t open this chat. Please try again.");
+      setWarning(t("openError"));
     } finally {
       setBusy(false);
     }
@@ -129,7 +130,7 @@ export function AIChefChatWindow({ owner, onClose, buttonRef }: Props) {
 
   async function removeChat(id: string) {
     if (
-      !window.confirm("Delete this chat from your account on all devices?")
+      !window.confirm(t("deleteConfirm"))
     )
       return;
     setBusy(true);
@@ -143,7 +144,7 @@ export function AIChefChatWindow({ owner, onClose, buttonRef }: Props) {
         setWarning("");
       }
     } catch {
-      setWarning("Couldn’t delete this chat. Please try again.");
+      setWarning(t("deleteError"));
     } finally {
       setBusy(false);
     }
@@ -229,7 +230,7 @@ export function AIChefChatWindow({ owner, onClose, buttonRef }: Props) {
       await updateChat(id, [...pending, { sender: "ai", text: fullResponse }]);
     } catch (error) {
       console.error("Error sending message:", error);
-      setWarning("Chef Milo couldn’t reply. Please try again.");
+      setWarning(t("replyError"));
     } finally {
       setStreamingMessage("");
       setLoading(false);
@@ -252,7 +253,7 @@ export function AIChefChatWindow({ owner, onClose, buttonRef }: Props) {
       className={`${styles.chatWindow} ${isMaximized ? styles.maximized : ""}`}
       role="dialog"
       aria-modal="true"
-      aria-label="Chef Milo’s Kitchen"
+      aria-label={t("dialogLabel")}
       onKeyDown={(event) => {
         if (event.key === "Escape") onClose();
         if (event.key !== "Tab") return;
@@ -272,13 +273,13 @@ export function AIChefChatWindow({ owner, onClose, buttonRef }: Props) {
       ref={chatWindowRef}
     >
       <div className={styles.header}>
-        <h3>Chef Milo&apos;s Kitchen</h3>
+        <h3>{t("title")}</h3>
         <div className={styles.headerActions}>
           <Button
             variant="ghost"
             onClick={toggleMaximize}
             className={styles.maximizeButton}
-            aria-label={isMaximized ? "Restore chat size" : "Maximize chat"}
+            aria-label={isMaximized ? t("restore") : t("maximize")}
             icon={
               isMaximized ? <Minimize2 size={18} /> : <Maximize2 size={18} />
             }
@@ -287,7 +288,7 @@ export function AIChefChatWindow({ owner, onClose, buttonRef }: Props) {
             variant="ghost"
             onClick={onClose}
             className={styles.closeButton}
-            aria-label="Close chat"
+            aria-label={t("close")}
             icon={<X size={18} />}
           />
         </div>
@@ -307,25 +308,25 @@ export function AIChefChatWindow({ owner, onClose, buttonRef }: Props) {
                 }
               }}
             >
-              Retry save
+              {t("retrySave")}
             </Button>
           )}
         </p>
       )}
       {busy ? (
-        <LoadingSpinner label="Loading chats…" />
+        <LoadingSpinner label={t("loadingChats")} />
       ) : showHistory ? (
-        <section className={styles.history} aria-label="Chat history">
+        <section className={styles.history} aria-label={t("history")}>
           <div className={styles.actions}>
             <Button variant="ghost" onClick={() => setShowHistory(false)}>
-              <ArrowLeft size={16} /> Back
+              <ArrowLeft size={16} /> {t("back")}
             </Button>
-            <h4>Chat history</h4>
+            <h4>{t("history")}</h4>
           </div>
           <p className={styles.notice}>
             {chats.length
-              ? "Saved to your account"
-              : "Your chats will appear here after you send a message."}
+              ? t("savedToAccount")
+              : t("emptyHistory")}
           </p>
           <div className={styles.list}>
             {chats.map((chat, index) => {
@@ -335,7 +336,9 @@ export function AIChefChatWindow({ owner, onClose, buttonRef }: Props) {
                 <React.Fragment key={chat.id}>
                   {(index === 0 ||
                     dateGroup(chats[index - 1].updatedAt) !== group) && (
-                    <h5 className={styles.notice}>{group}</h5>
+                    <h5 className={styles.notice}>
+                      {t(`dateGroups.${group}`)}
+                    </h5>
                   )}
                   <div className={styles.row}>
                     <button
@@ -345,7 +348,7 @@ export function AIChefChatWindow({ owner, onClose, buttonRef }: Props) {
                     >
                       <strong>{title}</strong>
                       <time dateTime={new Date(chat.updatedAt).toISOString()}>
-                        {new Date(chat.updatedAt).toLocaleString(undefined, {
+                        {format.dateTime(new Date(chat.updatedAt), {
                           dateStyle: "medium",
                           timeStyle: "short",
                         })}
@@ -353,7 +356,7 @@ export function AIChefChatWindow({ owner, onClose, buttonRef }: Props) {
                     </button>
                     <Button
                       variant="ghost"
-                      aria-label={`Delete chat: ${title}`}
+                      aria-label={t("deleteChat", { title })}
                       onClick={() => removeChat(chat.id)}
                       icon={<Trash2 size={16} />}
                     />
@@ -363,7 +366,7 @@ export function AIChefChatWindow({ owner, onClose, buttonRef }: Props) {
             })}
           </div>
           <Button onClick={() => selectChat()}>
-            <SquarePen size={16} /> New chat
+            <SquarePen size={16} /> {t("newChat")}
           </Button>
         </section>
       ) : (
@@ -377,12 +380,12 @@ export function AIChefChatWindow({ owner, onClose, buttonRef }: Props) {
                   height={84}
                   alt=""
                 />
-                <p>Welcome to my kitchen! What shall we cook today?</p>
+                <p>{t("welcome")}</p>
                 <div className={styles.prompts}>
                   {[
-                    "Help me plan dinner",
-                    "Suggest a substitution",
-                    "Explain a cooking technique",
+                    t("prompts.dinner"),
+                    t("prompts.substitution"),
+                    t("prompts.technique"),
                   ].map((prompt) => (
                     <button
                       key={prompt}
@@ -411,7 +414,7 @@ export function AIChefChatWindow({ owner, onClose, buttonRef }: Props) {
               <div className={styles.loadingContainer}>
                 <LoadingSpinner
                   size="medium"
-                  label="Chef is thinking..."
+                  label={t("thinking")}
                   centered={false}
                   animationPath="/assets/lottie/chat-bubble/Animation - 1751394047556.json"
                 />
@@ -419,7 +422,7 @@ export function AIChefChatWindow({ owner, onClose, buttonRef }: Props) {
             )}
             {loading && streamingMessage && (
               <div className={styles.typingIndicator}>
-                <span className={styles.typingText}>Chef is typing...</span>
+                <span className={styles.typingText}>{t("typing")}</span>
               </div>
             )}
             <div ref={messagesEndRef} />
@@ -430,21 +433,21 @@ export function AIChefChatWindow({ owner, onClose, buttonRef }: Props) {
               value={input}
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={handleKeyDown}
-              placeholder="How can I help?"
+              placeholder={t("placeholder")}
               className={styles.input}
               rows={1}
-              aria-label="Message Chef Milo"
+              aria-label={t("messageLabel")}
             />
             <div className={styles.actions}>
               <Button variant="ghost" disabled={loading} onClick={openHistory}>
-                <History size={16} /> History
+                <History size={16} /> {t("history")}
               </Button>
               <Button
                 variant="ghost"
                 disabled={loading}
                 onClick={() => selectChat()}
               >
-                <SquarePen size={16} /> New chat
+                <SquarePen size={16} /> {t("newChat")}
               </Button>
               <Button
                 onClick={handleSend}
@@ -452,7 +455,7 @@ export function AIChefChatWindow({ owner, onClose, buttonRef }: Props) {
                 loading={loading}
                 className={styles.sendButton}
               >
-                Send
+                {t("send")}
               </Button>
             </div>
           </div>

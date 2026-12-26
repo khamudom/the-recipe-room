@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 import { Dialog } from "@khamudom/lumen-ui-react";
 import { Heart, Layers, Plus, Check } from "lucide-react";
 import {
@@ -18,6 +19,7 @@ export function FavoriteButton({
   recipe: RecipeSummary;
   compact?: boolean;
 }) {
+  const t = useTranslations("Organizer");
   const { data } = useOrganizer();
   const change = useOrganizerChange();
   if (!data) return null;
@@ -27,7 +29,7 @@ export function FavoriteButton({
       <button
         type="button"
         className={compact ? styles.heart : undefined}
-        aria-label={"Favorite " + recipe.title}
+        aria-label={t("favoriteLabel", { title: recipe.title })}
         aria-pressed={saved}
         disabled={change.isPending}
         onClick={() =>
@@ -35,10 +37,10 @@ export function FavoriteButton({
         }
       >
         <Heart aria-hidden size={20} fill={saved ? "currentColor" : "none"} />
-        {!compact && (saved ? "Favorited" : "Favorite")}
+        {!compact && (saved ? t("favorited") : t("favorite"))}
       </button>
       {change.isError && (
-        <small role="alert">Couldn’t update favorite. Try again.</small>
+        <small role="alert">{t("favoriteError")}</small>
       )}
     </>
   );
@@ -51,6 +53,7 @@ export function CollectionForm({
   book?: Collection;
   onDone: () => void;
 }) {
+  const t = useTranslations("Organizer");
   const change = useOrganizerChange();
   const [name, setName] = useState(book?.name ?? "");
   const [description, setDescription] = useState(book?.description ?? "");
@@ -71,17 +74,17 @@ export function CollectionForm({
       }}
     >
       <label>
-        Collection name
+        {t("collectionName")}
         <input
           value={name}
           onChange={(e) => setName(e.target.value)}
-          placeholder="Sunday suppers"
+          placeholder={t("collectionNamePlaceholder")}
           required
           maxLength={64}
         />
       </label>
       <label>
-        Description (optional)
+        {t("descriptionOptional")}
         <textarea
           value={description}
           onChange={(e) => setDescription(e.target.value)}
@@ -92,16 +95,16 @@ export function CollectionForm({
       {change.isError && (
         <p role="alert">
           {"code" in change.error && change.error.code === "23505"
-            ? "You already have a collection with this name."
-            : "Couldn’t save collection. Please try again."}
+            ? t("duplicateCollection")
+            : t("saveCollectionError")}
         </p>
       )}
       <button type="submit" disabled={!name.trim() || change.isPending}>
         {change.isPending
-          ? "Saving…"
+          ? t("saving")
           : book
-            ? "Save Changes"
-            : "Create Collection"}
+            ? t("saveChanges")
+            : t("createCollection")}
       </button>
     </form>
   );
@@ -117,11 +120,12 @@ export function MembershipList({
     saved: boolean;
   }[];
 }) {
+  const t = useTranslations("Organizer");
   const change = useOrganizerChange();
   return (
     <>
       {change.isError && (
-        <p role="alert">Couldn’t update collection. Try again.</p>
+        <p role="alert">{t("updateCollectionError")}</p>
       )}
       <div className={styles.choices}>
         {items.map(({ name, recipeId, collectionId, saved }) => (
@@ -148,6 +152,7 @@ export function MembershipList({
 }
 
 export function CollectionButton({ recipe }: { recipe: RecipeSummary }) {
+  const t = useTranslations("Organizer");
   const { data } = useOrganizer();
   const [open, setOpen] = useState(false);
   const [creating, setCreating] = useState(false);
@@ -161,12 +166,12 @@ export function CollectionButton({ recipe }: { recipe: RecipeSummary }) {
           setOpen(true);
         }}
       >
-        <Layers size={19} /> Collections
+        <Layers size={19} /> {t("collections")}
       </button>
       <Dialog
         open={open}
         onOpenChange={setOpen}
-        heading={creating ? "New Collection" : "Save to Collections"}
+        heading={creating ? t("newCollection") : t("saveToCollections")}
       >
         {open &&
           (creating ? (
@@ -174,8 +179,10 @@ export function CollectionButton({ recipe }: { recipe: RecipeSummary }) {
           ) : (
             <div className={styles.form}>
               <p>
-                Choose where to keep <em>{recipe.title}</em>. Checkmarks show
-                where it’s saved.
+                {t.rich("chooseCollection", {
+                  title: recipe.title,
+                  em: (chunks) => <em>{chunks}</em>,
+                })}
               </p>
               <MembershipList
                 items={data.collections.map((book) => ({
@@ -186,7 +193,7 @@ export function CollectionButton({ recipe }: { recipe: RecipeSummary }) {
                 }))}
               />
               <button className={styles.new} onClick={() => setCreating(true)}>
-                <Plus size={18} /> New Collection
+                <Plus size={18} /> {t("newCollection")}
               </button>
             </div>
           ))}
