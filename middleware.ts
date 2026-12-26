@@ -3,11 +3,39 @@ import { NextResponse, type NextRequest } from "next/server";
 import { CATEGORY_SLUGS } from "@/lib/constants";
 
 export async function middleware(request: NextRequest) {
+  const pathname = request.nextUrl.pathname;
+
   // The OAuth callback exchanges the PKCE code and writes its own session
   // cookies. Do not refresh old auth cookies before that exchange.
-  if (request.nextUrl.pathname === "/auth/callback") {
+  if (pathname === "/auth/callback") {
     return NextResponse.next({ request });
   }
+
+  // Handle category redirects for SEO-friendly URLs
+  if (pathname.startsWith("/category/")) {
+    const pathSegments = pathname.split("/");
+    if (pathSegments.length === 3) {
+      const categoryParam = decodeURIComponent(pathSegments[2]);
+
+      // Check if this is an old category name that needs to be redirected to slug
+      const categorySlug =
+        CATEGORY_SLUGS[categoryParam as keyof typeof CATEGORY_SLUGS];
+      if (categorySlug && categorySlug !== categoryParam) {
+        const redirectUrl = request.nextUrl.clone();
+        redirectUrl.pathname = `/category/${categorySlug}`;
+        return NextResponse.redirect(redirectUrl, 301); // Permanent redirect for SEO
+      }
+    }
+  }
+
+  const checksAuthentication =
+    pathname.startsWith("/auth/protected") ||
+    pathname.startsWith("/auth/signin") ||
+    pathname.startsWith("/auth/signup");
+
+  // The navigation routes authenticate their own API calls in the browser.
+  // Avoid blocking every page transition on a remote auth lookup.
+  if (!checksAuthentication) return NextResponse.next({ request });
 
   let response = NextResponse.next({
     request,
@@ -43,24 +71,7 @@ export async function middleware(request: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser();
 
-  // Handle category redirects for SEO-friendly URLs
-  if (request.nextUrl.pathname.startsWith("/category/")) {
-    const pathSegments = request.nextUrl.pathname.split("/");
-    if (pathSegments.length === 3) {
-      const categoryParam = decodeURIComponent(pathSegments[2]);
-
-      // Check if this is an old category name that needs to be redirected to slug
-      const categorySlug =
-        CATEGORY_SLUGS[categoryParam as keyof typeof CATEGORY_SLUGS];
-      if (categorySlug && categorySlug !== categoryParam) {
-        const redirectUrl = request.nextUrl.clone();
-        redirectUrl.pathname = `/category/${categorySlug}`;
-        return NextResponse.redirect(redirectUrl, 301); // Permanent redirect for SEO
-      }
-    }
-  }
-
-  if (!user && request.nextUrl.pathname.startsWith("/auth/protected")) {
+  if (!user && pathname.startsWith("/auth/protected")) {
     const redirectUrl = request.nextUrl.clone();
     redirectUrl.pathname = "/auth/signin";
     return NextResponse.redirect(redirectUrl);
@@ -68,8 +79,8 @@ export async function middleware(request: NextRequest) {
 
   if (
     user &&
-    (request.nextUrl.pathname.startsWith("/auth/signin") ||
-      request.nextUrl.pathname.startsWith("/auth/signup"))
+    (pathname.startsWith("/auth/signin") ||
+      pathname.startsWith("/auth/signup"))
   ) {
     const redirectUrl = request.nextUrl.clone();
     redirectUrl.pathname = "/";
