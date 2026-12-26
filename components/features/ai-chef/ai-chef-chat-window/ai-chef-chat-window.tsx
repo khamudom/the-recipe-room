@@ -296,13 +296,6 @@ export function AIChefChatWindow({ owner, onClose, buttonRef }: Props) {
     }
   };
 
-  const handleKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === "Enter" && !e.shiftKey) {
-      e.preventDefault();
-      handleSend();
-    }
-  };
-
   const finishDictation = () => {
     if (!mountedRef.current) return;
     setRecording(false);
@@ -590,7 +583,6 @@ export function AIChefChatWindow({ owner, onClose, buttonRef }: Props) {
                   ref={textareaRef}
                   value={input}
                   onChange={(e) => setInput(e.target.value)}
-                  onKeyDown={handleKeyDown}
                   onFocus={() => setComposerFocused(true)}
                   onBlur={() => setComposerFocused(false)}
                   placeholder={t("placeholder")}
