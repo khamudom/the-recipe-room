@@ -60,7 +60,15 @@ export function useImageIntake({ multiple = false, disabled = false, onFiles, on
       }
       await onFiles(files, source);
     } catch (error) {
-      if (mountedRef.current) onError(error instanceof Error ? error.message : messages.addError);
+      if (mountedRef.current) {
+        const message =
+          error instanceof Error &&
+          (error.message === messages.clipboardUnavailable ||
+            error.message === messages.clipboardEmpty)
+            ? error.message
+            : messages.addError;
+        onError(message);
+      }
     } finally {
       pendingRef.current = false;
       if (mountedRef.current) {
