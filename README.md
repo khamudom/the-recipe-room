@@ -76,7 +76,7 @@ The Share button opens a preview. Public recipes have a clean link on the live s
 
 Chef Milo is a cooking assistant, not a cookbook agent. Ask about ingredients, substitutions, techniques, meal ideas and pairings while working on a recipe. He cannot inspect, create, edit or organize your cookbook records.
 
-- A signed-in cook can open the chat from the cookbook navigation. Replies stream as text; the conversation supports Markdown, maximize/restore, close, history selection, new conversations and deletion.
+- A signed-in cook can open the chat from the cookbook navigation. Replies stream as text; the conversation supports Markdown, typed or browser-supported voice dictation, an auto-growing multiline composer, maximize/restore, close, history selection, new conversations and deletion.
 - Reopening starts a fresh conversation. Saved history is account-scoped in Supabase and can be revisited; old owner-specific browser chats can be imported.
 - Guests receive a nonmodal **Sign in required** notification with dedicated Milo artwork, a Sign in link, Continue browsing as a guest, close button, Escape and outside-click dismissal. The notification stays near the launcher and does not interrupt browsing or grant guest chat access.
 - The server rejects missing or anonymous sessions at `/api/chef` before contacting OpenAI. The UI also clears the active chat when the account changes.

@@ -318,7 +318,14 @@
     "typing": "El chef está escribiendo...",
     "placeholder": "¿Cómo puedo ayudarte?",
     "messageLabel": "Enviar un mensaje al chef Milo",
-    "send": "Enviar"
+    "send": "Enviar",
+    "startDictation": "Dictar mensaje",
+    "stopDictation": "Detener dictado",
+    "recordingStatus": "Grabando, {time}",
+    "microphoneDenied": "Se denegó el acceso al micrófono. Permítelo en la configuración del navegador para dictar un mensaje.",
+    "microphoneUnsupported": "Este navegador no puede acceder al micrófono.",
+    "dictationUnsupported": "El dictado no es compatible con este navegador. Aún puedes escribir tu mensaje.",
+    "dictationError": "El dictado se detuvo de forma inesperada. Inténtalo de nuevo o escribe tu mensaje."
   },
   "Profile": {
     "title": "Perfil",

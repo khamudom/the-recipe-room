@@ -318,7 +318,14 @@
     "typing": "Chef is typing...",
     "placeholder": "How can I help?",
     "messageLabel": "Message Chef Milo",
-    "send": "Send"
+    "send": "Send",
+    "startDictation": "Dictate message",
+    "stopDictation": "Stop dictation",
+    "recordingStatus": "Recording, {time}",
+    "microphoneDenied": "Microphone access was denied. Allow access in your browser settings to dictate a message.",
+    "microphoneUnsupported": "This browser cannot access your microphone.",
+    "dictationUnsupported": "Dictation is not supported in this browser. You can still type your message.",
+    "dictationError": "Dictation stopped unexpectedly. Please try again or type your message."
   },
   "Profile": {
     "title": "Profile",

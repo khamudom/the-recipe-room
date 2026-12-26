@@ -9,6 +9,9 @@ import {
   SquarePen,
   Trash2,
   ArrowLeft,
+  ArrowUp,
+  Mic,
+  Square,
 } from "lucide-react";
 import { AIChefMessage } from "../ai-chef-message/ai-chef-message";
 import { LoadingSpinner } from "../../../ui/loading-spinner/loading-spinner";
@@ -42,6 +45,35 @@ interface Props {
   buttonRef: RefObject<HTMLButtonElement | null>;
 }
 
+interface SpeechRecognitionEvent extends Event {
+  results: SpeechRecognitionResultList;
+}
+
+interface SpeechRecognitionErrorEvent extends Event {
+  error: string;
+}
+
+interface SpeechRecognition {
+  continuous: boolean;
+  interimResults: boolean;
+  lang: string;
+  onresult: ((event: SpeechRecognitionEvent) => void) | null;
+  onerror: ((event: SpeechRecognitionErrorEvent) => void) | null;
+  onend: (() => void) | null;
+  start: () => void;
+  stop: () => void;
+  abort: () => void;
+}
+
+interface SpeechRecognitionConstructor {
+  new (): SpeechRecognition;
+}
+
+type SpeechRecognitionWindow = Window & {
+  SpeechRecognition?: SpeechRecognitionConstructor;
+  webkitSpeechRecognition?: SpeechRecognitionConstructor;
+};
+
 export function AIChefChatWindow({ owner, onClose, buttonRef }: Props) {
   const t = useTranslations("AIChef");
   const format = useFormatter();
@@ -56,18 +88,45 @@ export function AIChefChatWindow({ owner, onClose, buttonRef }: Props) {
   const [loading, setLoading] = useState(false);
   const [isMaximized, setIsMaximized] = useState(false);
   const [streamingMessage, setStreamingMessage] = useState("");
+  const [composerFocused, setComposerFocused] = useState(false);
+  const [requestingMicrophone, setRequestingMicrophone] = useState(false);
+  const [recording, setRecording] = useState(false);
+  const [stoppingRecording, setStoppingRecording] = useState(false);
+  const [recordingSeconds, setRecordingSeconds] = useState(0);
   const chatWindowRef = useRef<HTMLDivElement>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const stopButtonRef = useRef<HTMLButtonElement>(null);
+  const recognitionRef = useRef<SpeechRecognition | null>(null);
+  const initialDictationInputRef = useRef("");
+  const recordingStartedAtRef = useRef(0);
+  const mountedRef = useRef(true);
 
   useEffect(() => {
+    mountedRef.current = true;
     const previous = document.activeElement;
-    textareaRef.current?.focus();
     return () => {
+      mountedRef.current = false;
+      recognitionRef.current?.abort();
       if (previous instanceof HTMLElement)
         previous.focus({ preventScroll: true });
     };
   }, []);
+
+  useEffect(() => {
+    if (!recording) return;
+
+    recordingStartedAtRef.current = Date.now();
+    setRecordingSeconds(0);
+    stopButtonRef.current?.focus();
+    const timer = window.setInterval(() => {
+      setRecordingSeconds(
+        Math.floor((Date.now() - recordingStartedAtRef.current) / 1000),
+      );
+    }, 250);
+
+    return () => window.clearInterval(timer);
+  }, [recording]);
 
   const messages = active?.messages ?? [];
 
@@ -243,6 +302,85 @@ export function AIChefChatWindow({ owner, onClose, buttonRef }: Props) {
       handleSend();
     }
   };
+
+  const finishDictation = () => {
+    if (!mountedRef.current) return;
+    setRecording(false);
+    setStoppingRecording(false);
+    recognitionRef.current = null;
+    window.requestAnimationFrame(() => textareaRef.current?.focus());
+  };
+
+  const startDictation = async () => {
+    const SpeechRecognition =
+      (window as SpeechRecognitionWindow).SpeechRecognition ??
+      (window as SpeechRecognitionWindow).webkitSpeechRecognition;
+
+    if (!SpeechRecognition) {
+      setWarning(t("dictationUnsupported"));
+      return;
+    }
+
+    if (!navigator.mediaDevices?.getUserMedia) {
+      setWarning(t("microphoneUnsupported"));
+      return;
+    }
+
+    setRequestingMicrophone(true);
+    setWarning("");
+
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      stream.getTracks().forEach((track) => track.stop());
+      if (!mountedRef.current) return;
+
+      const recognition = new SpeechRecognition();
+      recognition.continuous = true;
+      recognition.interimResults = true;
+      recognition.lang = document.documentElement.lang || navigator.language;
+      initialDictationInputRef.current = input;
+
+      recognition.onresult = (event) => {
+        let transcript = "";
+        for (let index = 0; index < event.results.length; index += 1) {
+          transcript += event.results[index][0].transcript;
+        }
+        const existing = initialDictationInputRef.current.trimEnd();
+        setInput(existing ? `${existing} ${transcript}` : transcript);
+      };
+      recognition.onerror = (event) => {
+        if (event.error === "aborted") return;
+        setWarning(
+          event.error === "not-allowed" || event.error === "service-not-allowed"
+            ? t("microphoneDenied")
+            : t("dictationError"),
+        );
+      };
+      recognition.onend = finishDictation;
+      recognitionRef.current = recognition;
+      recognition.start();
+      setRecording(true);
+    } catch (error) {
+      recognitionRef.current = null;
+      const denied =
+        error instanceof DOMException &&
+        (error.name === "NotAllowedError" ||
+          error.name === "PermissionDeniedError");
+      setWarning(denied ? t("microphoneDenied") : t("dictationError"));
+    } finally {
+      if (mountedRef.current) setRequestingMicrophone(false);
+    }
+  };
+
+  const stopDictation = () => {
+    if (!recognitionRef.current || stoppingRecording) return;
+    setStoppingRecording(true);
+    recognitionRef.current.stop();
+  };
+
+  const formattedRecordingTime = `${Math.floor(recordingSeconds / 60)}:${String(
+    recordingSeconds % 60,
+  ).padStart(2, "0")}`;
 
   const toggleMaximize = () => {
     setIsMaximized(!isMaximized);
@@ -428,36 +566,81 @@ export function AIChefChatWindow({ owner, onClose, buttonRef }: Props) {
             <div ref={messagesEndRef} />
           </div>
           <div className={styles.inputArea}>
-            <Textarea
-              ref={textareaRef}
-              value={input}
-              onChange={(e) => setInput(e.target.value)}
-              onKeyDown={handleKeyDown}
-              placeholder={t("placeholder")}
-              className={styles.input}
-              rows={1}
-              aria-label={t("messageLabel")}
-            />
-            <div className={`${styles.actions} ${styles.composerActions}`}>
-              <div className={styles.conversationActions}>
-                <Button variant="ghost" disabled={loading} onClick={openHistory}>
-                  <History size={16} /> {t("history")}
-                </Button>
+            <div
+              className={`${styles.composer} ${recording ? styles.recordingComposer : ""}`}
+            >
+              {recording ? (
+                <div
+                  className={styles.recordingStatus}
+                  aria-label={t("recordingStatus", {
+                    time: formattedRecordingTime,
+                  })}
+                >
+                  <span className={styles.recordingTime}>
+                    {formattedRecordingTime}
+                  </span>
+                  <span className={styles.soundWave} aria-hidden="true">
+                    {Array.from({ length: 11 }, (_, index) => (
+                      <span key={index} />
+                    ))}
+                  </span>
+                </div>
+              ) : (
+                <Textarea
+                  ref={textareaRef}
+                  value={input}
+                  onChange={(e) => setInput(e.target.value)}
+                  onKeyDown={handleKeyDown}
+                  onFocus={() => setComposerFocused(true)}
+                  onBlur={() => setComposerFocused(false)}
+                  placeholder={t("placeholder")}
+                  className={styles.input}
+                  rows={1}
+                  aria-label={t("messageLabel")}
+                  disabled={loading}
+                />
+              )}
+              {recording ? (
+                <Button
+                  ref={stopButtonRef}
+                  variant="ghost"
+                  onClick={stopDictation}
+                  disabled={stoppingRecording}
+                  className={`${styles.composerButton} ${styles.stopButton}`}
+                  aria-label={t("stopDictation")}
+                  icon={<Square size={16} fill="currentColor" />}
+                />
+              ) : composerFocused || input.trim() ? (
+                <Button
+                  onClick={handleSend}
+                  disabled={loading || !input.trim()}
+                  loading={loading}
+                  className={`${styles.composerButton} ${styles.sendButton}`}
+                  aria-label={t("send")}
+                  icon={<ArrowUp size={21} />}
+                />
+              ) : (
                 <Button
                   variant="ghost"
-                  disabled={loading}
-                  onClick={() => selectChat()}
-                >
-                  <SquarePen size={16} /> {t("newChat")}
-                </Button>
-              </div>
+                  onClick={startDictation}
+                  disabled={loading || requestingMicrophone}
+                  loading={requestingMicrophone}
+                  className={styles.composerButton}
+                  aria-label={t("startDictation")}
+                  icon={<Mic size={21} />}
+                />
+              )}
+            </div>
+            <div className={`${styles.actions} ${styles.conversationActions}`}>
+              <Button variant="ghost" disabled={loading || recording} onClick={openHistory}>
+                <History size={16} /> {t("history")}
+              </Button>
               <Button
-                onClick={handleSend}
-                disabled={loading}
-                loading={loading}
-                className={styles.sendButton}
+                variant="ghost"
+                disabled={loading || recording}
+                onClick={() => selectChat()}
               >
-                {t("send")}
+                <SquarePen size={16} /> {t("newChat")}
               </Button>
             </div>
           </div>
