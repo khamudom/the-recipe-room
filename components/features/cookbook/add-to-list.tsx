@@ -2,6 +2,7 @@
 
 import { LoadingSpinner } from "@/components/ui/loading-spinner/loading-spinner";
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { BookmarkPlus } from "lucide-react";
 import { Dialog } from "@khamudom/lumen-ui-react";
@@ -13,6 +14,7 @@ import styles from "./shopping.module.css";
 
 type Props = { recipe: Recipe; groups: IngredientGroup[]; checked: string[] };
 export function AddToList(props: Props) {
+  const t = useTranslations("ShoppingList");
   const { loading, user } = useAuth();
   const [open, setOpen] = useState(false);
   return (
@@ -25,7 +27,7 @@ export function AddToList(props: Props) {
         onClick={() => setOpen(true)}
       >
         <BookmarkPlus size={19} aria-hidden />
-        Add to Shopping List
+        {t("addToList")}
       </button>
       {open && !loading && (
         <Picker
@@ -46,6 +48,7 @@ function Picker({
   owner,
   close,
 }: Props & { owner?: string; close: () => void }) {
+  const t = useTranslations("ShoppingList");
   const { items, change, error, pending } = useShoppingList(owner);
   const [excluded, setExcluded] = useState(() => new Set(checked));
   const active = new Set(
@@ -84,29 +87,29 @@ function Picker({
   return (
     <Dialog
       open
-      heading={added ? "Added to Shopping List" : "Add to Shopping List"}
+      heading={added ? t("addedToList") : t("addToList")}
       onOpenChange={(value) => {
         if (!value && !pending) close();
       }}
     >
       <div className={styles.picker}>
         <strong>{title}</strong>
-        {error && <p role="alert">{error}</p>}
-        {!items && !error && <LoadingSpinner label="Opening your list…" />}
+        {error && <p role="alert">{t("listError")}</p>}
+        {!items && !error && <LoadingSpinner label={t("openingList")} />}
         {added ? (
           <p role="status">
             {owner
-              ? "Your ingredients are saved to your shopping list."
-              : "Your ingredients are on the list in this browser."}
+              ? t("ingredientsSaved")
+              : t("ingredientsSavedGuest")}
           </p>
         ) : (
           items &&
           (!available.length ? (
-            <p>All ingredients are already on your list.</p>
+            <p>{t("allIngredientsListed")}</p>
           ) : (
             <>
               <div className={styles.line}>
-                <span>{selected.length} selected</span>
+                <span>{t("selectedCount", { count: selected.length })}</span>
                 <button
                   type="button"
                   onClick={() =>
@@ -120,14 +123,14 @@ function Picker({
                   }
                 >
                   {selected.length === available.length
-                    ? "Deselect all"
-                    : "Select all"}
+                    ? t("deselectAll")
+                    : t("selectAll")}
                 </button>
               </div>
               <div className={styles.options}>
                 {sections.map(({ name, lines }, i) => (
                   <fieldset key={i}>
-                    <legend>{name || "Ingredients"}</legend>
+                    <legend>{name || t("ingredients")}</legend>
                     {lines.map((line) => (
                       <label key={line.key}>
                         <input
@@ -144,7 +147,7 @@ function Picker({
                         />
                         <span>
                           {line.text}
-                          {line.listed && <small>On list</small>}
+                          {line.listed && <small>{t("onList")}</small>}
                         </span>
                       </label>
                     ))}
@@ -157,20 +160,20 @@ function Picker({
                 disabled={pending || !selected.length}
                 onClick={add}
               >
-                Add {selected.length} {selected.length === 1 ? "item" : "items"}
+                {t("addItems", { count: selected.length })}
               </button>
             </>
           ))
         )}
         {pending ? (
-          <p role="status">Saving…</p>
+          <p role="status">{t("saving")}</p>
         ) : (
           <div className={styles.line}>
             <button type="button" onClick={close}>
-              {added ? "Done" : "Cancel"}
+              {added ? t("done") : t("cancel")}
             </button>
             <Link onClick={close} href="/shopping-list">
-              View Shopping List
+              {t("viewShoppingList")}
             </Link>
           </div>
         )}

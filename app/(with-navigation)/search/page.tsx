@@ -2,8 +2,11 @@ import { Suspense } from "react";
 import { SearchResultsClient } from "./search-results-client";
 import { LoadingSkeleton } from "@/components/ui/loading-skeleton/loading-skeleton";
 import styles from "@/components/features/cookbook/index-page.module.css";
+import { getTranslations } from "next-intl/server";
 
-export default function SearchPage() {
+export default async function SearchPage() {
+  const t = await getTranslations("Search");
+
   return (
     <Suspense
       fallback={
@@ -12,7 +15,7 @@ export default function SearchPage() {
             <LoadingSkeleton
               variant="cards"
               count={6}
-              label="Loading search results…"
+              label={t("loadingResults")}
             />
           </div>
         </div>

@@ -3,6 +3,7 @@
 import { LoadingSpinner } from "@/components/ui/loading-spinner/loading-spinner";
 import { LoadingSkeleton } from "@/components/ui/loading-skeleton/loading-skeleton";
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
@@ -30,6 +31,7 @@ import { CollectionForm, MembershipList } from "./organizer-controls";
 import styles from "./organizer.module.css";
 
 function Browse({ recipes }: { recipes: RecipeSummary[] }) {
+  const t = useTranslations("Organizer");
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("");
   const [sort, setSort] = useState("recent");
@@ -48,40 +50,41 @@ function Browse({ recipes }: { recipes: RecipeSummary[] }) {
       <div className={styles.filters}>
         <input
           type="search"
-          aria-label="Search saved recipes"
-          placeholder="Search by recipe title…"
+          aria-label={t("searchSavedRecipes")}
+          placeholder={t("searchPlaceholder")}
           value={query}
           onChange={(e) => setQuery(e.target.value)}
         />
         <select
-          aria-label="Category"
+          aria-label={t("category")}
           value={active}
           onChange={(e) => setCategory(e.target.value)}
         >
-          <option value="">All categories</option>
+          <option value="">{t("allCategories")}</option>
           {categories.map((c) => (
             <option key={c}>{c}</option>
           ))}
         </select>
         <select
-          aria-label="Sort recipes"
+          aria-label={t("sortRecipes")}
           value={sort}
           onChange={(e) => setSort(e.target.value)}
         >
-          <option value="recent">Last saved</option>
-          <option value="title">A to Z</option>
+          <option value="recent">{t("lastSaved")}</option>
+          <option value="title">{t("aToZ")}</option>
         </select>
       </div>
       {results.length ? (
         <RecipeShelf recipes={results} />
       ) : (
-        <p role="status">No recipes match these filters.</p>
+        <p role="status">{t("noFilterMatches")}</p>
       )}
     </>
   );
 }
 
 function RecipePicker({ book }: { book: Collection }) {
+  const t = useTranslations("Organizer");
   const { user } = useAuth();
   const shelf = useCookbookShelf(user?.id, !!user);
   const { data } = useOrganizer();
@@ -96,8 +99,7 @@ function RecipePicker({ book }: { book: Collection }) {
   return (
     <div className={styles.form}>
       <p>
-        Select a recipe to add or remove it. Checked recipes belong to this
-        collection.
+        {t("pickerInstructions")}
       </p>
       <MembershipList
         items={Array.from(candidates.values(), (r) => ({
@@ -108,24 +110,25 @@ function RecipePicker({ book }: { book: Collection }) {
         }))}
       />
       {shelf.isPending ? (
-        <LoadingSpinner label="Opening your cookbook…" />
+        <LoadingSpinner label={t("openingCookbook")} />
       ) : shelf.isError ? (
-        <button onClick={() => shelf.refetch()}>Retry loading recipes</button>
+        <button onClick={() => shelf.refetch()}>{t("retryRecipes")}</button>
       ) : shelf.hasNextPage ? (
         <button
           disabled={shelf.isFetchingNextPage}
           onClick={() => shelf.fetchNextPage()}
         >
-          More recipes
+          {t("moreRecipes")}
         </button>
       ) : (
-        !candidates.size && <Link href="/add">Add your first recipe</Link>
+        !candidates.size && <Link href="/add">{t("addFirstRecipe")}</Link>
       )}
     </div>
   );
 }
 
 function BookActions({ book }: { book?: Collection }) {
+  const t = useTranslations("Organizer");
   const [panel, setPanel] = useState<"form" | "remove" | "picker" | null>(null);
   const change = useOrganizerChange();
   const router = useRouter();
@@ -135,11 +138,11 @@ function BookActions({ book }: { book?: Collection }) {
         <>
           <button className="book-action" onClick={() => setPanel("picker")}>
             <BookOpenText size={19} />
-            Manage Recipes
+            {t("manageRecipes")}
           </button>
           <button onClick={() => setPanel("form")}>
             <Pencil size={17} />
-            Edit
+            {t("edit")}
           </button>
           <button
             onClick={() => {
@@ -148,13 +151,13 @@ function BookActions({ book }: { book?: Collection }) {
             }}
           >
             <Trash2 size={17} />
-            Delete
+            {t("delete")}
           </button>
         </>
       ) : (
         <button className="book-action" onClick={() => setPanel("form")}>
           <Plus size={20} />
-          New Collection
+          {t("newCollection")}
         </button>
       )}
       <Dialog
@@ -164,12 +167,12 @@ function BookActions({ book }: { book?: Collection }) {
         }}
         heading={
           panel === "remove"
-            ? "Delete Collection?"
+            ? t("deleteCollectionQuestion")
             : panel === "picker"
-              ? "Manage Recipes"
+              ? t("manageRecipes")
               : book
-                ? "Edit Collection"
-                : "New Collection"
+                ? t("editCollection")
+                : t("newCollection")
         }
       >
         {panel === "form" ? (
@@ -179,13 +182,12 @@ function BookActions({ book }: { book?: Collection }) {
         ) : panel === "remove" && book ? (
           <div className={styles.form}>
             <p>
-              Delete “{book.name}”? Your recipes and favorites will stay in your
-              cookbook.
+              {t("deleteCollectionDescription", { name: book.name })}
             </p>
             {change.isError && (
-              <p role="alert">Couldn’t delete the collection. Try again.</p>
+              <p role="alert">{t("deleteCollectionError")}</p>
             )}
-            <button onClick={() => setPanel(null)}>Cancel</button>
+            <button onClick={() => setPanel(null)}>{t("cancel")}</button>
             <button
               className={styles.new}
               disabled={change.isPending}
@@ -196,7 +198,7 @@ function BookActions({ book }: { book?: Collection }) {
                 )
               }
             >
-              Delete Collection
+              {t("deleteCollection")}
             </button>
           </div>
         ) : null}
@@ -206,6 +208,7 @@ function BookActions({ book }: { book?: Collection }) {
 }
 
 function BookCover({ book }: { book: Collection }) {
+  const t = useTranslations("Organizer");
   const [failed, setFailed] = useState(false);
   const photo = book.recipes.find((r) => r.image)?.image;
   return (
@@ -221,7 +224,7 @@ function BookCover({ book }: { book: Collection }) {
       </div>
       <h2>{book.name}</h2>
       <span>
-        {book.recipes.length} {book.recipes.length === 1 ? "recipe" : "recipes"}
+        {t("recipeCount", { count: book.recipes.length })}
       </span>
       {book.description && <p>{book.description}</p>}
     </Link>
@@ -235,6 +238,7 @@ export function Organizer({
   section: "favorites" | "collections";
   id?: string;
 }) {
+  const t = useTranslations("Organizer");
   const { user, loading } = useAuth();
   const { data, isPending, isError, refetch } = useOrganizer();
   const favorites = section === "favorites";
@@ -246,50 +250,52 @@ export function Organizer({
       <div className="book-width">
         <Chapter variant={section} />
         <section className={"book-sheet " + styles.page}>
-          <nav aria-label="Recipe organizer">
+          <nav aria-label={t("recipeOrganizer")}>
             <Link
               href="/favorites"
               aria-current={favorites ? "page" : undefined}
             >
               <Heart size={18} />
-              Favorites
+              {t("favorites")}
             </Link>
             <Link
               href="/collections"
               aria-current={!favorites ? "page" : undefined}
             >
               <Layers size={18} />
-              Collections
+              {t("collections")}
             </Link>
           </nav>
           <header>
             <Icon aria-hidden />
             <h1>
-              {book?.name ?? (favorites ? "My Favorites" : "My Collections")}
+              {book?.name ?? (favorites ? t("myFavorites") : t("myCollections"))}
             </h1>
             <Sprig />
           </header>
           {loading ? (
-            <LoadingSpinner label="Opening your cookbook…" />
+            <LoadingSpinner label={t("openingCookbook")} />
           ) : !user ? (
             <Link href="/auth/signin" className="book-action">
-              Sign in to view your {section}
+              {t("signInToView", {
+                section: favorites ? t("favoritesLower") : t("collectionsLower"),
+              })}
             </Link>
           ) : isPending ? (
             <LoadingSkeleton
               variant={favorites || id ? "shelf" : "covers"}
               count={favorites || id ? 6 : 4}
-              label="Opening your cookbook…"
+              label={t("openingCookbook")}
             />
           ) : isError ? (
             <button onClick={() => refetch()}>
-              Couldn’t open your cookbook. Try again
+              {t("openCookbookError")}
             </button>
           ) : !data ? (
-            <p role="status">Favorites and collections aren’t available yet.</p>
+            <p role="status">{t("unavailable")}</p>
           ) : id && !book ? (
             <Link href="/collections">
-              Collection unavailable. View all collections
+              {t("collectionUnavailable")}
             </Link>
           ) : (
             <>
@@ -306,10 +312,10 @@ export function Organizer({
                   <div className={styles.empty}>
                     <p>
                       {favorites
-                        ? "Tap the heart on a recipe to keep it here."
-                        : "Choose Manage Recipes to fill this collection from your cookbook and favorites."}
+                        ? t("emptyFavorites")
+                        : t("emptyCollection")}
                     </p>
-                    <Link href="/">Browse recipes</Link>
+                    <Link href="/">{t("browseRecipes")}</Link>
                   </div>
                 )
               ) : data.collections.length ? (
@@ -321,8 +327,7 @@ export function Organizer({
               ) : (
                 <div className={styles.empty}>
                   <p>
-                    Gather recipes for a family tradition, a favorite season, or
-                    your next dinner party.
+                    {t("emptyCollections")}
                   </p>
                 </div>
               )}

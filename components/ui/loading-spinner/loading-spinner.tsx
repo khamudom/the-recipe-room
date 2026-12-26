@@ -2,6 +2,7 @@
 
 import dynamic from "next/dynamic";
 import React, { useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
 import { lottieCache, LottieAnimationData } from "@/lib/lottie-cache";
 import styles from "./loading-spinner.module.css";
 
@@ -16,10 +17,12 @@ interface LoadingSpinnerProps {
 
 export function LoadingSpinner({
   size = "medium",
-  label = "Loading",
+  label,
   centered = true,
   animationPath = "/assets/lottie/Animation - 1751255045745.json",
 }: LoadingSpinnerProps) {
+  const t = useTranslations("Common");
+  const accessibleLabel = label ?? t("loading");
   const [animationData, setAnimationData] =
     useState<LottieAnimationData | null>(null);
   const [reduced, setReduced] = useState(false);
@@ -53,7 +56,7 @@ export function LoadingSpinner({
   return (
     <div
       role="status"
-      aria-label={label}
+      aria-label={accessibleLabel}
       className={`${styles.container} ${centered ? styles.centered : ""}`}
     >
       <div aria-hidden="true" className={`${styles.spinnerContainer} ${styles[size]}`}>

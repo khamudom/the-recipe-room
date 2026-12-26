@@ -6,6 +6,7 @@ import { LoadingSpinner } from "@/components/ui/loading-spinner/loading-spinner"
 import { Notice } from "@/components/features/cookbook/notice";
 import type { Recipe } from "@/types/recipe";
 import { useAdminRecipe, useSaveAdminRecipe } from "@/hooks/use-admin-recipes";
+import { useTranslations } from "next-intl";
 
 export function AdminRecipeEditor({ recipe }: { recipe?: Recipe | null }) {
   const router = useRouter();
@@ -29,11 +30,12 @@ export function AdminRecipeEditor({ recipe }: { recipe?: Recipe | null }) {
 }
 
 export function AdminRecipeEdit({ id }: { id: string }) {
+  const t = useTranslations("Admin");
   const query = useAdminRecipe(id);
   if (query.isPending || query.isFetching && !query.data) {
-    return <div className="book-page"><LoadingSpinner label="Loading public recipe…" /></div>;
+    return <div className="book-page"><LoadingSpinner label={t("loadingRecipe")} /></div>;
   }
-  if (query.isError) return <Notice title="Couldn’t load recipe" retry={() => void query.refetch()}>Try again or return to Admin.</Notice>;
-  if (!query.data) return <Notice title="Public recipe unavailable">This recipe no longer exists in the public catalog.</Notice>;
+  if (query.isError) return <Notice title={t("loadRecipeErrorTitle")} retry={() => void query.refetch()}>{t("loadRecipeErrorBody")}</Notice>;
+  if (!query.data) return <Notice title={t("recipeUnavailableTitle")}>{t("recipeUnavailableBody")}</Notice>;
   return <AdminRecipeEditor recipe={query.data} />;
 }

@@ -63,17 +63,8 @@ import {
   deleteImageFromSupabase,
   isBase64Image,
 } from "@/lib/image-upload";
-
-const CATEGORY_OPTIONS = [
-  { value: "Appetizer", label: "Appetizer" },
-  { value: "Breakfast", label: "Breakfast" },
-  { value: "Lunch", label: "Lunch" },
-  { value: "Dinner", label: "Dinner" },
-  { value: "Side Dish", label: "Side Dish" },
-  { value: "Dessert", label: "Dessert" },
-  { value: "Snack", label: "Snack" },
-  { value: "Beverage", label: "Beverage" },
-];
+import { CATEGORIES } from "@/lib/constants";
+import { useTranslations } from "next-intl";
 
 interface RecipeFormProps {
   recipe?: Recipe | null;
@@ -95,6 +86,12 @@ export function RecipeForm({
   saveFailed,
   catalogMode = false,
 }: RecipeFormProps) {
+  const t = useTranslations("RecipeForm");
+  const categoryT = useTranslations("Categories");
+  const categoryOptions = CATEGORIES.map((value) => ({
+    value,
+    label: categoryT(`names.${value}`),
+  }));
   const { user } = useAuth();
   const [privateNote, setPrivateNote] = useState("");
   const isAdmin = isRecipeAdministrator(user);
@@ -205,7 +202,7 @@ export function RecipeForm({
       : null;
     if (instagramUrl && !normalizedSource) {
       setInstagramSourceError(
-        "Enter a valid Instagram post or Reel link, or clear this field.",
+        t("instagramSourceError"),
       );
       document.getElementById("instagram-recipe-source")?.focus();
       return;
@@ -214,7 +211,7 @@ export function RecipeForm({
     const websiteUrl = formData.sourceUrl?.trim();
     const normalizedWebsite = websiteUrl ? normalizeRecipeWebsiteUrl(websiteUrl) : null;
     if (websiteUrl && !normalizedWebsite) {
-      setWebsiteSourceError("Enter a valid HTTPS recipe link, or clear this field.");
+      setWebsiteSourceError(t("websiteSourceError"));
       document.getElementById("website-recipe-source")?.focus();
       return;
     }
@@ -273,7 +270,7 @@ export function RecipeForm({
     }
     const uploadResult = await uploadImageToSupabase(file);
     if (uploadResult.error) {
-      throw new Error("Failed to upload image. Please try again.");
+      throw new Error(t("imageUploadError"));
     }
 
     // Only discard an unsaved upload. The persisted cover belongs to the
@@ -548,17 +545,19 @@ export function RecipeForm({
     setWebsiteSourceError("");
     if (recipeData.instagramUrl || recipeData.sourceUrl) {
       const missing = [
-        !recipeData.ingredients?.length && "ingredients",
-        !recipeData.instructions?.length && "instructions",
-        !recipeData.category && "category",
-        !recipeData.servings && "servings",
-        !recipeData.prepTime && "prep time",
-        !recipeData.cookTime && "cook time",
+        !recipeData.ingredients?.length && t("missing.ingredients"),
+        !recipeData.instructions?.length && t("missing.instructions"),
+        !recipeData.category && t("missing.category"),
+        !recipeData.servings && t("missing.servings"),
+        !recipeData.prepTime && t("missing.prepTime"),
+        !recipeData.cookTime && t("missing.cookTime"),
       ].filter(Boolean);
       setImportNotice(
-        `Recipe imported from ${recipeData.instagramUrl ? "Instagram" : "a website"}. Review the details before saving.` +
-          (recipeData.notes ? " Supplemental recipe notes are ready to review below the description." : "") +
-          (missing.length ? ` Check these missing details: ${missing.join(", ")}.` : ""),
+        t("importNotice", {
+          source: recipeData.instagramUrl ? "Instagram" : t("website"),
+        }) +
+          (recipeData.notes ? " " + t("importedNotes") : "") +
+          (missing.length ? " " + t("missingDetails", { details: missing.join(", ") }) : ""),
       );
       returnFocusRef.current = "title";
       setShowInstagramImporter(false);
@@ -648,12 +647,14 @@ export function RecipeForm({
           <header className={styles.heading}>
             <h1>
               <Feather aria-hidden="true" />
-              {catalogMode ? (recipe ? "Edit Public Recipe" : "Create Public Recipe") : (recipe ? "Edit Recipe" : "Create Recipe")}
+              {catalogMode
+                ? (recipe ? t("editPublicRecipe") : t("createPublicRecipe"))
+                : (recipe ? t("editRecipe") : t("createRecipe"))}
             </h1>
             <p>
               {recipe
-                ? "Make this recipe your own."
-                : "Add a new recipe to your personal collection."}
+                ? t("editSubtitle")
+                : t("createSubtitle")}
             </p>
           </header>
           <form onSubmit={handleSubmit} className={styles.form}>
@@ -674,9 +675,9 @@ export function RecipeForm({
                 <div className={styles.inputGrid}>
                   <Input
                     id="title"
-                    label="Recipe Title"
+                    label={t("recipeTitle")}
                     pattern={String.raw`.*\S.*`}
-                    title="Enter a recipe title"
+                    title={t("recipeTitleRequired")}
                     value={formData.title}
                     onChange={(e) =>
                       setFormData((prev) => ({
@@ -684,13 +685,13 @@ export function RecipeForm({
                         title: e.target.value,
                       }))
                     }
-                    placeholder="e.g., Chicken Alfredo"
+                    placeholder={t("recipeTitlePlaceholder")}
                     className={styles.inputGroup}
                     required
                   />
                   <Select
                     id="category"
-                    label="Category"
+                    label={t("category")}
                     value={formData.category}
                     onChange={(e) =>
                       setFormData((prev) => ({
@@ -698,15 +699,15 @@ export function RecipeForm({
                         category: e.target.value,
                       }))
                     }
-                    placeholder="Select category"
-                    options={CATEGORY_OPTIONS}
+                    placeholder={t("selectCategory")}
+                    options={categoryOptions}
                     className={styles.inputGroup}
                     required
                   />
                 </div>
 
                 {catalogMode ? (
-                  <p>Public recipe — visible to everyone, including guests.</p>
+                  <p>{t("publicRecipeDescription")}</p>
                 ) : isAdmin ? (
                   <Switch
                     id="isPublic"
@@ -717,12 +718,12 @@ export function RecipeForm({
                       featured: e.target.checked && prev.featured,
                       featuredOrder: e.target.checked ? prev.featuredOrder : undefined,
                     }))}
-                    label="Public recipe"
-                    helperText="Everyone can see this recipe, including guests. Turn off to keep it private."
+                    label={t("publicRecipe")}
+                    helperText={t("publicRecipeHelp")}
                     className={styles.inputGroup}
                   />
                 ) : (
-                  <p>Private recipe — only you can see it.</p>
+                  <p>{t("privateRecipeDescription")}</p>
                 )}
                 {/* Admin-only featured recipe toggle */}
                 {isAdmin && formData.isPublic && (
@@ -735,8 +736,8 @@ export function RecipeForm({
                         featured: e.target.checked,
                       }))
                     }
-                    label={formData.featured ? "Featured" : "Mark as featured"}
-                    helperText="Featured recipes appear on the homepage"
+                    label={formData.featured ? t("featured") : t("markFeatured")}
+                    helperText={t("featuredHelp")}
                     className={styles.inputGroup}
                   />
                 )}
@@ -747,7 +748,7 @@ export function RecipeForm({
                     id="featuredOrder"
                     type="number"
                     min={1}
-                    label="Featured Order"
+                    label={t("featuredOrder")}
                     value={formData.featuredOrder || ""}
                     onChange={(e) =>
                       setFormData((prev) => ({
@@ -757,8 +758,8 @@ export function RecipeForm({
                           : undefined,
                       }))
                     }
-                    placeholder="e.g., 1 (first), 2 (second), etc."
-                    helperText="Lower numbers appear first. Leave empty for default order."
+                    placeholder={t("featuredOrderPlaceholder")}
+                    helperText={t("featuredOrderHelp")}
                     className={styles.inputGroup}
                   />
                 )}
@@ -766,7 +767,7 @@ export function RecipeForm({
                 <div className={styles.metaGrid}>
                   <div className={styles.metaField}>
                     <Label htmlFor="servings" className={styles.metaLabel}>
-                      <Users aria-hidden="true" /> Servings
+                      <Users aria-hidden="true" /> {t("servings")}
                     </Label>
                     <Input
                       id="servings"
@@ -785,7 +786,7 @@ export function RecipeForm({
 
                   <div className={styles.metaField}>
                     <Label htmlFor="prepTime" className={styles.metaLabel}>
-                      <ChefHat aria-hidden="true" /> Prep Time
+                      <ChefHat aria-hidden="true" /> {t("prepTime")}
                     </Label>
                     <Input
                       id="prepTime"
@@ -802,7 +803,7 @@ export function RecipeForm({
                   </div>
                   <div className={styles.metaField}>
                     <Label htmlFor="cookTime" className={styles.metaLabel}>
-                      <CookingPot aria-hidden="true" /> Cook Time
+                      <CookingPot aria-hidden="true" /> {t("cookTime")}
                     </Label>
                     <Input
                       id="cookTime"
@@ -831,7 +832,7 @@ export function RecipeForm({
                     window.scrollTo(0, 0);
                   }}
                 >
-                  <ScanLine aria-hidden="true" /> Import a recipe from photos
+                  <ScanLine aria-hidden="true" /> {t("importPhotos")}
                 </button>
                 <button
                   id="instagram-import-button"
@@ -843,7 +844,7 @@ export function RecipeForm({
                     window.scrollTo(0, 0);
                   }}
                 >
-                  <Instagram aria-hidden="true" /> Import from Instagram
+                  <Instagram aria-hidden="true" /> {t("importInstagram")}
                 </button>
                 <button
                   id="website-import-button"
@@ -855,7 +856,7 @@ export function RecipeForm({
                     window.scrollTo(0, 0);
                   }}
                 >
-                  <Globe aria-hidden="true" /> Import from a website
+                  <Globe aria-hidden="true" /> {t("importWebsite")}
                 </button>
               </div>
             )}
@@ -863,7 +864,7 @@ export function RecipeForm({
               <Input
                 id="instagram-recipe-source"
                 type="url"
-                label="Original Instagram post (optional)"
+                label={t("originalInstagram")}
                 value={formData.instagramUrl}
                 onChange={(e) => {
                   setInstagramSourceError("");
@@ -878,7 +879,7 @@ export function RecipeForm({
               <Input
                 id="website-recipe-source"
                 type="url"
-                label="Original recipe website (optional)"
+                label={t("originalWebsite")}
                 value={formData.sourceUrl}
                 onChange={(e) => {
                   setWebsiteSourceError("");
@@ -894,7 +895,7 @@ export function RecipeForm({
               <div className="book-panel">
                 <div className={styles.cardHeader}>
                   <h2>
-                    <ShoppingBasket /> Ingredients
+                    <ShoppingBasket /> {t("ingredients")}
                   </h2>
                 </div>
                 <div className={styles.cardContent}>
@@ -902,7 +903,7 @@ export function RecipeForm({
                     <div key={groupIndex} className={styles.ingredientGroup}>
                       <div className={styles.groupHeader}>
                         <input
-                          aria-label={`Ingredient group ${groupIndex + 1} name`}
+                          aria-label={t("ingredientGroupName", { number: groupIndex + 1 })}
                           value={group.name}
                           onChange={(e) =>
                             updateIngredientGroupName(
@@ -910,13 +911,13 @@ export function RecipeForm({
                               e.target.value,
                             )
                           }
-                          placeholder="Group name (e.g., 'Avocado Topping')"
+                          placeholder={t("ingredientGroupPlaceholder")}
                           className={styles.groupNameInput}
                         />
                         {formData.ingredientGroups.length > 1 && (
                           <button
                             type="button"
-                            aria-label={`Remove ingredient group ${groupIndex + 1}`}
+                            aria-label={t("removeIngredientGroup", { number: groupIndex + 1 })}
                             onClick={() => removeIngredientGroup(groupIndex)}
                             className={styles.removeGroupButton}
                           >
@@ -928,7 +929,10 @@ export function RecipeForm({
                       {group.ingredients.map((ingredient, ingredientIndex) => (
                         <div key={ingredientIndex} className={styles.listItem}>
                           <input
-                            aria-label={`Ingredient ${ingredientIndex + 1} in group ${groupIndex + 1}`}
+                            aria-label={t("ingredientInGroup", {
+                              ingredient: ingredientIndex + 1,
+                              group: groupIndex + 1,
+                            })}
                             value={ingredient}
                             onChange={(e) =>
                               updateIngredientInGroup(
@@ -937,13 +941,16 @@ export function RecipeForm({
                                 e.target.value,
                               )
                             }
-                            placeholder={`Ingredient ${ingredientIndex + 1}...`}
+                            placeholder={t("ingredientPlaceholder", { number: ingredientIndex + 1 })}
                             className={styles.input}
                           />
                           {group.ingredients.length > 1 && (
                             <button
                               type="button"
-                              aria-label={`Remove ingredient ${ingredientIndex + 1} in group ${groupIndex + 1}`}
+                              aria-label={t("removeIngredient", {
+                                ingredient: ingredientIndex + 1,
+                                group: groupIndex + 1,
+                              })}
                               onClick={() =>
                                 removeIngredientFromGroup(
                                   groupIndex,
@@ -965,7 +972,7 @@ export function RecipeForm({
                         className={styles.addIngredientButton}
                         icon={<Plus className={styles.buttonIcon} />}
                       >
-                        Add Ingredient
+                        {t("addIngredient")}
                       </Button>
                     </div>
                   ))}
@@ -977,7 +984,7 @@ export function RecipeForm({
                     className={styles.addGroupButton}
                     icon={<FolderPlus className={styles.buttonIcon} />}
                   >
-                    Add Ingredient Group
+                    {t("addIngredientGroup")}
                   </Button>
                 </div>
               </div>
@@ -986,7 +993,7 @@ export function RecipeForm({
               <div className="book-panel">
                 <div className={styles.cardHeader}>
                   <h2>
-                    <NotebookPen /> Instructions
+                    <NotebookPen /> {t("instructions")}
                   </h2>
                 </div>
                 <div className={styles.cardContent}>
@@ -994,7 +1001,7 @@ export function RecipeForm({
                     <div key={groupIndex} className={styles.ingredientGroup}>
                       <div className={styles.groupHeader}>
                         <input
-                          aria-label={`Instruction group ${groupIndex + 1} name`}
+                          aria-label={t("instructionGroupName", { number: groupIndex + 1 })}
                           value={group.name}
                           onChange={(e) =>
                             updateInstructionGroupName(
@@ -1002,13 +1009,13 @@ export function RecipeForm({
                               e.target.value,
                             )
                           }
-                          placeholder="Group name (e.g., 'Preheat & Prep')"
+                          placeholder={t("instructionGroupPlaceholder")}
                           className={styles.groupNameInput}
                         />
                         {formData.instructionGroups.length > 1 && (
                           <button
                             type="button"
-                            aria-label={`Remove instruction group ${groupIndex + 1}`}
+                            aria-label={t("removeInstructionGroup", { number: groupIndex + 1 })}
                             onClick={() => removeInstructionGroup(groupIndex)}
                             className={styles.removeGroupButton}
                           >
@@ -1027,7 +1034,10 @@ export function RecipeForm({
                               {instructionIndex + 1}
                             </div>
                             <textarea
-                              aria-label={`Step ${instructionIndex + 1} in group ${groupIndex + 1}`}
+                              aria-label={t("stepInGroup", {
+                                step: instructionIndex + 1,
+                                group: groupIndex + 1,
+                              })}
                               value={instruction}
                               onChange={(e) =>
                                 updateInstructionInGroup(
@@ -1036,13 +1046,16 @@ export function RecipeForm({
                                   e.target.value,
                                 )
                               }
-                              placeholder={`Step ${instructionIndex + 1}...`}
+                              placeholder={t("stepPlaceholder", { number: instructionIndex + 1 })}
                               className={styles.textarea}
                             />
                             {group.instructions.length > 1 && (
                               <button
                                 type="button"
-                                aria-label={`Remove step ${instructionIndex + 1} in group ${groupIndex + 1}`}
+                                aria-label={t("removeStep", {
+                                  step: instructionIndex + 1,
+                                  group: groupIndex + 1,
+                                })}
                                 onClick={() =>
                                   removeInstructionFromGroup(
                                     groupIndex,
@@ -1065,7 +1078,7 @@ export function RecipeForm({
                         className={styles.addIngredientButton}
                         icon={<Plus className={styles.buttonIcon} />}
                       >
-                        Add Step
+                        {t("addStep")}
                       </Button>
                     </div>
                   ))}
@@ -1077,18 +1090,18 @@ export function RecipeForm({
                     className={styles.addGroupButton}
                     icon={<FolderPlus className={styles.buttonIcon} />}
                   >
-                    Add Instruction Group
+                    {t("addInstructionGroup")}
                   </Button>
                 </div>
               </div>
             </div>
             <details className="book-panel" open={!!formData.description}>
               <summary>
-                <NotebookPen /> Recipe Description <em>(optional)</em>
+                <NotebookPen /> {t("recipeDescription")} <em>{t("optional")}</em>
               </summary>
               <Textarea
                 id="description"
-                label="Description"
+                label={t("description")}
                 value={formData.description}
                 onChange={(e) =>
                   setFormData((prev) => ({
@@ -1096,58 +1109,57 @@ export function RecipeForm({
                     description: e.target.value,
                   }))
                 }
-                placeholder="Describe your recipe..."
+                placeholder={t("descriptionPlaceholder")}
                 className={styles.inputGroup}
               />
             </details>
             <details className="book-panel" open={!!formData.notes}>
               <summary>
-                <Feather aria-hidden="true" /> Recipe Notes <em>(optional)</em>
+                <Feather aria-hidden="true" /> {t("recipeNotes")} <em>{t("optional")}</em>
               </summary>
               <Textarea
                 id="recipe-notes"
-                label="Notes"
+                label={t("notes")}
                 value={formData.notes}
                 onChange={(e) =>
                   setFormData((prev) => ({ ...prev, notes: e.target.value }))
                 }
                 rows={6}
                 maxLength={MAX_RECIPE_NOTES_LENGTH}
-                placeholder="Chef's tips, editor notes, substitutions, or nutrition facts…"
-                helperText="Visible to anyone who can view this recipe."
+                placeholder={t("notesPlaceholder")}
+                helperText={t("notesHelp")}
                 className={styles.inputGroup}
               />
             </details>
             {!recipe && !catalogMode && (
               <details className="book-panel">
                 <summary>
-                  <Feather aria-hidden="true" /> Private Journal Note <em>(optional)</em>
+                  <Feather aria-hidden="true" /> {t("privateJournalNote")} <em>{t("optional")}</em>
                 </summary>
                 <label>
-                  Private note
+                  {t("privateNote")}
                   <textarea
                     rows={4}
                     value={privateNote}
                     maxLength={noteLimit}
-                    placeholder="Add a tip, memory, or variation…"
+                    placeholder={t("privateNotePlaceholder")}
                     onChange={(e) => setPrivateNote(e.target.value)}
                   />
                 </label>
-                <p>Only you can see this note in your recipe journal.</p>
+                <p>{t("privateNoteHelp")}</p>
               </details>
             )}
             {saveFailed && (
               <p role="alert">
-                We couldn’t save this recipe. Your entries are still here.
-                Please try again.
+                {t("saveError")}
               </p>
             )}
             <div className={styles.submitButtons}>
               <button type="button" onClick={onCancel} disabled={isSubmitting}>
-                Cancel
+                {t("cancel")}
               </button>
               <button type="submit" disabled={isSubmitting || isUploadingImage}>
-                <Save /> {isSubmitting ? "Saving…" : "Save Recipe"}
+                <Save /> {isSubmitting ? t("saving") : t("saveRecipe")}
               </button>
             </div>
           </form>

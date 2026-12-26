@@ -9,8 +9,10 @@ import { ErrorBoundary } from "@/components/ui/error-boundary/error-boundary";
 import { LoadingSkeleton } from "@/components/ui/loading-skeleton/loading-skeleton";
 import { Chapter } from "@/components/features/cookbook/chapter";
 import { useRecipeBySlug, useDeleteRecipe } from "@/hooks/use-recipes-query";
+import { useTranslations } from "next-intl";
 
 function RecipeDetailContent() {
+  const t = useTranslations("RecipePages");
   const router = useRouter();
   const params = useParams();
   const searchParams = useSearchParams();
@@ -60,14 +62,14 @@ function RecipeDetailContent() {
       <div className="book-page">
         <article className="book-width">
           <Chapter onBack={handleBack} />
-          <LoadingSkeleton variant="detail" label="Loading recipe…" />
+          <LoadingSkeleton variant="detail" label={t("loading")} />
         </article>
       </div>
     );
   if (error || !recipe)
     return (
-      <Notice title="Recipe unavailable">
-        This recipe couldn’t be found or is no longer available.
+      <Notice title={t("unavailableTitle")}>
+        {t("unavailableDescription")}
       </Notice>
     );
 
@@ -84,13 +86,13 @@ function RecipeDetailContent() {
         <AlertDialog
           open={isDeleteOpen}
           onOpenChange={setIsDeleteOpen}
-          title={recipe.isPublic ? "Remove from My Recipes?" : "Delete recipe?"}
+          title={recipe.isPublic ? t("removeTitle") : t("deleteTitle")}
           description={recipe.isPublic
-            ? "This recipe will be hidden from your account. Guests and other members can still see it. You can restore it from My Recipes."
-            : "This will permanently delete your private recipe. This action cannot be undone."}
+            ? t("removeDescription")
+            : t("deleteDescription")}
           destructive={!recipe.isPublic}
-          actionLabel={deleteRecipeMutation.isPending ? "Saving…" : recipe.isPublic ? "Remove" : "Delete"}
-          cancelLabel="Cancel"
+          actionLabel={deleteRecipeMutation.isPending ? t("saving") : recipe.isPublic ? t("remove") : t("delete")}
+          cancelLabel={t("cancel")}
           onAction={handleDeleteConfirm}
         />
       </>

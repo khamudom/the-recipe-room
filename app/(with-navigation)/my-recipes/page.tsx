@@ -24,8 +24,10 @@ import { Sprig } from "@/components/features/cookbook/masthead";
 import { RecipeShelf } from "@/components/features/cookbook/recipe-shelf";
 import { getLibraryPage, pageSize, sortOptions } from "@/lib/recipe-library";
 import styles from "./library.module.css";
+import { useTranslations } from "next-intl";
 
 export default function MyRecipesPage() {
+  const t = useTranslations("Library");
   const { user, loading } = useAuth();
   return (
     <div className="book-page">
@@ -34,21 +36,21 @@ export default function MyRecipesPage() {
         <section className={styles.library}>
           <header>
             <Sprig />
-            <h1>My Recipes</h1>
+            <h1>{t("title")}</h1>
             <Sprig />
           </header>
           {loading ? (
-            <LoadingSpinner label="Opening your cookbook…" />
+            <LoadingSpinner label={t("openingCookbook")} />
           ) : !user || user.is_anonymous ? (
             <Link href="/auth/signin" className="book-action">
-              Sign in to view your recipes
+              {t("signIn")}
             </Link>
           ) : (
             <Suspense
               fallback={
                 <LoadingSkeleton
                   variant="library"
-                  label="Opening your cookbook…"
+                  label={t("openingCookbook")}
                 />
               }
             >
@@ -62,12 +64,19 @@ export default function MyRecipesPage() {
 }
 
 function Library({ owner }: { owner: string }) {
+  const t = useTranslations("Library");
+  const tCategories = useTranslations("Categories");
   const params = useSearchParams();
   const term = (params.get("q") ?? "").trim().slice(0, 120);
   const category = CATEGORIES.find((c) => c === params.get("category")) ?? "";
   const sort =
     sortOptions.find((s) => s.value === params.get("sort"))?.value ?? "newest";
-  const visibility = params.get("visibility") === "mine" ? "mine" : params.get("visibility") === "public" ? "public" : "all";
+  const visibility =
+    params.get("visibility") === "mine"
+      ? "mine"
+      : params.get("visibility") === "public"
+        ? "public"
+        : "all";
   const [restoreOpen, setRestoreOpen] = useState(false);
   const { query: hidden, restore } = useHiddenRecipes(owner);
   const view = params.get("view") === "list" ? "list" : "grid";
@@ -128,18 +137,18 @@ function Library({ owner }: { owner: string }) {
   }, [query.data, page, pages, scrollKey]);
 
   const pagination = pages > 1 && (
-    <nav className={styles.pagination} aria-label="Recipe pages">
+    <nav className={styles.pagination} aria-label={t("recipePages")}>
       <button
         disabled={page <= 1}
         onClick={() => goTo(page - 1)}
-        aria-label="Previous page"
+        aria-label={t("previousPage")}
       >
         <ChevronLeft />
       </button>
       <label>
-        Page{" "}
+        {t("page")}{" "}
         <select
-          aria-label="Page number"
+          aria-label={t("pageNumber")}
           value={page}
           onChange={(e) => goTo(Number(e.target.value))}
         >
@@ -147,12 +156,12 @@ function Library({ owner }: { owner: string }) {
             <option key={i + 1}>{i + 1}</option>
           ))}
         </select>{" "}
-        of {pages}
+        {t("ofPages", { pages })}
       </label>
       <button
         disabled={page >= pages}
         onClick={() => goTo(page + 1)}
-        aria-label="Next page"
+        aria-label={t("nextPage")}
       >
         <ChevronRight />
       </button>
@@ -176,43 +185,49 @@ function Library({ owner }: { owner: string }) {
             name="q"
             defaultValue={term}
             maxLength={120}
-            placeholder="Recipe or ingredient…"
-            aria-label="Search my recipes by title or ingredient"
+            placeholder={t("searchPlaceholder")}
+            aria-label={t("searchInputLabel")}
             onChange={(e) => {
               if (!e.target.value && term) update({ q: "" });
             }}
           />
-          <button aria-label="Search my recipes">
+          <button aria-label={t("searchLabel")}>
             <Search size={21} aria-hidden />
           </button>
         </form>
         <select
-          aria-label="Recipe visibility"
+          aria-label={t("visibilityLabel")}
           value={visibility}
-          onChange={(e) => update({ visibility: e.target.value === "all" ? "" : e.target.value })}
+          onChange={(e) =>
+            update({
+              visibility: e.target.value === "all" ? "" : e.target.value,
+            })
+          }
         >
-          <option value="all">All recipes</option>
-          <option value="mine">My own recipes</option>
-          <option value="public">Public recipes</option>
+          <option value="all">{t("allRecipes")}</option>
+          <option value="mine">{t("ownRecipes")}</option>
+          <option value="public">{t("publicRecipes")}</option>
         </select>
         <select
-          aria-label="Category"
+          aria-label={t("categoryLabel")}
           value={category}
           onChange={(e) => update({ category: e.target.value })}
         >
-          <option value="">All categories</option>
+          <option value="">{t("allCategories")}</option>
           {CATEGORIES.map((c) => (
-            <option key={c}>{c}</option>
+            <option key={c} value={c}>
+              {tCategories(`names.${c}`)}
+            </option>
           ))}
         </select>
         <select
-          aria-label="Sort recipes"
+          aria-label={t("sortLabel")}
           value={sort}
           onChange={(e) => update({ sort: e.target.value })}
         >
           {sortOptions.map((s) => (
             <option key={s.value} value={s.value}>
-              {s.label}
+              {t(s.labelKey)}
             </option>
           ))}
         </select>
@@ -220,19 +235,17 @@ function Library({ owner }: { owner: string }) {
       <div ref={results} tabIndex={-1} className={styles.summary}>
         <div role="status">
           {query.isPending ? (
-            "Finding recipes…"
+            t("findingRecipes")
           ) : query.isError ? (
-            "Couldn’t load recipes."
+            t("loadError")
           ) : (
-            <>
-              {count > pageSize && (
-                <>
-                  {(page - 1) * pageSize + 1}–{Math.min(page * pageSize, count)}{" "}
-                  of{" "}
-                </>
-              )}
-              {count} {count === 1 ? "recipe" : "recipes"}
-            </>
+            count > pageSize
+              ? t("recipeRange", {
+                  start: (page - 1) * pageSize + 1,
+                  end: Math.min(page * pageSize, count),
+                  count,
+                })
+              : t("recipeCount", { count })
           )}
         </div>
         {filtered && (
@@ -240,19 +253,23 @@ function Library({ owner }: { owner: string }) {
             className={styles.clear}
             onClick={() => update({ q: "", category: "", visibility: "" })}
           >
-            Clear filters
+            {t("clearFilters")}
           </button>
         )}
-        <div role="group" aria-label="Recipe layout" className={styles.views}>
+        <div
+          role="group"
+          aria-label={t("layoutLabel")}
+          className={styles.views}
+        >
           <button
-            aria-label="Grid view"
+            aria-label={t("gridView")}
             aria-pressed={view === "grid"}
             onClick={() => update({ view: "" })}
           >
             <LayoutGrid size={20} />
           </button>
           <button
-            aria-label="List view"
+            aria-label={t("listView")}
             aria-pressed={view === "list"}
             onClick={() => update({ view: "list" })}
           >
@@ -265,11 +282,11 @@ function Library({ owner }: { owner: string }) {
         <LoadingSkeleton
           variant="library"
           view={view}
-          label="Finding recipes…"
+          label={t("findingRecipes")}
         />
       ) : query.isError ? (
         <button className="book-action" onClick={() => query.refetch()}>
-          Try again
+          {t("tryAgain")}
         </button>
       ) : (
         query.data &&
@@ -295,10 +312,10 @@ function Library({ owner }: { owner: string }) {
         ) : (
           <div className="book-panel">
             {filtered ? (
-              <p>No matches. Try another ingredient or category.</p>
+              <p>{t("noMatches")}</p>
             ) : (
               <Link href="/add" className="book-action">
-                Add your first recipe
+                {t("addFirstRecipe")}
               </Link>
             )}
           </div>
@@ -308,18 +325,21 @@ function Library({ owner }: { owner: string }) {
       <AlertDialog
         open={restoreOpen}
         onOpenChange={setRestoreOpen}
-        title="Restore hidden recipes?"
-        description="All public recipes you’ve removed will appear in your cookbook again."
-        actionLabel={restore.isPending ? "Restoring…" : "Restore"}
-        cancelLabel="Cancel"
+        title={t("restoreTitle")}
+        description={t("restoreDescription")}
+        actionLabel={restore.isPending ? t("restoring") : t("restore")}
+        cancelLabel={t("cancel")}
         onAction={() => {
-          if (!restore.isPending) restore.mutate(undefined, { onSuccess: () => setRestoreOpen(false) });
+          if (!restore.isPending)
+            restore.mutate(undefined, {
+              onSuccess: () => setRestoreOpen(false),
+            });
         }}
       />
       <div className={styles.footer}>
         {hidden.isError && (
           <button className={styles.searchAll} onClick={() => hidden.refetch()}>
-            Couldn’t load hidden recipes. Try again.
+            {t("hiddenLoadError")}
           </button>
         )}
         {!!hidden.data && (
@@ -330,14 +350,14 @@ function Library({ owner }: { owner: string }) {
               setRestoreOpen(true);
             }}
           >
-            Restore hidden {hidden.data === 1 ? "recipe" : "recipes"}
+            {t("restoreHidden", { count: hidden.data })}
           </button>
         )}
         {restore.isError && (
-          <p role="alert">Couldn’t restore recipes. Try again.</p>
+          <p role="alert">{t("restoreError")}</p>
         )}
         <Link className={styles.searchAll} href="/search">
-          Search all recipes
+          {t("searchAllRecipes")}
         </Link>
       </div>
     </>

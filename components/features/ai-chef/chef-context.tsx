@@ -10,6 +10,7 @@ import {
   type ReactNode,
 } from "react";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { Toast } from "@khamudom/lumen-ui-react";
 import { useAuth } from "@/lib/auth-context";
 import styles from "./chef-context.module.css";
@@ -23,6 +24,7 @@ const ChefContext = createContext<{
 });
 
 export function ChefProvider({ children }: { children: ReactNode }) {
+  const t = useTranslations("AIChef");
   const { user, loading } = useAuth();
   const userId = !loading && user && !user.is_anonymous ? user.id : null;
   const [openFor, setOpenFor] = useState<string | null>(null);
@@ -109,19 +111,19 @@ export function ChefProvider({ children }: { children: ReactNode }) {
             ref={signInToast}
             role="group"
             className={styles.signInToast}
-            title="Sign in required"
-            description="Please sign in to chat with Chef Milo."
+            title={t("signInRequired")}
+            description={t("signInDescription")}
             action={
               <div className={styles.actions}>
                 <Link href="/auth/signin" onClick={() => setShowSignIn(false)}>
-                  Sign in
+                  {t("signIn")}
                 </Link>
                 <button
                   type="button"
                   className={styles.guestButton}
                   onClick={dismissSignIn}
                 >
-                  Continue browsing as a guest
+                  {t("continueAsGuest")}
                 </button>
               </div>
             }

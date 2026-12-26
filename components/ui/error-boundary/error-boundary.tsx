@@ -1,6 +1,7 @@
 "use client";
 
 import React, { Component, ErrorInfo, ReactNode } from "react";
+import { useTranslations } from "next-intl";
 import styles from "./error-boundary.module.css";
 
 interface Props {
@@ -11,6 +12,34 @@ interface Props {
 interface State {
   hasError: boolean;
   error?: Error;
+}
+
+function LocalizedErrorFallback({
+  error,
+  onRetry,
+}: {
+  error?: Error;
+  onRetry: () => void;
+}) {
+  const t = useTranslations("ErrorBoundary");
+
+  return (
+    <div className={styles.errorContainer}>
+      <div className={styles.errorContent}>
+        <h2 className={styles.errorTitle}>{t("title")}</h2>
+        <p className={styles.errorMessage}>{t("message")}</p>
+        {process.env.NODE_ENV === "development" && error && (
+          <details className={styles.errorDetails}>
+            <summary>{t("details")}</summary>
+            <pre className={styles.errorStack}>{error.stack}</pre>
+          </details>
+        )}
+        <button onClick={onRetry} className={styles.retryButton}>
+          {t("tryAgain")}
+        </button>
+      </div>
+    </div>
+  );
 }
 
 export class ErrorBoundary extends Component<Props, State> {
@@ -37,26 +66,10 @@ export class ErrorBoundary extends Component<Props, State> {
       }
 
       return (
-        <div className={styles.errorContainer}>
-          <div className={styles.errorContent}>
-            <h2 className={styles.errorTitle}>Something went wrong</h2>
-            <p className={styles.errorMessage}>
-              We&apos;re sorry, but something unexpected happened. Please try
-              again.
-            </p>
-            {process.env.NODE_ENV === "development" && this.state.error && (
-              <details className={styles.errorDetails}>
-                <summary>Error Details</summary>
-                <pre className={styles.errorStack}>
-                  {this.state.error.stack}
-                </pre>
-              </details>
-            )}
-            <button onClick={this.handleRetry} className={styles.retryButton}>
-              Try Again
-            </button>
-          </div>
-        </div>
+        <LocalizedErrorFallback
+          error={this.state.error}
+          onRetry={this.handleRetry}
+        />
       );
     }
 

@@ -17,19 +17,21 @@ import { publicRecipeUrl, recipeText } from "@/lib/recipe-share";
 import { FavoriteButton } from "./organizer-controls";
 import { Sprig } from "./masthead";
 import styles from "./recipe-sharing.module.css";
+import { useTranslations } from "next-intl";
 
 export function RecipeSharing({ recipe }: { recipe: Recipe }) {
+  const t = useTranslations("RecipeSharing");
   const { user } = useAuth();
   const [open, setOpen] = useState(false);
   const url = publicRecipeUrl(recipe);
   const allowed = !!url || (!!user && user.id === recipe.userId);
   return (
-    <div className={styles.tools} role="group" aria-label="Recipe actions">
+    <div className={styles.tools} role="group" aria-label={t("recipeActions")}>
       <FavoriteButton recipe={recipe} compact />
       {allowed && (
         <button
-          aria-label="Share recipe"
-          title="Share recipe"
+          aria-label={t("shareRecipe")}
+          title={t("shareRecipe")}
           aria-haspopup="dialog"
           type="button"
           onClick={() => setOpen(true)}
@@ -58,11 +60,21 @@ function ShareDialog({
   url: string | null;
   close: () => void;
 }) {
+  const t = useTranslations("RecipeSharing");
   const [link, setLink] = useState(!!url);
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
   const preview = useRef<HTMLTextAreaElement>(null);
-  const content = link && url ? url : recipeText(recipe);
+  const content = link && url ? url : recipeText(recipe, {
+    serves: t("text.serves"),
+    prep: t("text.prep"),
+    cook: t("text.cook"),
+    ingredients: t("text.ingredients"),
+    instructions: t("text.instructions"),
+    recipeNotes: t("text.recipeNotes"),
+    originalInstagramPost: t("text.originalInstagramPost"),
+    originalRecipe: t("text.originalRecipe"),
+  });
   const payload: ShareData = link
     ? { title: recipe.title, url: content }
     : { title: recipe.title, text: content };
@@ -73,11 +85,11 @@ function ShareDialog({
     setBusy(true);
     try {
       await navigator.clipboard.writeText(content);
-      setMessage(link ? "Link copied." : "Recipe copied.");
+      setMessage(link ? t("linkCopied") : t("recipeCopied"));
     } catch {
       preview.current?.focus();
       preview.current?.select();
-      setMessage("Copy the selected text using your device’s Copy command.");
+      setMessage(t("copySelected"));
     } finally {
       setBusy(false);
     }
@@ -89,7 +101,7 @@ function ShareDialog({
       await navigator.share(payload);
     } catch (error) {
       if (!(error instanceof Error && error.name === "AbortError"))
-        setMessage("Couldn’t open sharing. Try copying instead.");
+        setMessage(t("shareError"));
     } finally {
       setBusy(false);
     }
@@ -104,14 +116,14 @@ function ShareDialog({
       (recipe.title
         .replace(/[^\p{L}\p{N} -]/gu, "")
         .trim()
-        .slice(0, 80) || "recipe") + ".txt";
+        .slice(0, 80) || t("fileName")) + ".txt";
     anchor.click();
     setTimeout(() => URL.revokeObjectURL(file), 1000);
   }
   return (
     <Dialog
       open
-      heading="Share recipe"
+      heading={t("shareRecipe")}
       onOpenChange={(value) => {
         if (!value) close();
       }}
@@ -134,7 +146,7 @@ function ShareDialog({
           <div
             className={styles.switcher}
             role="group"
-            aria-label="Share format"
+            aria-label={t("shareFormat")}
           >
             <button
               type="button"
@@ -146,7 +158,7 @@ function ShareDialog({
               }}
             >
               <Link2 size={18} />
-              Link
+              {t("link")}
             </button>
             <button
               type="button"
@@ -158,21 +170,20 @@ function ShareDialog({
               }}
             >
               <BookOpen size={18} />
-              Recipe text
+              {t("recipeText")}
             </button>
           </div>
         ) : (
           <p className={styles.private}>
             <LockKeyhole size={19} aria-hidden />
-            This recipe stays private. Anyone you send this copy to can read and
-            forward it.
+            {t("privateCopy")}
           </p>
         )}
         {url && (
           <p>
             {link
-              ? "Anyone with this link can open the public recipe."
-              : "Send a copy of the recipe without a link."}
+              ? t("publicLink")
+              : t("sendCopy")}
           </p>
         )}
         <textarea
@@ -181,11 +192,11 @@ function ShareDialog({
           readOnly
           rows={link ? 2 : 7}
           value={content}
-          aria-label={link ? "Recipe link" : "Recipe text"}
+          aria-label={link ? t("recipeLink") : t("recipeText")}
           onFocus={(event) => event.target.select()}
         />
         <small>
-          Personal notes, shopping lists and cooking history stay private.
+          {t("privateData")}
         </small>
         <div className={styles.buttons}>
           {native && (
@@ -196,7 +207,7 @@ function ShareDialog({
               onClick={send}
             >
               <Share size={18} />
-              Share
+              {t("share")}
             </button>
           )}
           <button
@@ -206,12 +217,12 @@ function ShareDialog({
             onClick={copy}
           >
             <Copy size={18} />
-            {link ? "Copy link" : "Copy recipe"}
+            {link ? t("copyLink") : t("copyRecipe")}
           </button>
           {!link && (
             <button type="button" disabled={busy} onClick={download}>
               <Download size={18} />
-              Download text
+              {t("downloadText")}
             </button>
           )}
         </div>

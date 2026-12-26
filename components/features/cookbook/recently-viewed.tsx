@@ -3,6 +3,7 @@
 import { LoadingSkeleton } from "@/components/ui/loading-skeleton/loading-skeleton";
 import Link from "next/link";
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 import { AlertDialog } from "@khamudom/lumen-ui-react";
 import { Clock, ChevronRight } from "lucide-react";
 import { useRecentlyViewed, viewedLimit } from "@/hooks/use-recently-viewed";
@@ -16,6 +17,7 @@ export function RecentlyViewed({
   owner: string;
   preview?: boolean;
 }) {
+  const t = useTranslations("RecentlyViewed");
   const {
     recipes,
     pending,
@@ -31,28 +33,28 @@ export function RecentlyViewed({
   return (
     <section
       className={preview ? "book-panel " + styles.preview : styles.full}
-      aria-label="Recently Viewed"
+      aria-label={t("title")}
     >
       <div className={styles.heading}>
         {preview ? (
           <>
             <Clock aria-hidden />
             <div>
-              <h2>Recently Viewed</h2>
-              {recipes.length > 0 && <p>Continue where you left off</p>}
+              <h2>{t("title")}</h2>
+              {recipes.length > 0 && <p>{t("continue")}</p>}
             </div>
             {(hasHistory || importHistory) && (
               <Link href="/recently-viewed">
-                View All <ChevronRight aria-hidden size={17} />
+                {t("viewAll")} <ChevronRight aria-hidden size={17} />
               </Link>
             )}
           </>
         ) : (
           <>
-            <p>Your last {viewedLimit} recipes across devices</p>
+            <p>{t("lastRecipes", { count: viewedLimit })}</p>
             {hasHistory && (
               <button disabled={saving} onClick={() => setConfirm(true)}>
-                Clear history
+                {t("clearHistory")}
               </button>
             )}
           </>
@@ -64,24 +66,24 @@ export function RecentlyViewed({
           disabled={saving}
           onClick={importHistory}
         >
-          Import previous browser history
+          {t("importHistory")}
         </button>
       )}
-      {saving && <p role="status">Updating history…</p>}
+      {saving && <p role="status">{t("updating")}</p>}
       {failed && (
         <p role="alert">
-          Couldn’t update your viewing history. Please try again.
+          {t("updateError")}
         </p>
       )}
       {pending ? (
         <LoadingSkeleton
           variant={preview ? "shelf" : "library"}
           count={preview ? 3 : 6}
-          label="Opening your recipes…"
+          label={t("openingRecipes")}
         />
       ) : error ? (
         <button onClick={() => retry()}>
-          Retry loading recently viewed recipes
+          {t("retry")}
         </button>
       ) : recipes.length ? (
         <RecipeShelf
@@ -90,9 +92,9 @@ export function RecentlyViewed({
         />
       ) : (
         <div className={styles.empty}>
-          <p>Recipes you open will appear here.</p>
+          <p>{t("empty")}</p>
           <Link href="/search">
-            Browse recipes <ChevronRight aria-hidden size={17} />
+            {t("browseRecipes")} <ChevronRight aria-hidden size={17} />
           </Link>
         </div>
       )}
@@ -100,10 +102,10 @@ export function RecentlyViewed({
         <AlertDialog
           open
           onOpenChange={setConfirm}
-          title="Clear viewing history?"
-          description="Remove all recently viewed recipes from your account on all devices? Your cookbook, favorites and cooking history will stay unchanged."
-          actionLabel="Clear history"
-          cancelLabel="Cancel"
+          title={t("clearQuestion")}
+          description={t("clearDescription")}
+          actionLabel={t("clearHistory")}
+          cancelLabel={t("cancel")}
           destructive
           onAction={() => {
             remove();

@@ -20,6 +20,7 @@ import { uploadImageToSupabase } from "@/lib/image-upload";
 import { prepareCapturedPhoto, readRecipeImage } from "@/lib/recipe-photo";
 import { useImageIntake } from "@/hooks/use-image-intake";
 import type { ImageSource } from "@/lib/image-intake";
+import { useTranslations } from "next-intl";
 
 interface RecipeAnalysis {
   title: string;
@@ -44,6 +45,7 @@ export function AIRecipeAnalyzer({
   onAnalysisComplete,
   onCancel,
 }: AIRecipeAnalyzerProps) {
+  const t = useTranslations("RecipeAnalyzer");
   const [imageData, setImageData] = useState<string[]>([]);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [error, setError] = useState<string>("");
@@ -61,6 +63,14 @@ export function AIRecipeAnalyzer({
     disabled: isAnalyzing,
     onFiles: addImages,
     onError: setError,
+    messages: {
+      invalidImage: t("errors.invalidImage"),
+      singlePhoto: t("errors.singlePhoto"),
+      imageTooLarge: t("errors.imageTooLarge"),
+      addError: t("errors.addError"),
+      clipboardUnavailable: t("errors.clipboardUnavailable"),
+      clipboardEmpty: t("errors.clipboardEmpty"),
+    },
   });
   const isPreparingImages = intake.isBusy;
   const isBusy = isPreparingImages || isAnalyzing;
@@ -80,7 +90,7 @@ export function AIRecipeAnalyzer({
   const analyzeRecipe = async () => {
     if (isBusy) return;
     if (imageData.length === 0) {
-      setError("Please upload at least one image first");
+      setError(t("uploadFirst"));
       return;
     }
 
@@ -93,12 +103,12 @@ export function AIRecipeAnalyzer({
     try {
       // Simulate progress updates
       const progressUpdates = [
-        "Uploading images...",
-        "Analyzing recipe content...",
-        "Extracting ingredients...",
-        "Processing instructions...",
-        "Combining results...",
-        "Finalizing recipe data...",
+        t("progress.uploadingImages"),
+        t("progress.analyzing"),
+        t("progress.extracting"),
+        t("progress.processing"),
+        t("progress.combining"),
+        t("progress.finalizing"),
       ];
 
       let progressIndex = 0;
@@ -136,27 +146,25 @@ export function AIRecipeAnalyzer({
       }
 
       if (!response.ok) {
-        const errorData = await response.json().catch(() => ({}));
-
         // Handle specific HTTP status codes with user-friendly messages
         if (response.status === 413) {
           throw new Error(
-            "Image file(s) are too large. Please reduce the image size or try uploading fewer images. Each image should be under 20MB.",
+            t("imagesTooLarge"),
           );
         }
 
         throw new Error(
-          errorData.error || `HTTP error! status: ${response.status}`,
+          t("analysisFailed"),
         );
       }
 
       const data = await response.json();
 
       if (!data.recipe) {
-        throw new Error("No recipe data received from AI analysis");
+        throw new Error(t("noRecipeData"));
       }
 
-      setAnalysisProgress("Uploading image to storage...");
+      setAnalysisProgress(t("progress.uploadingCover"));
 
       // Upload the first image to Supabase storage if we have images
       let imageUrl = data.recipe.image || "";
@@ -190,7 +198,7 @@ export function AIRecipeAnalyzer({
         }
       }
 
-      setAnalysisProgress("Analysis complete!");
+      setAnalysisProgress(t("progress.complete"));
 
       // Small delay to show completion message
       setTimeout(() => {
@@ -205,7 +213,7 @@ export function AIRecipeAnalyzer({
         clearInterval(progressInterval);
       }
       const errorMessage =
-        err instanceof Error ? err.message : "Failed to analyze recipe";
+        err instanceof Error ? err.message : t("analysisFailed");
       setError(errorMessage);
       console.error("Error analyzing recipe:", err);
     } finally {
@@ -221,20 +229,18 @@ export function AIRecipeAnalyzer({
           onClick={onCancel}
           icon={<ArrowLeft />}
           className={styles.cancelButton}
-          aria-label="Back to recipe editor"
+          aria-label={t("backToEditor")}
         />
         <h1 className={`${styles.title} page-header`}>
           <Sparkles className={styles.sparklesIcon} />
-          Import Recipe
+          {t("title")}
         </h1>
       </div>
 
       <div className={styles.content}>
         <div className={styles.description}>
           <p>
-            Add one or more photos of a recipe. Chef Milo will fill
-            in the form for you to review. This replaces your current entries
-            and uses the first photo as the cover.
+            {t("description")}
           </p>
         </div>
 
@@ -246,15 +252,15 @@ export function AIRecipeAnalyzer({
             }`}
             {...intake.dropZoneProps}
             role="group"
-            aria-label="Recipe images"
+            aria-label={t("recipeImages")}
             tabIndex={0}
           >
             {imageData.length === 0 ? (
               <div className={styles.uploadPlaceholder}>
                 <ImageIcon className={styles.uploadIcon} />
-                <p>Drag or paste photos here, choose images, or take a photo</p>
-                <span>Supports JPG, PNG, GIF up to 20MB each</span>
-                <span>You can upload multiple images</span>
+                <p>{t("dropPrompt")}</p>
+                <span>{t("supportedFiles")}</span>
+                <span>{t("multipleImages")}</span>
               </div>
             ) : (
               <div className={styles.imageGrid}>
@@ -263,7 +269,7 @@ export function AIRecipeAnalyzer({
                     <div className={styles.imageWrapper}>
                       <Image
                         src={image}
-                        alt={`Recipe image ${index + 1}`}
+                        alt={t("imageAlt", { number: index + 1 })}
                         fill
                         className={styles.previewImage}
                         sizes="(max-width: 768px) 50vw, 200px"
@@ -271,13 +277,13 @@ export function AIRecipeAnalyzer({
                       {isAnalyzing && currentImageIndex === index && (
                         <div className={styles.analyzingOverlay}>
                           <Loader2 className={styles.spinning} />
-                          <span>Analyzing...</span>
+                          <span>{t("analyzingEllipsis")}</span>
                         </div>
                       )}
                     </div>
                     <button
                       type="button"
-                      aria-label={`Remove image ${index + 1}`}
+                      aria-label={t("removeImage", { number: index + 1 })}
                       onClick={() => removeImage(index)}
                       className={styles.removeButton}
                       disabled={isBusy}
@@ -294,7 +300,7 @@ export function AIRecipeAnalyzer({
                   disabled={isBusy}
                 >
                   <Plus className={styles.buttonIcon} />
-                  Add More
+                  {t("addMore")}
                 </button>
               </div>
             )}
@@ -325,7 +331,7 @@ export function AIRecipeAnalyzer({
               disabled={isBusy}
               icon={<Upload className={styles.buttonIcon} />}
             >
-              {imageData.length > 0 ? "Add More Images" : "Choose Images"}
+              {imageData.length > 0 ? t("addMoreImages") : t("chooseImages")}
             </Button>
             <Button
               variant="outline"
@@ -334,7 +340,7 @@ export function AIRecipeAnalyzer({
               disabled={isBusy}
               icon={<Camera className={styles.buttonIcon} aria-hidden="true" />}
             >
-              Take Photo
+              {t("takePhoto")}
             </Button>
             <Button
               type="button"
@@ -344,7 +350,7 @@ export function AIRecipeAnalyzer({
               disabled={isBusy}
               icon={<ClipboardPaste className={styles.buttonIcon} aria-hidden="true" />}
             >
-              Paste Photo
+              {t("pastePhoto")}
             </Button>
             {imageData.length > 0 && (
               <Button
@@ -353,14 +359,14 @@ export function AIRecipeAnalyzer({
                 disabled={isBusy}
                 icon={<X className={styles.buttonIcon} />}
               >
-                Clear All
+                {t("clearAll")}
               </Button>
             )}
           </div>
 
           {isPreparingImages && (
             <p role="status" className={styles.preparingStatus}>
-              Preparing images…
+              {t("preparingImages")}
             </p>
           )}
           {error && (
@@ -383,7 +389,7 @@ export function AIRecipeAnalyzer({
               ) : undefined
             }
           >
-            {isAnalyzing ? "Analyzing Recipe..." : "Analyze Recipe"}
+            {isAnalyzing ? t("analyzingRecipe") : t("analyzeRecipe")}
           </Button>
 
           {isAnalyzing && (
@@ -391,29 +397,27 @@ export function AIRecipeAnalyzer({
               <p>{analysisProgress}</p>
               {imageData.length > 1 && (
                 <p>
-                  Processing image {currentImageIndex + 1} of {imageData.length}
+                  {t("processingImage", { current: currentImageIndex + 1, total: imageData.length })}
                 </p>
               )}
               <p>
-                This may take 10-30 seconds per image depending on complexity.
+                {t("durationHint")}
               </p>
             </div>
           )}
         </div>
 
         <div className={styles.tips}>
-          <h3>Tips for best results:</h3>
+          <h3>{t("tipsTitle")}</h3>
           <ul>
-            <li>Ensure the recipe text is clearly visible and well-lit</li>
-            <li>You can take or upload multiple photos of the same recipe</li>
-            <li>
-              Try to capture the entire recipe across multiple images if needed
-            </li>
-            <li>Handwritten recipes work best when written clearly</li>
-            <li>Printed recipes from books or websites work great</li>
-            <li>Make sure ingredients and instructions are readable</li>
-            <li>Include the recipe title if possible</li>
-            <li>Multiple images will be combined intelligently</li>
+            <li>{t("tips.visible")}</li>
+            <li>{t("tips.multiple")}</li>
+            <li>{t("tips.captureAll")}</li>
+            <li>{t("tips.handwritten")}</li>
+            <li>{t("tips.printed")}</li>
+            <li>{t("tips.readable")}</li>
+            <li>{t("tips.title")}</li>
+            <li>{t("tips.combined")}</li>
           </ul>
         </div>
 

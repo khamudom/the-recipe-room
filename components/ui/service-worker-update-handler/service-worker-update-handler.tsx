@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
 import {
   Banner,
   BannerDescription,
@@ -10,6 +11,7 @@ import {
 import styles from "./service-worker-update-handler.module.css";
 
 export function ServiceWorkerUpdateHandler() {
+  const t = useTranslations("ServiceWorker");
   const [updateAvailable, setUpdateAvailable] = useState(false);
   const [isUpdating, setIsUpdating] = useState(false);
 
@@ -89,15 +91,13 @@ export function ServiceWorkerUpdateHandler() {
       <Banner
         variant="default"
         onDismiss={() => setUpdateAvailable(false)}
-        dismissLabel="Dismiss update"
+        dismissLabel={t("dismiss")}
       >
-        <BannerTitle>New Update Available</BannerTitle>
-        <BannerDescription>
-          A new version of The Recipe Room is ready to install
-        </BannerDescription>
+        <BannerTitle>{t("title")}</BannerTitle>
+        <BannerDescription>{t("description")}</BannerDescription>
         <div className={styles.updateActions}>
           <Button onClick={handleUpdate} loading={isUpdating}>
-            {isUpdating ? "Updating..." : "Update Now"}
+            {isUpdating ? t("updating") : t("updateNow")}
           </Button>
         </div>
       </Banner>

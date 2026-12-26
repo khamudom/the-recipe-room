@@ -16,6 +16,8 @@ import { RecipeSharing } from "../../cookbook/recipe-sharing";
 import { Chapter } from "../../cookbook/chapter";
 import { RecipeMethod } from "./recipe-method";
 import styles from "./recipe-detail.module.css";
+import { CATEGORIES } from "@/lib/constants";
+import { useTranslations } from "next-intl";
 
 interface RecipeDetailProps {
   recipe: Recipe;
@@ -32,6 +34,8 @@ export function RecipeDetail({
   onDelete,
   removalError,
 }: RecipeDetailProps) {
+  const t = useTranslations("RecipeDetail");
+  const categoryT = useTranslations("Categories");
   const { user } = useAuth();
   const owner = user && !user.is_anonymous ? user.id : undefined;
   const removal = recipeRemovalKind(recipe, owner);
@@ -41,6 +45,7 @@ export function RecipeDetail({
   const websiteUrl = normalizeRecipeWebsiteUrl(recipe.sourceUrl);
   const personal = isPersonalRecipe(recipe, owner);
   const showPublicBadge = !!recipe.isPublic && !personal;
+  const category = CATEGORIES.find((value) => value === recipe.category);
   return (
     <div className="book-page">
       <article className="book-width" key={recipe.id}>
@@ -56,7 +61,7 @@ export function RecipeDetail({
             />
             {showPublicBadge && (
               <span className={`${styles.ownership} ${styles.heroBadge}`}>
-                <Globe size={15} aria-hidden="true" /> Public Recipe
+                <Globe size={15} aria-hidden="true" /> {t("publicRecipe")}
               </span>
             )}
           </div>
@@ -64,37 +69,37 @@ export function RecipeDetail({
         <div className={styles.page}>
           <h1>{recipe.title}</h1>
           {viewFailed && (
-            <p role="status">Couldn’t sync this visit to Recently Viewed.</p>
+            <p role="status">{t("recentlyViewedError")}</p>
           )}
           <div className={reviewStyles.meta}>
-            <span>{recipe.category}</span>
+            <span>{category ? categoryT(`names.${category}`) : recipe.category}</span>
             {personal ? (
-              <span className={styles.ownership}><User size={15} aria-hidden="true" /> My Recipe · Private</span>
+              <span className={styles.ownership}><User size={15} aria-hidden="true" /> {t("myPrivateRecipe")}</span>
             ) : showPublicBadge && !recipe.image ? (
-              <span className={styles.ownership}><Globe size={15} aria-hidden="true" /> Public Recipe</span>
+              <span className={styles.ownership}><Globe size={15} aria-hidden="true" /> {t("publicRecipe")}</span>
             ) : null}
             <RatingLink reviews={reviews} />
           </div>
           <div className={styles.actions}>
             <CollectionButton recipe={recipe} />
             {owner && owner === recipe.userId && (
-              <button onClick={onEdit} aria-label="Edit recipe">
-                <Pencil size={18} aria-hidden="true" /> Edit
+              <button onClick={onEdit} aria-label={t("editRecipe")}>
+                <Pencil size={18} aria-hidden="true" /> {t("edit")}
               </button>
             )}
             {removal === "delete" && (
-              <button onClick={onDelete} aria-label="Delete recipe">
-                <Trash2 size={18} aria-hidden="true" /> Delete
+              <button onClick={onDelete} aria-label={t("deleteRecipe")}>
+                <Trash2 size={18} aria-hidden="true" /> {t("delete")}
               </button>
             )}
             {removal === "hide" && (
               <button onClick={onDelete}>
-                <EyeOff size={18} aria-hidden="true" /> Remove from My Recipes
+                <EyeOff size={18} aria-hidden="true" /> {t("removeFromMyRecipes")}
               </button>
             )}
           </div>
           {removalError && (
-            <p role="alert">Couldn’t {recipe.isPublic ? "remove" : "delete"} the recipe. Please try again.</p>
+            <p role="alert">{recipe.isPublic ? t("removeError") : t("deleteError")}</p>
           )}
           {recipe.description && (
             <p className={styles.description}>{recipe.description}</p>
@@ -106,16 +111,16 @@ export function RecipeDetail({
               target="_blank"
               rel="noopener noreferrer"
             >
-              <Instagram size={18} aria-hidden="true" /> View original on Instagram
+              <Instagram size={18} aria-hidden="true" /> {t("viewOnInstagram")}
               <ExternalLink size={15} aria-hidden="true" />
-              <span className="sr-only"> (opens in a new tab)</span>
+              <span className="sr-only"> {t("opensNewTab")}</span>
             </a>
           )}
           {websiteUrl && (
             <a className={styles.source} href={websiteUrl} target="_blank" rel="noopener noreferrer">
-              <Globe size={18} aria-hidden="true" /> View original recipe
+              <Globe size={18} aria-hidden="true" /> {t("viewOriginalRecipe")}
               <ExternalLink size={15} aria-hidden="true" />
-              <span className="sr-only"> (opens in a new tab)</span>
+              <span className="sr-only"> {t("opensNewTab")}</span>
             </a>
           )}
           <RecipeMethod

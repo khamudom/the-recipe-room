@@ -1,4 +1,6 @@
-import { DEFAULT_PAGE_TITLE, DEFAULT_PAGE_SUBTITLE } from "@/lib/constants";
+"use client";
+
+import { useTranslations } from "next-intl";
 import styles from "./hero.module.css";
 
 interface HeroProps {
@@ -7,15 +9,19 @@ interface HeroProps {
 }
 
 export function HeroSection({
-  title = DEFAULT_PAGE_TITLE,
-  subtitle = DEFAULT_PAGE_SUBTITLE,
+  title,
+  subtitle,
 }: HeroProps) {
+  const t = useTranslations("SharedLayout");
+
   return (
     <div className={styles.hero}>
       <div className={styles.titleSection}>
-        <h1 className={`${styles.mainTitle} page-header`}>{title}</h1>
+        <h1 className={`${styles.mainTitle} page-header`}>
+          {title ?? t("heroTitle")}
+        </h1>
       </div>
-      <p className={styles.subtitle}>{subtitle}</p>
+      <p className={styles.subtitle}>{subtitle ?? t("heroSubtitle")}</p>
     </div>
   );
 }

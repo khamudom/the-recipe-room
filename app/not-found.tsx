@@ -1,10 +1,10 @@
 import { Notice } from "@/components/features/cookbook/notice";
+import { getTranslations } from "next-intl/server";
 
-export default function NotFound() {
+export default async function NotFound() {
+  const t = await getTranslations("App");
+
   return (
-    <Notice title="Page not found">
-      This page is missing from the cookbook. Try searching for a recipe from
-      home.
-    </Notice>
+    <Notice title={t("notFoundTitle")}>{t("notFoundBody")}</Notice>
   );
 }

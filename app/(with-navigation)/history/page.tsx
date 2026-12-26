@@ -3,6 +3,7 @@
 import { LoadingSpinner } from "@/components/ui/loading-spinner/loading-spinner";
 import { LoadingSkeleton } from "@/components/ui/loading-skeleton/loading-skeleton";
 import { Suspense } from "react";
+import { useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { Clock3 } from "lucide-react";
@@ -16,14 +17,16 @@ import { useAuth } from "@/lib/auth-context";
 import { useCookedRecipes, useRecentDishes } from "@/hooks/use-cooking-history";
 
 export default function HistoryPage() {
+  const t = useTranslations("CookingHistory");
   return (
-    <Suspense fallback={<LoadingSpinner label="Opening your journal…" />}>
+    <Suspense fallback={<LoadingSpinner label={t("openingJournal")} />}>
       <HistoryContent />
     </Suspense>
   );
 }
 
 function HistoryContent() {
+  const t = useTranslations("CookingHistory");
   const recipeId = useSearchParams().get("recipe") || undefined;
   const { user, loading } = useAuth();
   const summary = useCookedRecipes();
@@ -35,14 +38,14 @@ function HistoryContent() {
         <div className={"book-sheet " + organizer.page}>
           <header>
             <Clock3 aria-hidden />
-            <h1>Cooking History</h1>
+            <h1>{t("title")}</h1>
             <Sprig />
           </header>
           {loading ? (
-            <LoadingSpinner label="Opening your cookbook…" />
+            <LoadingSpinner label={t("openingCookbook")} />
           ) : !user ? (
             <Link className="book-action" href="/auth/signin">
-              Sign in to view your cooking history
+              {t("signIn")}
             </Link>
           ) : (
             <div className={styles.spread}>
@@ -52,25 +55,23 @@ function HistoryContent() {
                     summary.isError ? summary.refetch() : recent.refetch()
                   }
                 >
-                  Retry loading recently cooked recipes
+                  {t("retryRecentlyCooked")}
                 </button>
               ) : (
                 summary.data &&
                 summary.data.total > 0 && (
                   <section className={styles.recent}>
-                    <h2>Recently Cooked</h2>
+                    <h2>{t("recentlyCooked")}</h2>
                     <p>
-                      {summary.data.ids.length}{" "}
-                      {summary.data.ids.length === 1 ? "recipe" : "recipes"} ·{" "}
-                      {summary.data.total}{" "}
-                      {summary.data.total === 1
-                        ? "journal entry"
-                        : "journal entries"}
+                      {t("summary", {
+                        recipes: summary.data.ids.length,
+                        entries: summary.data.total,
+                      })}
                     </p>
                     {recent.data ? (
                       <RecipeShelf recipes={recent.data} />
                     ) : (
-                      <LoadingSkeleton variant="shelf" label="Loading recipes…" />
+                      <LoadingSkeleton variant="shelf" label={t("loadingRecipes")} />
                     )}
                   </section>
                 )

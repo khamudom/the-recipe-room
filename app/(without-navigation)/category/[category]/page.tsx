@@ -34,12 +34,16 @@ import { useAuth } from "@/lib/auth-context";
 import Image from "next/image";
 import { CATEGORY_FROM_SLUG } from "@/lib/constants";
 import styles from "@/components/features/cookbook/index-page.module.css";
+import { useTranslations } from "next-intl";
 
 export default function CategoryPage() {
+  const t = useTranslations("CategoryPage");
+  const tCategories = useTranslations("Categories");
   const params = useParams();
   const router = useRouter();
   const categorySlug = params.category as string;
   const category = CATEGORY_FROM_SLUG[categorySlug];
+  const categoryName = category ? tCategories(`names.${category}`) : "";
   const { user } = useAuth();
 
   const {
@@ -81,25 +85,22 @@ export default function CategoryPage() {
             quality={85}
             loading="lazy"
           />
-          <p style={{ textAlign: "center" }}>
-            Looks like this category is waiting for its first delicious
-            creation!
-          </p>
+          <p style={{ textAlign: "center" }}>{t("empty")}</p>
           {user ? (
             <Button
               onClick={onAddRecipe}
               className="book-action"
-              aria-label="Add new recipe"
+              aria-label={t("addRecipeLabel")}
             >
-              Add Recipe
+              {t("addRecipe")}
             </Button>
           ) : (
             <Button
               onClick={() => router.push("/auth/signin")}
               className="book-action"
-              aria-label="Sign in to add recipe"
+              aria-label={t("signInToAddLabel")}
             >
-              Sign In to Add Recipe
+              {t("signInToAdd")}
             </Button>
           )}
         </div>
@@ -116,7 +117,7 @@ export default function CategoryPage() {
         <LoadingSkeleton
           variant="cards"
           count={6}
-          label="Loading category recipes…"
+          label={t("loading")}
         />
       );
     }
@@ -125,8 +126,8 @@ export default function CategoryPage() {
     if (error) {
       return (
         <div className={styles.empty}>
-          <h3>Error Loading Recipes</h3>
-          <p>{error?.message || "Something went wrong"}</p>
+          <h3>{t("errorTitle")}</h3>
+          <p>{t("errorMessage")}</p>
         </div>
       );
     }
@@ -140,14 +141,18 @@ export default function CategoryPage() {
       <div className="book-page">
         <Chapter onBack={handleBack} />
         <div className={styles.content}>
-          <h1>{category ? `${category} Recipes` : "Category Not Found"}</h1>
+          <h1>
+            {category
+              ? t("title", { category: categoryName })
+              : t("notFoundTitle")}
+          </h1>
           {category ? (
             renderResults()
           ) : (
             <div className={styles.empty}>
-              <p>The category “{categorySlug}” was not found.</p>
+              <p>{t("notFoundMessage", { category: categorySlug })}</p>
               <Button onClick={() => router.push("/")} className="book-action">
-                Back to Home
+                {t("backHome")}
               </Button>
             </div>
           )}

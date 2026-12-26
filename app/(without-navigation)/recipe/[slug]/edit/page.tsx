@@ -11,8 +11,10 @@ import type { Recipe } from "@/types/recipe";
 import { useAuth } from "@/lib/auth-context";
 import { Notice } from "@/components/features/cookbook/notice";
 import { deleteImageFromSupabase } from "@/lib/image-upload";
+import { useTranslations } from "next-intl";
 
 export default function EditRecipePage() {
+  const t = useTranslations("RecipePages");
   const router = useRouter();
   const { user, loading } = useAuth();
   const params = useParams();
@@ -60,13 +62,13 @@ export default function EditRecipePage() {
   if (loading || isPending)
     return (
       <div className="book-page">
-        <LoadingSpinner label="Loading recipe…" />
+        <LoadingSpinner label={t("loading")} />
       </div>
     );
   if (error || !recipe || !user || user.is_anonymous || recipe.userId !== user.id)
     return (
-      <Notice title="Recipe unavailable">
-        We couldn’t open this recipe for editing.
+      <Notice title={t("unavailableTitle")}>
+        {t("editUnavailable")}
       </Notice>
     );
 

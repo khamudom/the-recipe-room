@@ -3,6 +3,7 @@
 import { LoadingSpinner } from "@/components/ui/loading-spinner/loading-spinner";
 import { LoadingSkeleton } from "@/components/ui/loading-skeleton/loading-skeleton";
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { Plus, ShoppingBasket, Trash2 } from "lucide-react";
 import { Chapter } from "@/components/features/cookbook/chapter";
@@ -14,6 +15,7 @@ import { shoppingTotals } from "@/lib/recipe-scaling";
 import { useShoppingList, type ShoppingItem } from "@/hooks/use-shopping-list";
 
 export default function ShoppingPage() {
+  const t = useTranslations("ShoppingList");
   const { user, loading } = useAuth();
   return (
     <div className="book-page">
@@ -22,11 +24,11 @@ export default function ShoppingPage() {
         <div className={"book-sheet " + organizer.page}>
           <header>
             <ShoppingBasket aria-hidden />
-            <h1>Shopping List</h1>
+            <h1>{t("title")}</h1>
             <Sprig />
           </header>
           {loading ? (
-            <LoadingSpinner label="Opening your list…" />
+            <LoadingSpinner label={t("openingList")} />
           ) : (
             <List key={user?.id ?? "guest"} owner={user?.id} />
           )}
@@ -37,14 +39,15 @@ export default function ShoppingPage() {
 }
 
 function List({ owner }: { owner?: string }) {
+  const t = useTranslations("ShoppingList");
   const { items, change, error, pending, importLocal } = useShoppingList(owner);
   const [draft, setDraft] = useState("");
   const [confirm, setConfirm] = useState(false);
   if (!items)
     return error ? (
-      <p role="alert">{error}</p>
+      <p role="alert">{t("listError")}</p>
     ) : (
-      <LoadingSkeleton variant="rows" label="Opening your list…" />
+      <LoadingSkeleton variant="rows" label={t("openingList")} />
     );
   const lines = shoppingTotals(items);
   const purchased = lines.filter((line) => line.bought);
@@ -68,8 +71,8 @@ function List({ owner }: { owner?: string }) {
     <div className={styles.list}>
       <p>
         {owner
-          ? "Your private shopping list"
-          : "Guest list · Saved in this browser only."}
+          ? t("privateList")
+          : t("guestList")}
       </p>
       {importLocal && (
         <button
@@ -78,7 +81,7 @@ function List({ owner }: { owner?: string }) {
           disabled={pending}
           onClick={importLocal}
         >
-          Import my previous browser list
+          {t("importList")}
         </button>
       )}
       <form
@@ -92,40 +95,44 @@ function List({ owner }: { owner?: string }) {
       >
         <input
           disabled={pending}
-          aria-label="New shopping item"
-          placeholder="Add an item, e.g. 2 lemons"
+          aria-label={t("newItem")}
+          placeholder={t("itemPlaceholder")}
           maxLength={500}
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
         />
         <button type="submit" disabled={pending || !draft.trim()}>
           <Plus size={18} aria-hidden />
-          Add
+          {t("add")}
         </button>
       </form>
-      {error && <p role="alert">{error}</p>}
+      {error && <p role="alert">{t("listError")}</p>}
       {!items.length ? (
         <div className={"book-panel " + styles.empty}>
           <ShoppingBasket size={38} aria-hidden />
-          <h2>Your basket is empty</h2>
+          <h2>{t("emptyTitle")}</h2>
           <p>
-            Choose <strong>Add to Shopping List</strong> beside a recipe’s ingredients,
-            or add an item above.
+            {t.rich("emptyDescription", {
+              strong: (chunks) => <strong>{chunks}</strong>,
+            })}
           </p>
           <Link href="/search" className="book-action">
-            Browse recipes
+            {t("browseRecipes")}
           </Link>
         </div>
       ) : (
         <>
           <div className={styles.line}>
             <span role="status">
-              {lines.length - purchased.length} left · {purchased.length} bought
+              {t("listStatus", {
+                left: lines.length - purchased.length,
+                bought: purchased.length,
+              })}
             </span>
             {!!purchased.length &&
               (confirm ? (
                 <div>
-                  <button onClick={() => setConfirm(false)}>Cancel</button>
+                  <button onClick={() => setConfirm(false)}>{t("cancel")}</button>
                   <button
                     disabled={pending}
                     onClick={async () => {
@@ -144,11 +151,11 @@ function List({ owner }: { owner?: string }) {
                         setConfirm(false);
                     }}
                   >
-                    Remove {purchased.length} bought
+                    {t("removeBought", { count: purchased.length })}
                   </button>
                 </div>
               ) : (
-                <button onClick={() => setConfirm(true)}>Clear bought</button>
+                <button onClick={() => setConfirm(true)}>{t("clearBought")}</button>
               ))}
           </div>
           <div className={styles.groups}>
@@ -158,13 +165,13 @@ function List({ owner }: { owner?: string }) {
                 <section key={id} className="book-panel">
                   <h2>
                     {id === "shared" ? (
-                      "Shared ingredients"
+                      t("sharedIngredients")
                     ) : recipe ? (
                       <Link href={"/recipe/" + encodeURIComponent(recipe.slug)}>
                         {recipe.title}
                       </Link>
                     ) : (
-                      "Extra items"
+                      t("extraItems")
                     )}
                   </h2>
                   <ul>
@@ -195,7 +202,9 @@ function List({ owner }: { owner?: string }) {
                           {item.sources.length > 1 && (
                             <details>
                               <summary>
-                                See breakdown ({item.sources.length})
+                                {t("seeBreakdown", {
+                                  count: item.sources.length,
+                                })}
                               </summary>
                               {item.sources.map((source) => (
                                 <div key={source.id} className={styles.source}>
@@ -213,11 +222,10 @@ function List({ owner }: { owner?: string }) {
                                   </span>
                                   <button
                                     disabled={pending}
-                                    aria-label={`Remove ${
-                                      source.text
-                                    } from the list for ${
-                                      source.recipe!.title
-                                    }`}
+                                    aria-label={t("removeRecipeItem", {
+                                      item: source.text,
+                                      title: source.recipe!.title,
+                                    })}
                                     onClick={() => remove([source])}
                                   >
                                     <Trash2 size={15} aria-hidden />
@@ -229,7 +237,7 @@ function List({ owner }: { owner?: string }) {
                         </div>
                         <button
                           disabled={pending}
-                          aria-label={"Remove " + item.text}
+                          aria-label={t("removeItem", { item: item.text })}
                           onClick={() => remove(item.sources)}
                         >
                           <Trash2 size={18} aria-hidden />
@@ -242,7 +250,7 @@ function List({ owner }: { owner?: string }) {
             })}
           </div>
           <Link className={styles.browse} href="/search">
-            Browse recipes
+            {t("browseRecipes")}
           </Link>
         </>
       )}

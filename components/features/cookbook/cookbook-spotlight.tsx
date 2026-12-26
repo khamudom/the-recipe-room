@@ -11,6 +11,7 @@ import { useCookbookSpotlightChange, useSpotlightRecipes } from "@/hooks/use-coo
 import { LoadingSpinner } from "@/components/ui/loading-spinner/loading-spinner";
 import { CoverStory, RecipePhoto } from "./recipe-shelf";
 import styles from "./cookbook-spotlight.module.css";
+import { useTranslations } from "next-intl";
 
 interface PickerProps {
   owner: string;
@@ -21,6 +22,7 @@ interface PickerProps {
 }
 
 function SpotlightPicker({ owner, currentId, saving, error, choose }: PickerProps) {
+  const t = useTranslations("CookbookSpotlight");
   const [search, setSearch] = useState("");
   const [term, setTerm] = useState("");
   const input = useRef<HTMLInputElement>(null);
@@ -38,28 +40,28 @@ function SpotlightPicker({ owner, currentId, saving, error, choose }: PickerProp
   const loading = searching || recipes.isPending;
   return (
     <div className={styles.picker}>
-      <label className={styles.searchLabel} htmlFor={searchId}>Search your cookbook</label>
+      <label className={styles.searchLabel} htmlFor={searchId}>{t("searchLabel")}</label>
       <input
         ref={input}
         id={searchId}
         type="search"
-        placeholder="Search recipes or ingredients…"
+        placeholder={t("searchPlaceholder")}
         value={search}
         onChange={(event) => setSearch(event.target.value)}
         disabled={saving}
         maxLength={160}
       />
       {error && <p role="alert" className={styles.error}>{error}</p>}
-      {saving && <p role="status" className={styles.feedback}>Saving your spotlight…</p>}
+      {saving && <p role="status" className={styles.feedback}>{t("saving")}</p>}
       {loading ? (
-        <LoadingSpinner label="Finding recipes…" />
+        <LoadingSpinner label={t("findingRecipes")} />
       ) : recipes.isError && !items.length ? (
-        <button type="button" className="book-action" onClick={() => recipes.refetch()}>Retry loading recipes</button>
+        <button type="button" className="book-action" onClick={() => recipes.refetch()}>{t("retryRecipes")}</button>
       ) : !items.length ? (
-        <p role="status">{term ? "No recipes match your search." : "Add a recipe to your cookbook first."}</p>
+        <p role="status">{term ? t("noMatches") : t("addFirst")}</p>
       ) : (
         <>
-          <p className="sr-only" role="status">{recipes.data?.pages[0]?.count ?? items.length} recipes found</p>
+          <p className="sr-only" role="status">{t("recipesFound", { count: recipes.data?.pages[0]?.count ?? items.length })}</p>
           <ul className={styles.grid}>
             {items.map((item) => (
               <li key={item.id}>
@@ -67,7 +69,7 @@ function SpotlightPicker({ owner, currentId, saving, error, choose }: PickerProp
                   type="button"
                   className={styles.choice}
                   disabled={saving}
-                  aria-label={item.title + (item.id === currentId ? ", current spotlight" : "")}
+                  aria-label={item.id === currentId ? t("currentSpotlight", { title: item.title }) : item.title}
                   aria-current={item.id === currentId ? "true" : undefined}
                   onClick={() => choose(item.id)}
                 >
@@ -81,10 +83,10 @@ function SpotlightPicker({ owner, currentId, saving, error, choose }: PickerProp
             ))}
           </ul>
           {recipes.isFetchNextPageError ? (
-            <button type="button" className="book-action" onClick={() => recipes.fetchNextPage()} disabled={saving}>Retry loading more recipes</button>
+            <button type="button" className="book-action" onClick={() => recipes.fetchNextPage()} disabled={saving}>{t("retryMore")}</button>
           ) : recipes.hasNextPage && (
             <button type="button" className="book-action" onClick={() => recipes.fetchNextPage()} disabled={saving || recipes.isFetchingNextPage}>
-              {recipes.isFetchingNextPage ? "Loading more…" : "More recipes"}
+              {recipes.isFetchingNextPage ? t("loadingMore") : t("moreRecipes")}
             </button>
           )}
         </>
@@ -104,6 +106,7 @@ interface CookbookSpotlightProps {
 }
 
 export function CookbookSpotlight({ owner, recipe, add, pinned, count, loadFailed, retry }: CookbookSpotlightProps) {
+  const t = useTranslations("CookbookSpotlight");
   const [menuOpen, setMenuOpen] = useState(false);
   const [pickerOpen, setPickerOpen] = useState(false);
   const [error, setError] = useState("");
@@ -120,18 +123,18 @@ export function CookbookSpotlight({ owner, recipe, add, pinned, count, loadFaile
     setMenuOpen(false);
     setError("");
     setNotice("");
-    setStatus("Saving your spotlight…");
+    setStatus(t("saving"));
     try {
       const result = await change.mutateAsync(action);
       if (result.kind === "no-alternative") {
-        setNotice("Add another recipe to use Surprise me.");
+        setNotice(t("addAnother"));
         setStatus("");
         return;
       }
-      setStatus(result.kind === "automatic" ? "Automatic spotlight restored." : result.recipe.title + " is your spotlight.");
+      setStatus(result.kind === "automatic" ? t("automaticRestored") : t("spotlightSaved", { title: result.recipe.title }));
       setPickerOpen(false);
     } catch {
-      setError("Couldn’t save your spotlight. Please try again.");
+      setError(t("saveError"));
       setStatus("");
     } finally {
       savingRef.current = false;
@@ -153,27 +156,27 @@ export function CookbookSpotlight({ owner, recipe, add, pinned, count, loadFaile
           <MenuTrigger
             ref={trigger}
             className={styles.trigger}
-            aria-label="Spotlight options"
+            aria-label={t("options")}
             aria-busy={saving || undefined}
           >
             <Ellipsis size={24} aria-hidden="true" />
           </MenuTrigger>
           <PopoverContent align="end" className={styles.popover}>
-            <Menu aria-label="Spotlight options" className={styles.menu}>
+            <Menu aria-label={t("options")} className={styles.menu}>
               <MenuItem disabled={saving} closeOnSelect={false} onClick={openPicker}>
-                <BookOpenText size={20} aria-hidden="true" /> Choose a recipe
+                <BookOpenText size={20} aria-hidden="true" /> {t("chooseRecipe")}
               </MenuItem>
               <MenuItem disabled={saving || count === 1} onClick={() => void save({ kind: "surprise", currentId: recipe.id })}>
-                <Shuffle size={20} aria-hidden="true" /> Surprise me
+                <Shuffle size={20} aria-hidden="true" /> {t("surpriseMe")}
               </MenuItem>
               <MenuItem disabled={saving || (!pinned && !loadFailed)} onClick={() => void save({ kind: "automatic" })}>
-                <RotateCcw size={20} aria-hidden="true" /> Reset to automatic
+                <RotateCcw size={20} aria-hidden="true" /> {t("resetAutomatic")}
               </MenuItem>
               {loadFailed && (
                 <>
-                  <MenuLabel className={styles.loadError}>Couldn’t load your saved spotlight.</MenuLabel>
-                  <MenuItem disabled={saving} onClick={retry} aria-label="Try again loading your saved spotlight">
-                    <RotateCcw size={20} aria-hidden="true" /> Try again
+                  <MenuLabel className={styles.loadError}>{t("loadSavedError")}</MenuLabel>
+                  <MenuItem disabled={saving} onClick={retry} aria-label={t("retrySaved")}>
+                    <RotateCcw size={20} aria-hidden="true" /> {t("tryAgain")}
                   </MenuItem>
                 </>
               )}
@@ -187,8 +190,8 @@ export function CookbookSpotlight({ owner, recipe, add, pinned, count, loadFaile
       <Dialog
         open={pickerOpen}
         onOpenChange={(open) => { setPickerOpen(open); if (!open && !savingRef.current) setError(""); }}
-        heading="Choose your spotlight"
-        description="Pick a recipe to display on your home page."
+        heading={t("chooseSpotlight")}
+        description={t("chooseDescription")}
         className={styles.dialog}
         returnFocusRef={trigger}
       >

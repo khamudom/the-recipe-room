@@ -1,40 +1,26 @@
+"use client";
+
 import Image from "next/image";
+import { useTranslations } from "next-intl";
 import styles from "./about.module.css";
 import { LegalLinks } from "../legal-links/legal-links";
 
 export function About() {
+  const t = useTranslations("About");
+
   return (
     <div className={styles.about}>
-      <p className={styles.tagline}>Every recipe has a story worth keeping.</p>
-      <p>
-        The Recipe Room began with a familiar kitchen problem. Was that recipe
-        in a cookbook, on a scrap of paper, or saved on my phone? Now the dishes
-        you love can live together in one personal cookbook.
-      </p>
+      <p className={styles.tagline}>{t("tagline")}</p>
+      <p>{t("introduction")}</p>
 
-      <h3>Build your collection</h3>
-      <p>
-        Sign in to write your own recipes or import them from photos, a recipe
-        website or an Instagram link and caption. Keep source links, cooking
-        tips and supplied nutrition facts in your cookbook. Recipes you add are private to your account. Add a cover photo
-        from your camera, device or clipboard.
-      </p>
+      <h3>{t("collectionHeading")}</h3>
+      <p>{t("collectionBody")}</p>
 
-      <h3>Make it your own</h3>
-      <p>
-        Choose one of your recipes for your home page spotlight, or let
-        Surprise me pick another from your cookbook. Save favorites, organize
-        collections, share recipes and return to recently viewed dishes. You can also remove public recipes from your own cookbook without removing them for other cooks, and restore them whenever you like.
-      </p>
+      <h3>{t("personalizeHeading")}</h3>
+      <p>{t("personalizeBody")}</p>
 
-      <h3>Cook and remember</h3>
-      <p>
-        Browse public recipes, adjust servings, add ingredients to your
-        shopping list and follow each step in cooking mode, even as a guest.
-        Sign in to keep a cooking history, rate recipes and record private
-        notes in your Recipe Journal about what worked, what you’d change,
-        or who came back for seconds.
-      </p>
+      <h3>{t("rememberHeading")}</h3>
+      <p>{t("rememberBody")}</p>
 
       <section className={styles.chef}>
         <Image
@@ -44,12 +30,8 @@ export function About() {
           height={68}
         />
         <div>
-          <h3>Meet Chef Milo</h3>
-          <p>
-            Sign in to chat with your AI kitchen helper about substitutions,
-            cooking techniques or turning what’s in the fridge into dinner.
-            Revisit your past conversations whenever you need a little inspiration.
-          </p>
+          <h3>{t("chefHeading")}</h3>
+          <p>{t("chefBody")}</p>
         </div>
       </section>
       <LegalLinks />

@@ -3,7 +3,22 @@
 import { useEffect, useRef, useState } from "react";
 import type { ChangeEvent, ClipboardEvent, DragEvent } from "react";
 import { imageFilesFromClipboard, readClipboardImages, validateImageSelection } from "@/lib/image-intake";
-import type { ImageSource } from "@/lib/image-intake";
+import type { ImageSource, ImageValidationMessages } from "@/lib/image-intake";
+
+interface ImageIntakeMessages extends ImageValidationMessages {
+  addError: string;
+  clipboardUnavailable: string;
+  clipboardEmpty: string;
+}
+
+const englishMessages: ImageIntakeMessages = {
+  invalidImage: "Choose a valid image file.",
+  singlePhoto: "Choose one photo at a time.",
+  imageTooLarge: "Each image must be 20 MB or smaller.",
+  addError: "Could not add the image. Please try again.",
+  clipboardUnavailable: "Clipboard access is unavailable. Focus the photo area and press Ctrl+V or ⌘V instead.",
+  clipboardEmpty: "No image found on the clipboard. Copy a photo or screenshot first.",
+};
 
 interface ImageIntakeOptions {
   multiple?: boolean;
@@ -11,10 +26,11 @@ interface ImageIntakeOptions {
   onFiles: (files: File[], source: ImageSource) => void | Promise<void>;
   onError: (message: string) => void;
   onBusyChange?: (busy: boolean) => void;
+  messages?: ImageIntakeMessages;
 }
 
 /** The view owns the preview and upload; this hook owns accessible image intake. */
-export function useImageIntake({ multiple = false, disabled = false, onFiles, onError, onBusyChange }: ImageIntakeOptions) {
+export function useImageIntake({ multiple = false, disabled = false, onFiles, onError, onBusyChange, messages = englishMessages }: ImageIntakeOptions) {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const cameraInputRef = useRef<HTMLInputElement>(null);
   const pendingRef = useRef(false);
@@ -37,14 +53,22 @@ export function useImageIntake({ multiple = false, disabled = false, onFiles, on
     try {
       const files = await loadFiles();
       if (!mountedRef.current) return;
-      const error = validateImageSelection(files, multiple);
+      const error = validateImageSelection(files, multiple, messages);
       if (error) {
         onError(error);
         return;
       }
       await onFiles(files, source);
     } catch (error) {
-      if (mountedRef.current) onError(error instanceof Error ? error.message : "Could not add the image. Please try again.");
+      if (mountedRef.current) {
+        const message =
+          error instanceof Error &&
+          (error.message === messages.clipboardUnavailable ||
+            error.message === messages.clipboardEmpty)
+            ? error.message
+            : messages.addError;
+        onError(message);
+      }
     } finally {
       pendingRef.current = false;
       if (mountedRef.current) {
@@ -76,9 +100,9 @@ export function useImageIntake({ multiple = false, disabled = false, onFiles, on
         if (!navigator.clipboard?.read) throw new Error("Unavailable");
         files = await readClipboardImages(navigator.clipboard);
       } catch {
-        throw new Error("Clipboard access is unavailable. Focus the photo area and press Ctrl+V or ⌘V instead.");
+        throw new Error(messages.clipboardUnavailable);
       }
-      if (!files.length) throw new Error("No image found on the clipboard. Copy a photo or screenshot first.");
+      if (!files.length) throw new Error(messages.clipboardEmpty);
       return files;
     }, "clipboard");
   }

@@ -3,10 +3,10 @@ import type { RecipeSummary } from "@/types/recipe";
 
 export const pageSize = 24;
 export const sortOptions = [
-  { value: "newest", label: "Recently Added" },
-  { value: "title", label: "Alphabetical" },
-  { value: "cooked", label: "Recently Cooked" },
-  { value: "rating", label: "Highest Rated" },
+  { value: "newest", labelKey: "sortRecentlyAdded" },
+  { value: "title", labelKey: "sortAlphabetical" },
+  { value: "cooked", labelKey: "sortRecentlyCooked" },
+  { value: "rating", labelKey: "sortHighestRated" },
 ] as const;
 export type LibraryPage = { count: number; items: RecipeSummary[] };
 export type LibraryFilter = {

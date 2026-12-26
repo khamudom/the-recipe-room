@@ -34,10 +34,13 @@ import {
 import { Chapter } from "@/components/features/cookbook/chapter";
 import { useCookbookCount } from "@/hooks/use-recipes-query";
 import Link from "next/link";
+import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { supabase } from "../../../lib/supabase";
 
 export default function ProfilePage() {
+  const t = useTranslations("Profile");
+  const locale = useLocale();
   const { user, loading } = useAuth();
   const { data: organizer } = useOrganizer();
   const { data: cooked } = useCookedRecipes();
@@ -99,12 +102,12 @@ export default function ProfilePage() {
 
       if (error) throw error;
 
-      showSuccessMessage("Profile updated successfully!");
+      showSuccessMessage(t("profileUpdated"));
       setIsUpdateProfileOpen(false);
       setProfileForm({ fullName: "", bio: "" });
     } catch (error) {
       console.error("Error updating profile:", error);
-      setProfileError("Failed to update profile. Please try again.");
+      setProfileError(t("profileUpdateError"));
     } finally {
       setIsLoading(false);
     }
@@ -115,12 +118,12 @@ export default function ProfilePage() {
     setPasswordError(null);
 
     if (passwordForm.newPassword !== passwordForm.confirmPassword) {
-      setPasswordError("New passwords do not match.");
+      setPasswordError(t("passwordMismatch"));
       return;
     }
 
     if (passwordForm.newPassword.length < 6) {
-      setPasswordError("Password must be at least 6 characters long.");
+      setPasswordError(t("passwordMinimum"));
       return;
     }
 
@@ -133,7 +136,7 @@ export default function ProfilePage() {
 
       if (error) throw error;
 
-      showSuccessMessage("Password changed successfully!");
+      showSuccessMessage(t("passwordChanged"));
       setIsChangePasswordOpen(false);
       setPasswordForm({
         currentPassword: "",
@@ -142,7 +145,7 @@ export default function ProfilePage() {
       });
     } catch (error) {
       console.error("Error changing password:", error);
-      setPasswordError("Failed to change password. Please try again.");
+      setPasswordError(t("passwordChangeError"));
     } finally {
       setIsLoading(false);
     }
@@ -160,14 +163,12 @@ export default function ProfilePage() {
 
       if (error) throw error;
 
-      showSuccessMessage(
-        "Email update initiated. Please check your new email for confirmation.",
-      );
+      showSuccessMessage(t("emailUpdateStarted"));
       setIsUpdateEmailOpen(false);
       setEmailForm({ newEmail: "", password: "" });
     } catch (error) {
       console.error("Error updating email:", error);
-      setEmailError("Failed to update email. Please try again.");
+      setEmailError(t("emailUpdateError"));
     } finally {
       setIsLoading(false);
     }
@@ -185,12 +186,12 @@ export default function ProfilePage() {
         <div className="book-width">
           <Chapter variant="profile" />
           <section className="book-sheet">
-            <h1>Profile</h1>
+            <h1>{t("title")}</h1>
             {loading ? (
-              <LoadingSpinner label="Opening your profile…" />
+              <LoadingSpinner label={t("loading")} />
             ) : (
               <Link className="book-action" href="/auth/signin">
-                Sign in to view your profile
+                {t("signInPrompt")}
               </Link>
             )}
           </section>
@@ -205,7 +206,7 @@ export default function ProfilePage() {
         {successMessage && (
           <Toast
             variant="success"
-            title="Success"
+            title={t("success")}
             description={successMessage}
             onClose={() => setSuccessMessage(null)}
           />
@@ -217,21 +218,21 @@ export default function ProfilePage() {
               {(name || user.email || "R").charAt(0).toUpperCase()}
             </div>
             <div>
-              <h1>{name || "My Profile"}</h1>
+              <h1>{name || t("myProfile")}</h1>
               <p>{bio || user.email}</p>
             </div>
             <button onClick={editProfile}>
               <PencilIcon size={16} />
-              Edit Profile
+              {t("editProfile")}
             </button>
-            <nav className={styles.stats} aria-label="Cookbook statistics">
+            <nav className={styles.stats} aria-label={t("statistics")}>
               {count != null && (
                 <Link href="/my-recipes?visibility=mine">
                   <span>
                     <BookOpenText size={19} />
                     {count}
                   </span>
-                  {count === 1 ? "Own Recipe" : "Own Recipes"}
+                  {t("ownRecipes", { count })}
                 </Link>
               )}
               {organizer && (
@@ -241,18 +242,16 @@ export default function ProfilePage() {
                       <Layers size={19} />
                       {organizer.collections.length}
                     </span>
-                    {organizer.collections.length === 1
-                      ? "Collection"
-                      : "Collections"}
+                    {t("collections", {
+                      count: organizer.collections.length,
+                    })}
                   </Link>
                   <Link href="/favorites">
                     <span>
                       <Heart size={19} />
                       {organizer.favorites.length}
                     </span>
-                    {organizer.favorites.length === 1
-                      ? "Favorite"
-                      : "Favorites"}
+                    {t("favorites", { count: organizer.favorites.length })}
                   </Link>
                 </>
               )}
@@ -262,7 +261,7 @@ export default function ProfilePage() {
                     <ChefHat size={19} />
                     {cooked.ids.length}
                   </span>
-                  Cooked
+                  {t("cooked")}
                 </Link>
               )}
             </nav>
@@ -273,29 +272,29 @@ export default function ProfilePage() {
             <Card className={styles.infoCard}>
               <CardHeader className={styles.cardHeader}>
                 <Shield size={24} />
-                <CardTitle>Account Information</CardTitle>
+                <CardTitle>{t("accountInformation")}</CardTitle>
               </CardHeader>
               <CardDescription className={styles.cardSubtitle}>
-                Your account details and security information
+                {t("accountInformationDescription")}
               </CardDescription>
               <CardContent className={styles.infoItems}>
                 <div className={styles.infoItem}>
-                  <span className={styles.infoLabel}>Email Address</span>
+                  <span className={styles.infoLabel}>{t("emailAddress")}</span>
                   <span className={styles.infoValue}>{user.email}</span>
                 </div>
                 <div className={styles.infoItem}>
                   <Calendar size={20} />
-                  <span className={styles.infoLabel}>Account Created</span>
+                  <span className={styles.infoLabel}>{t("accountCreated")}</span>
                   <span className={styles.infoValue}>
-                    {new Date(user.created_at).toLocaleDateString()}
+                    {new Date(user.created_at).toLocaleDateString(locale)}
                   </span>
                 </div>
                 {user.last_sign_in_at && (
                   <div className={styles.infoItem}>
                     <Clock size={20} />
-                    <span className={styles.infoLabel}>Last Sign In</span>
+                    <span className={styles.infoLabel}>{t("lastSignIn")}</span>
                     <span className={styles.infoValue}>
-                      {new Date(user.last_sign_in_at).toLocaleDateString()}
+                      {new Date(user.last_sign_in_at).toLocaleDateString(locale)}
                     </span>
                   </div>
                 )}
@@ -305,10 +304,10 @@ export default function ProfilePage() {
             {/* Account Actions Card */}
             <Card className={styles.actionsCard}>
               <CardHeader className={styles.cardHeader}>
-                <CardTitle>Account Actions</CardTitle>
+                <CardTitle>{t("accountActions")}</CardTitle>
               </CardHeader>
               <CardDescription className={styles.cardSubtitle}>
-                Manage your account settings and security
+                {t("accountActionsDescription")}
               </CardDescription>
               <CardContent className={styles.actionButtons}>
                 <Button
@@ -316,7 +315,7 @@ export default function ProfilePage() {
                   icon={<PencilIcon size={20} />}
                   onClick={editProfile}
                 >
-                  Update Profile Information
+                  {t("updateProfileInformation")}
                 </Button>
                 <Button
                   variant="outline"
@@ -326,7 +325,7 @@ export default function ProfilePage() {
                     setIsChangePasswordOpen(true);
                   }}
                 >
-                  Change Password
+                  {t("changePassword")}
                 </Button>
                 <Button
                   variant="outline"
@@ -336,11 +335,11 @@ export default function ProfilePage() {
                     setIsUpdateEmailOpen(true);
                   }}
                 >
-                  Update Email Address
+                  {t("updateEmailAddress")}
                 </Button>
                 <Link href="/data-deletion" className={styles.deletionLink}>
                   <Trash2 size={20} aria-hidden="true" />
-                  Request Account Deletion
+                  {t("requestDeletion")}
                 </Link>
               </CardContent>
             </Card>
@@ -353,7 +352,7 @@ export default function ProfilePage() {
             setIsUpdateProfileOpen(open);
             if (!open) setProfileError(null);
           }}
-          heading="Update Profile Information"
+          heading={t("updateProfileInformation")}
           className={styles.profileModal}
         >
           <form onSubmit={handleUpdateProfile} className={styles.form}>
@@ -364,23 +363,23 @@ export default function ProfilePage() {
             )}
             <Input
               id="fullName"
-              label="Full Name"
+              label={t("fullName")}
               type="text"
               value={profileForm.fullName}
               onChange={(e) =>
                 setProfileForm({ ...profileForm, fullName: e.target.value })
               }
-              placeholder="Enter your full name"
+              placeholder={t("fullNamePlaceholder")}
               required
             />
             <Textarea
               id="bio"
-              label="Bio"
+              label={t("bio")}
               value={profileForm.bio}
               onChange={(e) =>
                 setProfileForm({ ...profileForm, bio: e.target.value })
               }
-              placeholder="Tell us about yourself"
+              placeholder={t("bioPlaceholder")}
               rows={3}
             />
             <div className={styles.formActions}>
@@ -389,10 +388,10 @@ export default function ProfilePage() {
                 variant="outline"
                 onClick={() => setIsUpdateProfileOpen(false)}
               >
-                Cancel
+                {t("cancel")}
               </Button>
               <Button type="submit" loading={isLoading}>
-                {isLoading ? "Updating..." : "Update Profile"}
+                {isLoading ? t("updating") : t("updateProfile")}
               </Button>
             </div>
           </form>
@@ -405,7 +404,7 @@ export default function ProfilePage() {
             setIsChangePasswordOpen(open);
             if (!open) setPasswordError(null);
           }}
-          heading="Change Password"
+          heading={t("changePassword")}
           className={styles.profileModal}
         >
           <form onSubmit={handleChangePassword} className={styles.form}>
@@ -416,7 +415,7 @@ export default function ProfilePage() {
             )}
             <Input
               id="newPassword"
-              label="New Password"
+              label={t("newPassword")}
               type="password"
               value={passwordForm.newPassword}
               onChange={(e) =>
@@ -425,12 +424,12 @@ export default function ProfilePage() {
                   newPassword: e.target.value,
                 })
               }
-              placeholder="Enter new password"
+              placeholder={t("newPasswordPlaceholder")}
               required
             />
             <Input
               id="confirmPassword"
-              label="Confirm New Password"
+              label={t("confirmNewPassword")}
               type="password"
               value={passwordForm.confirmPassword}
               onChange={(e) =>
@@ -439,7 +438,7 @@ export default function ProfilePage() {
                   confirmPassword: e.target.value,
                 })
               }
-              placeholder="Confirm new password"
+              placeholder={t("confirmNewPasswordPlaceholder")}
               required
             />
             <div className={styles.formActions}>
@@ -448,10 +447,10 @@ export default function ProfilePage() {
                 variant="outline"
                 onClick={() => setIsChangePasswordOpen(false)}
               >
-                Cancel
+                {t("cancel")}
               </Button>
               <Button type="submit" loading={isLoading}>
-                {isLoading ? "Changing..." : "Change Password"}
+                {isLoading ? t("changing") : t("changePassword")}
               </Button>
             </div>
           </form>
@@ -464,7 +463,7 @@ export default function ProfilePage() {
             setIsUpdateEmailOpen(open);
             if (!open) setEmailError(null);
           }}
-          heading="Update Email Address"
+          heading={t("updateEmailAddress")}
           className={styles.profileModal}
         >
           <form onSubmit={handleUpdateEmail} className={styles.form}>
@@ -475,24 +474,24 @@ export default function ProfilePage() {
             )}
             <Input
               id="newEmail"
-              label="New Email Address"
+              label={t("newEmailAddress")}
               type="email"
               value={emailForm.newEmail}
               onChange={(e) =>
                 setEmailForm({ ...emailForm, newEmail: e.target.value })
               }
-              placeholder="Enter new email address"
+              placeholder={t("newEmailPlaceholder")}
               required
             />
             <Input
               id="password"
-              label="Current Password"
+              label={t("currentPassword")}
               type="password"
               value={emailForm.password}
               onChange={(e) =>
                 setEmailForm({ ...emailForm, password: e.target.value })
               }
-              placeholder="Enter your current password"
+              placeholder={t("currentPasswordPlaceholder")}
               required
             />
             <div className={styles.formActions}>
@@ -501,10 +500,10 @@ export default function ProfilePage() {
                 variant="outline"
                 onClick={() => setIsUpdateEmailOpen(false)}
               >
-                Cancel
+                {t("cancel")}
               </Button>
               <Button type="submit" loading={isLoading}>
-                {isLoading ? "Updating..." : "Update Email"}
+                {isLoading ? t("updating") : t("updateEmail")}
               </Button>
             </div>
           </form>

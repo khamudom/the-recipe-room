@@ -3,6 +3,7 @@
 import { LoadingSpinner } from "@/components/ui/loading-spinner/loading-spinner";
 import { LoadingSkeleton } from "@/components/ui/loading-skeleton/loading-skeleton";
 import { useState } from "react";
+import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import { Dialog } from "@khamudom/lumen-ui-react";
 import { BookOpenText, Feather, Pencil, Trash2 } from "lucide-react";
@@ -26,6 +27,7 @@ type Action =
   | { kind: "edit" | "remove"; entry: JournalEntry };
 
 function RecipePicker({ choose }: { choose: (recipe: NoteRecipe) => void }) {
+  const t = useTranslations("RecipeNotes");
   const { user } = useAuth();
   const shelf = useCookbookShelf(user?.id, !!user);
   const { data } = useOrganizer();
@@ -37,7 +39,7 @@ function RecipePicker({ choose }: { choose: (recipe: NoteRecipe) => void }) {
   );
   return (
     <div className={organizer.form}>
-      <p>Choose a recipe from your cookbook or favorites.</p>
+      <p>{t("chooseRecipe")}</p>
       <div className={organizer.choices}>
         {Array.from(recipes.values(), (item) => (
           <button type="button" key={item.id} onClick={() => choose(item)}>
@@ -46,18 +48,18 @@ function RecipePicker({ choose }: { choose: (recipe: NoteRecipe) => void }) {
         ))}
       </div>
       {shelf.isPending ? (
-        <LoadingSpinner label="Opening your cookbook…" />
+        <LoadingSpinner label={t("openingCookbook")} />
       ) : shelf.isError ? (
-        <button onClick={() => shelf.refetch()}>Retry loading recipes</button>
+        <button onClick={() => shelf.refetch()}>{t("retryRecipes")}</button>
       ) : shelf.hasNextPage ? (
         <button
           disabled={shelf.isFetchingNextPage}
           onClick={() => shelf.fetchNextPage()}
         >
-          More recipes
+          {t("moreRecipes")}
         </button>
       ) : (
-        !recipes.size && <Link href="/">Browse recipes</Link>
+        !recipes.size && <Link href="/">{t("browseRecipes")}</Link>
       )}
     </div>
   );
@@ -72,6 +74,7 @@ function NoteDialog({
   recipe?: NoteRecipe;
   close: () => void;
 }) {
+  const t = useTranslations("RecipeNotes");
   const entry = action.kind === "add" ? undefined : action.entry;
   const [selected, setSelected] = useState(recipe ?? entry?.recipe);
   const [body, setBody] = useState(entry?.body ?? "");
@@ -82,10 +85,10 @@ function NoteDialog({
       open
       heading={
         removing
-          ? "Delete Note?"
+          ? t("deleteNoteQuestion")
           : entry
-            ? "Edit Recipe Note"
-            : "New Recipe Note"
+            ? t("editRecipeNote")
+            : t("newRecipeNote")
       }
       onOpenChange={(open) => {
         if (!open && !change.isPending) close();
@@ -112,38 +115,37 @@ function NoteDialog({
           <strong>{selected.title}</strong>
           {removing ? (
             <p>
-              Delete this private note? Your recipe and cooking history will
-              stay in your cookbook.
+              {t("deleteDescription")}
             </p>
           ) : (
             <label>
-              Private note
+              {t("privateNote")}
               <textarea
                 required
                 rows={6}
                 value={body}
                 onChange={(e) => setBody(e.target.value)}
                 maxLength={noteLimit}
-                placeholder="A family story, a substitution, or a tip for next time…"
+                placeholder={t("notePlaceholder")}
               />
             </label>
           )}
           {change.isError && (
-            <p role="alert">Couldn’t save the change. Try again.</p>
+            <p role="alert">{t("saveError")}</p>
           )}
           <div className={styles.buttons}>
             <button type="button" disabled={change.isPending} onClick={close}>
-              Cancel
+              {t("cancel")}
             </button>
             <button
               type="submit"
               disabled={change.isPending || (!removing && !body.trim())}
             >
               {change.isPending
-                ? "Saving…"
+                ? t("saving")
                 : removing
-                  ? "Delete Note"
-                  : "Save Note"}
+                  ? t("deleteNote")
+                  : t("saveNote")}
             </button>
           </div>
         </form>
@@ -159,6 +161,8 @@ export function RecipeNotes({
   recipe?: NoteRecipe;
   cooking?: boolean;
 }) {
+  const t = useTranslations("RecipeNotes");
+  const locale = useLocale();
   const notes = useRecipeNotes(recipe?.id, cooking);
   const [action, setAction] = useState<Action | null>(null);
   const [search, setSearch] = useState("");
@@ -176,19 +180,19 @@ export function RecipeNotes({
     <section
       id={recipe ? undefined : "notes"}
       className={styles.notes}
-      aria-label={cooking ? "Cooking notes" : "Private recipe journal"}
+      aria-label={cooking ? t("cookingNotes") : t("privateJournal")}
     >
       <div className={styles.toolbar}>
         {recipe ? (
           <Link href="/journal">
             <BookOpenText size={20} />
-            My Recipe Journal
+            {t("myRecipeJournal")}
           </Link>
         ) : (
           <input
             type="search"
-            aria-label="Search notes and recipes"
-            placeholder="Search notes and recipes…"
+            aria-label={t("searchLabel")}
+            placeholder={t("searchPlaceholder")}
             value={search}
             onChange={(e) => {
               setSearch(e.target.value);
@@ -197,30 +201,30 @@ export function RecipeNotes({
           />
         )}
         {cooking ? (
-          <Link href="/history">Cooking History</Link>
+          <Link href="/history">{t("cookingHistory")}</Link>
         ) : (
           <button
             className="book-action"
             onClick={() => setAction({ kind: "add" })}
           >
             <Feather size={20} />
-            Add Note
+            {t("addNote")}
           </button>
         )}
       </div>
       {notes.isPending ? (
-        <LoadingSkeleton variant="rows" label="Opening your notes…" />
+        <LoadingSkeleton variant="rows" label={t("openingNotes")} />
       ) : notes.isError ? (
         <button className="book-action" onClick={() => notes.refetch()}>
-          Retry loading notes
+          {t("retryNotes")}
         </button>
       ) : !results.length ? (
         <p className={styles.empty}>
           {term
-            ? "No notes match your search."
+            ? t("noMatches")
             : cooking
-              ? "Notes saved with Mark as Cooked will appear here."
-              : "Save a family story, a substitution, or a tip for next time. Only you can see your notes."}
+              ? t("emptyCooking")
+              : t("emptyNotes")}
         </p>
       ) : (
         <>
@@ -245,7 +249,7 @@ export function RecipeNotes({
                 <time dateTime={entry.written}>
                   {new Date(
                     entry.written + (cooking ? "T12:00:00" : ""),
-                  ).toLocaleDateString("en-US", {
+                  ).toLocaleDateString(locale, {
                     month: "long",
                     day: "numeric",
                     year: "numeric",
@@ -256,7 +260,7 @@ export function RecipeNotes({
                   <Sprig />
                   {cooking ? (
                     <Link href={"/history?recipe=" + encodeURIComponent(entry.recipe.id)}>
-                      View cooking entry
+                      {t("viewCookingEntry")}
                     </Link>
                   ) : (
                     <>
@@ -264,13 +268,13 @@ export function RecipeNotes({
                         onClick={() => setAction({ kind: "edit", entry })}
                       >
                         <Pencil size={16} />
-                        Edit
+                        {t("edit")}
                       </button>
                       <button
                         onClick={() => setAction({ kind: "remove", entry })}
                       >
                         <Trash2 size={16} />
-                        Delete
+                        {t("delete")}
                       </button>
                     </>
                   )}
@@ -283,7 +287,7 @@ export function RecipeNotes({
               className="book-action"
               onClick={() => setLimit(limit + 12)}
             >
-              More notes
+              {t("moreNotes")}
             </button>
           )}
         </>

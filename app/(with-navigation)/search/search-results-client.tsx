@@ -7,8 +7,10 @@ import { ErrorBoundary } from "@/components/ui/error-boundary/error-boundary";
 import { RecipeCard } from "@/components/features/recipe/recipe-card/recipe-card";
 import { LoadingSkeleton } from "@/components/ui/loading-skeleton/loading-skeleton";
 import styles from "@/components/features/cookbook/index-page.module.css";
+import { useTranslations } from "next-intl";
 
 export function SearchResultsClient() {
+  const t = useTranslations("Search");
   const searchParams = useSearchParams();
   const rawQuery = searchParams.get("q") || "";
   const query =
@@ -31,11 +33,11 @@ export function SearchResultsClient() {
 
     return (
       <div className={styles.empty}>
-        <h2>{query ? "No recipes found" : "Find a recipe"}</h2>
+        <h2>{query ? t("noRecipesFound") : t("findRecipe")}</h2>
         <p>
           {query
-            ? `No recipes found for "${query}". Try searching for different keywords.`
-            : "Search by title, ingredient or category."}
+            ? t("noResultsFor", { query })
+            : t("searchPrompt")}
         </p>
       </div>
     );
@@ -47,7 +49,7 @@ export function SearchResultsClient() {
         <LoadingSkeleton
           variant="cards"
           count={6}
-          label="Loading search results…"
+          label={t("loadingResults")}
         />
       );
     }
@@ -55,8 +57,8 @@ export function SearchResultsClient() {
     if (error) {
       return (
         <div className={styles.empty}>
-          <h2>Search Error</h2>
-          <p>{error.message || "Something went wrong with your search"}</p>
+          <h2>{t("errorTitle")}</h2>
+          <p>{t("errorMessage")}</p>
         </div>
       );
     }
@@ -68,7 +70,7 @@ export function SearchResultsClient() {
     <ErrorBoundary>
       <div className="book-page">
         <div className={styles.content}>
-          <h1>{query ? `Results for “${query}”` : "Search Recipes"}</h1>
+          <h1>{query ? t("resultsFor", { query }) : t("title")}</h1>
 
           <SearchControls initialQuery={query} />
 

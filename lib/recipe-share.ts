@@ -18,19 +18,41 @@ export function publicRecipeUrl(recipe: Recipe) {
 }
 
 // Explicitly include only the recipe itself, never the surrounding journal or account.
-export function recipeText(recipe: Recipe) {
+export interface RecipeTextLabels {
+  serves: string;
+  prep: string;
+  cook: string;
+  ingredients: string;
+  instructions: string;
+  recipeNotes: string;
+  originalInstagramPost: string;
+  originalRecipe: string;
+}
+
+const englishLabels: RecipeTextLabels = {
+  serves: "Serves",
+  prep: "Prep",
+  cook: "Cook",
+  ingredients: "Ingredients",
+  instructions: "Instructions",
+  recipeNotes: "Recipe Notes",
+  originalInstagramPost: "Original Instagram post",
+  originalRecipe: "Original recipe",
+};
+
+export function recipeText(recipe: Recipe, labels: RecipeTextLabels = englishLabels) {
   const { ingredients, instructions } = recipeMethod(recipe);
   const facts = [
-    recipe.servings && "Serves " + recipe.servings,
-    recipe.prepTime && "Prep: " + recipe.prepTime,
-    recipe.cookTime && "Cook: " + recipe.cookTime,
+    recipe.servings && labels.serves + " " + recipe.servings,
+    recipe.prepTime && labels.prep + ": " + recipe.prepTime,
+    recipe.cookTime && labels.cook + ": " + recipe.cookTime,
   ]
     .filter(Boolean)
     .join(" · ");
   const sections = [recipe.title, recipe.description?.trim(), facts];
   if (ingredients.some((group) => group.ingredients.length)) {
     sections.push(
-      "Ingredients\n" +
+      labels.ingredients + "\n" +
         ingredients
           .map((group) =>
             [
@@ -46,7 +68,7 @@ export function recipeText(recipe: Recipe) {
   let step = 0;
   if (instructions.some((group) => group.instructions.length)) {
     sections.push(
-      "Instructions\n" +
+      labels.instructions + "\n" +
         instructions
           .map((group) =>
             [
@@ -59,10 +81,10 @@ export function recipeText(recipe: Recipe) {
           .join("\n\n"),
     );
   }
-  if (recipe.notes?.trim()) sections.push("Recipe Notes\n" + recipe.notes.trim());
+  if (recipe.notes?.trim()) sections.push(labels.recipeNotes + "\n" + recipe.notes.trim());
   const source = normalizeInstagramUrl(recipe.instagramUrl);
-  if (source) sections.push("Original Instagram post: " + source);
+  if (source) sections.push(labels.originalInstagramPost + ": " + source);
   const website = normalizeRecipeWebsiteUrl(recipe.sourceUrl);
-  if (website) sections.push("Original recipe: " + website);
+  if (website) sections.push(labels.originalRecipe + ": " + website);
   return [...sections, "The Recipe Room"].filter(Boolean).join("\n\n");
 }

@@ -40,6 +40,55 @@ test("the language picker exposes only complete locales", async () => {
   assert.doesNotMatch(source, /<option value="th">/);
 });
 
+test("the selected locale reaches non-home routes and standalone pages", async () => {
+  const [layout, library, profile, recipe, notice, legalLayout] =
+    await Promise.all([
+      readFile(new URL("../app/layout.tsx", import.meta.url), "utf8"),
+      readFile(
+        new URL(
+          "../app/(with-navigation)/my-recipes/page.tsx",
+          import.meta.url,
+        ),
+        "utf8",
+      ),
+      readFile(
+        new URL(
+          "../app/(with-navigation)/profile/page.tsx",
+          import.meta.url,
+        ),
+        "utf8",
+      ),
+      readFile(
+        new URL(
+          "../app/(without-navigation)/recipe/[slug]/page.tsx",
+          import.meta.url,
+        ),
+        "utf8",
+      ),
+      readFile(
+        new URL(
+          "../components/features/cookbook/notice.tsx",
+          import.meta.url,
+        ),
+        "utf8",
+      ),
+      readFile(
+        new URL(
+          "../app/(without-navigation)/(legal)/layout.tsx",
+          import.meta.url,
+        ),
+        "utf8",
+      ),
+    ]);
+
+  assert.match(layout, /NextIntlClientProvider locale=\{locale\}/);
+  assert.match(library, /useTranslations\("Library"\)/);
+  assert.match(profile, /useTranslations\("Profile"\)/);
+  assert.match(recipe, /useTranslations\("RecipePages"\)/);
+  assert.match(notice, /<LanguagePicker \/>/);
+  assert.match(legalLayout, /<LanguagePicker \/>/);
+});
+
 test("a new visitor receives the best supported browser language", () => {
   assert.equal(preferredLocale("es-ES,es;q=0.9,en;q=0.8"), "es");
   assert.equal(preferredLocale("fr-FR,es;q=0.7,en;q=0.8"), "en");

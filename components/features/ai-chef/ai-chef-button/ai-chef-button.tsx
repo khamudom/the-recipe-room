@@ -1,5 +1,6 @@
 import React, { forwardRef } from "react";
 import Image from "next/image";
+import { useTranslations } from "next-intl";
 import styles from "./ai-chef-button.module.css";
 
 interface Props {
@@ -9,6 +10,8 @@ interface Props {
 
 export const AIChefButton = forwardRef<HTMLButtonElement, Props>(
   ({ onClick, disabled }, ref) => {
+    const t = useTranslations("AIChef");
+
     return (
       <button
         ref={ref}
@@ -16,8 +19,8 @@ export const AIChefButton = forwardRef<HTMLButtonElement, Props>(
         onClick={onClick}
         disabled={disabled}
         className={styles.chefButton}
-        aria-label="Chat with Chef Milo"
-        title="Chat with Chef Milo"
+        aria-label={t("openChat")}
+        title={t("openChat")}
       >
         <Image src="/assets/cookbook/milo.webp" alt="" width={70} height={70} />
       </button>

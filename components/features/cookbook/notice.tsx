@@ -1,6 +1,10 @@
+"use client";
+
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import { Chapter } from "./chapter";
+import { LanguagePicker } from "@/components/ui/language-picker/language-picker";
 import styles from "./notice.module.css";
 
 export function Notice({
@@ -12,6 +16,8 @@ export function Notice({
   children: ReactNode;
   retry?: () => void;
 }) {
+  const t = useTranslations("App");
+
   return (
     <div className="book-page">
       <div className={styles.notice}>
@@ -21,10 +27,13 @@ export function Notice({
           <p>{children}</p>
           {retry && (
             <button className="book-action" onClick={retry}>
-              Try Again
+              {t("tryAgain")}
             </button>
           )}
-          <Link href="/">Back to Home</Link>
+          <Link href="/">{t("backHome")}</Link>
+          <div className={styles.language}>
+            <LanguagePicker />
+          </div>
         </section>
       </div>
     </div>

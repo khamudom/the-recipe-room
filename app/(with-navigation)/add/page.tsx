@@ -10,8 +10,10 @@ import { useChangeNote, noteLimit } from "@/hooks/use-recipe-notes";
 import { Chapter } from "@/components/features/cookbook/chapter";
 import { useAuth } from "@/lib/auth-context";
 import type { Recipe } from "@/types/recipe";
+import { useTranslations } from "next-intl";
 
 function AddRecipe() {
+  const t = useTranslations("RecipePages");
   const router = useRouter();
   const create = useCreateRecipe();
   const note = useChangeNote();
@@ -37,13 +39,12 @@ function AddRecipe() {
         <div className="book-width">
           <Chapter />
           <section className="book-sheet">
-            <h1>Recipe saved</h1>
+            <h1>{t("savedTitle")}</h1>
             <p role="alert">
-              Your recipe was saved, but your private note wasn’t. Retry below
-              or copy the note before leaving.
+              {t("noteSaveFailed")}
             </p>
             <label>
-              Private note
+              {t("privateNote")}
               <textarea
                 rows={6}
                 maxLength={noteLimit}
@@ -57,14 +58,14 @@ function AddRecipe() {
               disabled={!saved.body.trim() || note.isPending}
               onClick={() => finish(saved.recipe, saved.body)}
             >
-              Retry Note
+              {t("retryNote")}
             </button>
             <button
               className="book-action"
               disabled={note.isPending}
               onClick={() => finish(saved.recipe, "")}
             >
-              Continue Without Note
+              {t("continueWithoutNote")}
             </button>
           </section>
         </div>
