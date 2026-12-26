@@ -2,7 +2,7 @@ import type React from "react";
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import { NextIntlClientProvider } from "next-intl";
-import { getLocale, getMessages } from "next-intl/server";
+import { getLocale, getMessages, getTranslations } from "next-intl/server";
 import { ChefProvider } from "@/components/features/ai-chef/chef-context";
 import "./globals.css";
 import { AuthProvider } from "../lib/auth-context";
@@ -45,15 +45,19 @@ const cormorant = localFont({
   variable: "--font-cormorant",
 });
 
-export const metadata: Metadata = {
-  title: "The Recipe Room",
-  description: "Your personal cookbook for the recipes you love.",
-  icons: {
-    icon: { url: "/icons/recipe-room-32.png", sizes: "32x32", type: "image/png" },
-    apple: { url: "/icons/recipe-room-180.png", sizes: "180x180", type: "image/png" },
-  },
-  manifest: "/manifest.json",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("Metadata");
+
+  return {
+    title: "The Recipe Room",
+    description: t("description"),
+    icons: {
+      icon: { url: "/icons/recipe-room-32.png", sizes: "32x32", type: "image/png" },
+      apple: { url: "/icons/recipe-room-180.png", sizes: "180x180", type: "image/png" },
+    },
+    manifest: "/manifest.json",
+  };
+}
 
 export default async function RootLayout({
   children,
@@ -81,10 +85,9 @@ export default async function RootLayout({
           content="#7c021d"
           media="(prefers-color-scheme: dark)"
         />
-        <title>The Recipe Room</title>
       </head>
       <body suppressHydrationWarning={true}>
-        <NextIntlClientProvider messages={messages}>
+        <NextIntlClientProvider locale={locale} messages={messages}>
           <ReactQueryProvider>
             <LumenProvider>
               <AuthProvider>

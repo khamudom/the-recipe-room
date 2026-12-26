@@ -16,3 +16,9 @@
   color: var(--wine);
   text-decoration: underline;
 }
+
+.language {
+  width: min(100%, 16rem);
+  margin: 0.5rem auto 0;
+  text-align: left;
+}

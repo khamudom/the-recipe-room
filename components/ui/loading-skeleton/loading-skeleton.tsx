@@ -1,6 +1,7 @@
 "use client";
 
 import { Skeleton } from "@khamudom/lumen-ui-react";
+import { useTranslations } from "next-intl";
 import styles from "./loading-skeleton.module.css";
 
 export type LoadingSkeletonVariant =
@@ -60,9 +61,11 @@ function RecipeCards({ count }: { count: number }) {
 export function LoadingSkeleton({
   variant = "cards",
   count,
-  label = "Loading",
+  label,
   view = "grid",
 }: LoadingSkeletonProps) {
+  const t = useTranslations("Common");
+  const accessibleLabel = label ?? t("loading");
   const items = count ?? defaultCount[variant];
 
   return (
@@ -70,9 +73,9 @@ export function LoadingSkeleton({
       className={styles.region}
       role="status"
       aria-busy="true"
-      aria-label={label}
+      aria-label={accessibleLabel}
     >
-      <span className="sr-only">{label}</span>
+      <span className="sr-only">{accessibleLabel}</span>
       {variant === "story" ? (
         <div className={styles.story}>
           <div className={styles.storyCopy}>
