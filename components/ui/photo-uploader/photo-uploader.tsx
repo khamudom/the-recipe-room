@@ -6,6 +6,7 @@ import Image from "next/image";
 import { useImageIntake } from "@/hooks/use-image-intake";
 import type { ImageSource } from "@/lib/image-intake";
 import styles from "./photo-uploader.module.css";
+import { useTranslations } from "next-intl";
 
 interface PhotoUploaderProps {
   image?: string;
@@ -17,6 +18,7 @@ interface PhotoUploaderProps {
 
 /** Single-photo uploader with interchangeable acquisition methods. */
 export function PhotoUploader({ image, disabled, onPhoto, onRemove, onBusyChange }: PhotoUploaderProps) {
+  const t = useTranslations("PhotoUploader");
   const hintId = useId();
   const [error, setError] = useState("");
   const [removing, setRemoving] = useState(false);
@@ -26,6 +28,14 @@ export function PhotoUploader({ image, disabled, onPhoto, onRemove, onBusyChange
     onFiles: ([file], source) => onPhoto(file, source),
     onError: setError,
     onBusyChange,
+    messages: {
+      invalidImage: t("errors.invalidImage"),
+      singlePhoto: t("errors.singlePhoto"),
+      imageTooLarge: t("errors.imageTooLarge"),
+      addError: t("errors.addError"),
+      clipboardUnavailable: t("errors.clipboardUnavailable"),
+      clipboardEmpty: t("errors.clipboardEmpty"),
+    },
   });
   const busy = intake.isBusy || removing;
   const blocked = disabled || busy;
@@ -38,7 +48,7 @@ export function PhotoUploader({ image, disabled, onPhoto, onRemove, onBusyChange
     try {
       await onRemove();
     } catch {
-      setError("Could not remove the photo. Please try again.");
+      setError(t("removeError"));
     } finally {
       setRemoving(false);
       onBusyChange?.(false);
@@ -51,7 +61,7 @@ export function PhotoUploader({ image, disabled, onPhoto, onRemove, onBusyChange
     <div
       className={`${styles.uploader} ${intake.isDragOver ? styles.dragOver : ""}`}
       role="group"
-      aria-label="Recipe photo"
+      aria-label={t("recipePhoto")}
       onPaste={intake.onPaste}
       {...intake.dropZoneProps}
     >
@@ -63,26 +73,26 @@ export function PhotoUploader({ image, disabled, onPhoto, onRemove, onBusyChange
           type="button"
           className={styles.choose}
           disabled={blocked}
-          aria-label={image ? "Change photo from files" : "Add a photo from files"}
+          aria-label={image ? t("changeFromFiles") : t("addFromFiles")}
           aria-describedby={hintId}
           onClick={intake.chooseFiles}
         >
-          {image ? <Image src={image} alt="Recipe preview" fill sizes="(max-width:710px) 34vw, 280px" /> : <ImagePlus size={36} aria-hidden="true" />}
-          <strong>{intake.isDragOver ? "Drop photo here" : image ? "Change Photo" : "Add a Photo"}</strong>
-          {!image && <span id={hintId} className={styles.hint}>Choose a file, drag or paste a photo.</span>}
+          {image ? <Image src={image} alt={t("previewAlt")} fill sizes="(max-width:710px) 34vw, 280px" /> : <ImagePlus size={36} aria-hidden="true" />}
+          <strong>{intake.isDragOver ? t("dropHere") : image ? t("changePhoto") : t("addPhoto")}</strong>
+          {!image && <span id={hintId} className={styles.hint}>{t("chooseHint")}</span>}
         </button>
         {image && (
           <>
-            <span id={hintId} className={styles.srOnly}>Choose a file, drag or paste a photo to replace it.</span>
-            {onRemove && <button type="button" className={styles.remove} onClick={removePhoto} aria-label="Remove photo" disabled={blocked}><X aria-hidden="true" /></button>}
+            <span id={hintId} className={styles.srOnly}>{t("replaceHint")}</span>
+            {onRemove && <button type="button" className={styles.remove} onClick={removePhoto} aria-label={t("removePhoto")} disabled={blocked}><X aria-hidden="true" /></button>}
           </>
         )}
         <div className={styles.actions}>
-          <button type="button" onClick={intake.takePhoto} disabled={blocked} aria-label="Camera: take a photo"><Camera size={18} aria-hidden="true" /> Camera</button>
-          <button type="button" onClick={intake.pastePhoto} disabled={blocked} aria-label="Paste photo from clipboard" title="Paste photo (Ctrl+V or Command+V)"><ClipboardPaste size={18} aria-hidden="true" /> Paste</button>
+          <button type="button" onClick={intake.takePhoto} disabled={blocked} aria-label={t("takePhotoLabel")}><Camera size={18} aria-hidden="true" /> {t("camera")}</button>
+          <button type="button" onClick={intake.pastePhoto} disabled={blocked} aria-label={t("pastePhotoLabel")} title={t("pasteTitle")}><ClipboardPaste size={18} aria-hidden="true" /> {t("paste")}</button>
         </div>
       </div>
-      {busy && <p className={styles.status} role="status">{removing ? "Removing photo…" : "Adding photo…"}</p>}
+      {busy && <p className={styles.status} role="status">{removing ? t("removing") : t("adding")}</p>}
       {error && <p className={styles.error} role="alert">{error}</p>}
     </div>
   );

@@ -19,6 +19,8 @@ import { formatShortRecipeTime } from "@/lib/recipe-time";
 import styles from "./recipe-card.module.css";
 import Image from "next/image";
 import Link from "next/link";
+import { CATEGORIES } from "@/lib/constants";
+import { useTranslations } from "next-intl";
 
 interface RecipeCardProps {
   recipe: Recipe;
@@ -31,8 +33,11 @@ export const RecipeCard = React.memo(function RecipeCard({
   priority = false,
   showCategory = true,
 }: RecipeCardProps) {
+  const t = useTranslations("RecipeCard");
+  const categoryT = useTranslations("Categories");
   const { user } = useAuth();
   const isMyRecipe = isPersonalRecipe(recipe, user?.id);
+  const category = CATEGORIES.find((value) => value === recipe.category);
   const prepTime = formatShortRecipeTime(recipe.prepTime);
   const cookTime = formatShortRecipeTime(recipe.cookTime);
 
@@ -42,7 +47,10 @@ export const RecipeCard = React.memo(function RecipeCard({
         <Link
           className={styles.cardLink}
           href={`/recipe/${recipe.slug}`}
-          aria-label={`View recipe: ${recipe.title}${isMyRecipe ? " (My Recipe)" : ""}`}
+          aria-label={t("viewRecipe", {
+            title: recipe.title,
+            ownership: isMyRecipe ? t("ownershipSuffix") : "",
+          })}
         >
           {/* Recipe Image */}
           <div className={styles.imageContainer}>
@@ -64,13 +72,13 @@ export const RecipeCard = React.memo(function RecipeCard({
             {showCategory && (
               <div className={styles.categoryTag}>
                 <Tag size={16} />
-                <span>{recipe.category}</span>
+                <span>{category ? categoryT(`names.${category}`) : recipe.category}</span>
               </div>
             )}
             {isMyRecipe && (
               <span className={styles.myRecipeBadge}>
                 <User size={16} aria-hidden="true" />
-                <span className={styles.myRecipeText}>My Recipe</span>
+                <span className={styles.myRecipeText}>{t("myRecipe")}</span>
               </span>
             )}
           </div>
@@ -88,21 +96,21 @@ export const RecipeCard = React.memo(function RecipeCard({
             {prepTime && (
               <span>
                 <ChefHat aria-hidden="true" />
-                <span className="sr-only">Prep time: </span>
+                <span className="sr-only">{t("prepTime")}: </span>
                 {prepTime}
               </span>
             )}
             {cookTime && (
               <span>
                 <CookingPot aria-hidden="true" />
-                <span className="sr-only">Cook time: </span>
+                <span className="sr-only">{t("cookTime")}: </span>
                 {cookTime}
               </span>
             )}
             {recipe.servings && (
               <span>
                 <Users aria-hidden="true" />
-                <span className="sr-only">Serves </span>
+                <span className="sr-only">{t("serves")} </span>
                 {recipe.servings}
               </span>
             )}
