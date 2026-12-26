@@ -216,13 +216,15 @@ button.maximizeButton:hover:not(:disabled) {
 
 .conversationActions {
   display: flex;
+  flex: 1 1 auto;
   min-width: 0;
-  flex-direction: column;
+  flex-wrap: wrap;
   align-items: flex-start;
   gap: 0.25rem;
 }
 
 .conversationActions button {
+  flex: 0 0 auto;
   max-width: 100%;
 }
 

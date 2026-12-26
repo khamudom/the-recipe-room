@@ -296,7 +296,7 @@
     "close": "Cerrar conversación",
     "retrySave": "Reintentar guardado",
     "loadingChats": "Cargando conversaciones…",
-    "history": "Historial de conversaciones",
+    "history": "Historial",
     "back": "Atrás",
     "savedToAccount": "Guardadas en tu cuenta",
     "emptyHistory": "Tus conversaciones aparecerán aquí después de que envíes un mensaje.",
@@ -307,7 +307,7 @@
       "older": "Anteriores"
     },
     "deleteChat": "Eliminar conversación: {title}",
-    "newChat": "Nueva conversación",
+    "newChat": "Nueva",
     "welcome": "¡Te doy la bienvenida a mi cocina! ¿Qué cocinamos hoy?",
     "prompts": {
       "dinner": "Ayúdame a planear la cena",

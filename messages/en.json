@@ -296,7 +296,7 @@
     "close": "Close chat",
     "retrySave": "Retry save",
     "loadingChats": "Loading chats…",
-    "history": "Chat history",
+    "history": "History",
     "back": "Back",
     "savedToAccount": "Saved to your account",
     "emptyHistory": "Your chats will appear here after you send a message.",
@@ -307,7 +307,7 @@
       "older": "Older"
     },
     "deleteChat": "Delete chat: {title}",
-    "newChat": "New chat",
+    "newChat": "New",
     "welcome": "Welcome to my kitchen! What shall we cook today?",
     "prompts": {
       "dinner": "Help me plan dinner",
