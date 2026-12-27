@@ -10,7 +10,6 @@ import type { Recipe } from "@/types/recipe";
 import { CollectionButton } from "../../cookbook/organizer-controls";
 import { RatingLink, RecipeReviews } from "../../cookbook/recipe-reviews";
 import reviewStyles from "../../cookbook/recipe-reviews.module.css";
-import { useRecordView } from "@/hooks/use-recently-viewed";
 import { useRecipeReviews } from "@/hooks/use-recipe-reviews";
 import { RecipeSharing } from "../../cookbook/recipe-sharing";
 import { Chapter } from "../../cookbook/chapter";
@@ -39,7 +38,6 @@ export function RecipeDetail({
   const { user } = useAuth();
   const owner = user && !user.is_anonymous ? user.id : undefined;
   const removal = recipeRemovalKind(recipe, owner);
-  const viewFailed = useRecordView(recipe);
   const reviews = useRecipeReviews(recipe);
   const instagramUrl = normalizeInstagramUrl(recipe.instagramUrl);
   const websiteUrl = normalizeRecipeWebsiteUrl(recipe.sourceUrl);
@@ -68,9 +66,6 @@ export function RecipeDetail({
         )}
         <div className={styles.page}>
           <h1>{recipe.title}</h1>
-          {viewFailed && (
-            <p role="status">{t("recentlyViewedError")}</p>
-          )}
           <div className={reviewStyles.meta}>
             <span>{category ? categoryT(`names.${category}`) : recipe.category}</span>
             {personal ? (

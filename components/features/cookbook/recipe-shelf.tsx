@@ -81,13 +81,11 @@ export function RecipeShelf({
   carousel,
   pair,
   view,
-  onRemove,
 }: {
   recipes: RecipeSummary[];
   carousel?: boolean;
   pair?: boolean;
   view?: "grid" | "list";
-  onRemove?: (id: string) => void;
 }) {
   const t = useTranslations("RecipeShelf");
   const { user } = useAuth();
@@ -95,13 +93,11 @@ export function RecipeShelf({
     <div
       data-view={view}
       className={
-        onRemove
-          ? styles.history
-          : carousel
-            ? styles.carousel
-            : pair
-              ? styles.pair
-              : styles.shelf
+        carousel
+          ? styles.carousel
+          : pair
+            ? styles.pair
+            : styles.shelf
       }
     >
       {recipes.map((recipe) => (
@@ -116,16 +112,6 @@ export function RecipeShelf({
             )}
           </Link>
           <FavoriteButton compact recipe={recipe} />
-          {onRemove && (
-            <button
-              type="button"
-              className={styles.remove}
-              aria-label={t("removeRecent", { title: recipe.title })}
-              onClick={() => onRemove(recipe.id)}
-            >
-              {t("remove")}
-            </button>
-          )}
         </div>
       ))}
     </div>

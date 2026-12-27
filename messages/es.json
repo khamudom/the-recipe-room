@@ -23,7 +23,6 @@
     "admin": "Administración",
     "profile": "Perfil",
     "recipeJournal": "Diario de recetas",
-    "recentlyViewed": "Vistas recientemente",
     "shoppingList": "Lista de compras",
     "about": "Acerca de",
     "signOut": "Cerrar sesión",
@@ -173,9 +172,7 @@
     "emptyTitle": "Cada plato tiene una historia",
     "viewRecipe": "Ver receta",
     "addRecipe": "Añadir una receta",
-    "myRecipe": "Mi receta",
-    "removeRecent": "Quitar {title} de Vistas recientemente",
-    "remove": "Quitar"
+    "myRecipe": "Mi receta"
   },
   "Auth": {
     "createAccount": "Crear cuenta",
@@ -269,7 +266,7 @@
     "collectionHeading": "Crea tu colección",
     "collectionBody": "Inicia sesión para escribir tus propias recetas o importarlas desde fotos, una página web o el enlace y texto de una publicación de Instagram. Conserva los enlaces originales, consejos de cocina y datos nutricionales disponibles en tu recetario. Las recetas que añadas serán privadas en tu cuenta. Añade una foto de portada desde la cámara, el dispositivo o el portapapeles.",
     "personalizeHeading": "Hazlo tuyo",
-    "personalizeBody": "Elige una de tus recetas para destacarla en la página de inicio o deja que Sorpréndeme seleccione otra de tu recetario. Guarda favoritas, organiza colecciones, comparte recetas y vuelve a los platos vistos recientemente. También puedes quitar recetas públicas de tu propio recetario sin quitárselas a otros cocineros y restaurarlas cuando quieras.",
+    "personalizeBody": "Elige una de tus recetas para destacarla en la página de inicio o deja que Sorpréndeme seleccione otra de tu recetario. Guarda favoritas, organiza colecciones y comparte recetas. También puedes quitar recetas públicas de tu propio recetario sin quitárselas a otros cocineros y restaurarlas cuando quieras.",
     "rememberHeading": "Cocina y recuerda",
     "rememberBody": "Explora recetas públicas, ajusta las porciones, añade ingredientes a tu lista de compras y sigue cada paso en el modo cocina, incluso como invitado. Inicia sesión para conservar un historial de cocina, valorar recetas y escribir notas privadas en tu Diario de recetas sobre lo que funcionó, lo que cambiarías o quién quiso repetir.",
     "chefHeading": "Conoce al chef Milo",
@@ -556,25 +553,6 @@
     "delete": "Eliminar",
     "moreNotes": "Más notas"
   },
-  "RecentlyViewed": {
-    "title": "Vistas recientemente",
-    "openingCookbook": "Abriendo tu recetario…",
-    "signIn": "Inicia sesión para ver tus recetas recientes",
-    "continue": "Continúa donde lo dejaste",
-    "viewAll": "Ver todas",
-    "lastRecipes": "Tus últimas {count} recetas en todos tus dispositivos",
-    "clearHistory": "Borrar historial",
-    "importHistory": "Importar el historial anterior del navegador",
-    "updating": "Actualizando el historial…",
-    "updateError": "No se pudo actualizar tu historial de visualización. Inténtalo de nuevo.",
-    "openingRecipes": "Abriendo tus recetas…",
-    "retry": "Volver a cargar las recetas vistas recientemente",
-    "empty": "Las recetas que abras aparecerán aquí.",
-    "browseRecipes": "Explorar recetas",
-    "clearQuestion": "¿Borrar el historial de visualización?",
-    "clearDescription": "¿Quieres quitar todas las recetas vistas recientemente de tu cuenta en todos los dispositivos? Tu recetario, favoritas e historial de cocina no cambiarán.",
-    "cancel": "Cancelar"
-  },
   "ShoppingList": {
     "title": "Lista de compras",
     "openingList": "Abriendo tu lista…",
@@ -633,7 +611,6 @@
   },
   "RecipeDetail": {
     "publicRecipe": "Receta pública",
-    "recentlyViewedError": "No se pudo sincronizar esta visita con Vistas recientemente.",
     "myPrivateRecipe": "Mi receta · Privada",
     "editRecipe": "Editar receta",
     "edit": "Editar",

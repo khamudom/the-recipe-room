@@ -7,7 +7,7 @@ const recipe = "/recipe/stuffed-bell-peppers";
 test("recipe details slide in from the right from every recipe list", () => {
   for (const source of [
     "/", "/my-recipes", "/search", "/favorites", "/collections/sunday",
-    "/category/dinner", "/recently-viewed", "/history", "/shopping-list", "/journal",
+    "/category/dinner", "/history", "/shopping-list", "/journal",
   ]) {
     assert.equal(entersFromLeft(source, recipe, null), false);
     // Reopening a recipe immediately after returning to the list.

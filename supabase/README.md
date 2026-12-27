@@ -64,6 +64,7 @@ These are the canonical incremental SQL scripts in `migrations/`; source presenc
 | [20261221194453_recipe_visibility.sql](migrations/20261221194453_recipe_visibility.sql) | Explicit public/private visibility, owner-only private recipes, per-account hidden public recipes, visible library/search/counts and grouped content policies |
 | [20261221213837_admin_public_recipe_management.sql](migrations/20261221213837_admin_public_recipe_management.sql) | Admin-only public catalog search, read, create, edit and global delete (including account-hidden public rows) |
 | [20261222180500_hidden_recipe_insert_policy.sql](migrations/20261222180500_hidden_recipe_insert_policy.sql) | Lets members hide a public recipe without recursive RLS between `hidden_recipes` and `recipes` |
+| [20261227063000_drop_recipe_views.sql](migrations/20261227063000_drop_recipe_views.sql) | Removes recipe visit tracking and its stored account history |
 
 `proposals/` and `../docs/design/*.sql` are historical SQL drafts corresponding to shipped migration files. They are preserved for context, not operational setup instructions. Use the dated versions above instead.
 
@@ -87,7 +88,7 @@ Source fields and recipe notes are mapped to `instagramUrl`, `sourceUrl` and `no
 - `hidden_recipes` is an account-only exclusion table. The application inserts only a recipe ID, with the account derived from the session; the primary key prevents duplicates. The insert policy checks catalogue visibility through `catalogue_recipe_exists`, a security-definer helper, so hiding a recipe does not recurse through the member recipe policy. Removing a public recipe preserves its content, image and other members’ data. Restoring deletes only the current owner's exclusions. Favorites, collections and history references remain stored and become visible again on restore.
 - The configured publisher UUID is explicitly enforced in the migration's database insert/update policies (matching the existing `NEXT_PUBLIC_ADMIN_USER_ID`). Review this UUID on the target database before applying the migration; change both settings through a trusted migration when transferring publishing authority. Ordinary members cannot turn on public/featured flags through the Data API.
 - `visible_recipe_page` gives members a paginated visible library with `all`, `mine` (private owned), `public`, or `owned` (spotlight picker) filters. It runs as the caller and uses recipe RLS. Category counts and legacy ingredient search also run as the caller.
-- Favorites, collections, cooking logs, private journal notes, viewed history, account shopping lists and chat history belong to the account; do not duplicate recipes or expose these records in public shares. Guest shopping lists and per-tab cooking progress remain browser-side. Recipe-level `recipes.notes` are visible to anyone authorized to view the recipe and are included in its text copy; private `recipe_notes` journal entries are not.
+- Favorites, collections, cooking logs, private journal notes, account shopping lists and chat history belong to the account; do not duplicate recipes or expose these records in public shares. Guest shopping lists and per-tab cooking progress remain browser-side. Recipe-level `recipes.notes` are visible to anyone authorized to view the recipe and are included in its text copy; private `recipe_notes` journal entries are not.
 - Reviews are private unless explicitly shared on public recipes; public aggregates count shared ratings. One member cannot author or alter another member's review.
 - `cookbook_spotlights` stores at most one private recipe preference per non-anonymous account. Only recipes owned by the account can be selected; deleting the recipe or account removes the preference. `random_cookbook_recipe` selects a different owned recipe with no caller-supplied owner ID.
 - The legacy `my_recipe_page` remains owner-scoped for compatibility; the current library uses `visible_recipe_page` with the same caller-derived identity.
@@ -99,7 +100,7 @@ Source fields and recipe notes are mapped to `instagramUrl`, `sourceUrl` and `no
 
 - `public.admin_public_recipes` is a security-invoker RPC calling a guarded function in the **non-exposed** `recipe_admin` schema. Do not add that schema to the Data API exposed schemas. Only authenticated callers have execution grants; the implementation checks the exact existing administrator UUID and rejects anonymous sessions before any operation.
 - This deliberately bypasses personal hide preferences for public catalog management only. Normal recipe visibility, personal hide/restore, and private user records retain their existing RLS policies. Update and delete require a currently public row; editorial updates preserve ownership and slug and replace ingredient/instruction groups atomically. Public creation forces administrator ownership and public visibility, regardless of client-provided fields.
-- Global deletion cascades existing favorites, collections, views, history, notes and review references. Shopping list items follow their existing foreign-key behavior (recipe reference set to null). Storage files are retained when editing/deleting here, since another recipe might use the same photo.
+- Global deletion cascades existing favorites, collections, history, notes and review references. Shopping list items follow their existing foreign-key behavior (recipe reference set to null). Storage files are retained when editing/deleting here, since another recipe might use the same photo.
 - Review the deployment administrator UUID against the existing recipe visibility migration and `NEXT_PUBLIC_ADMIN_USER_ID`. Use a disposable staging database with the configured admin and one registered member for the authorization regression test.
 
 ## Verification
@@ -129,7 +130,6 @@ psql "$TEST_DATABASE_URL" -X -v ON_ERROR_STOP=1 -f supabase/tests/admin_public_r
 | [shopping_list_items.sql](tests/shopping_list_items.sql) | Owner policies, source item behavior; two existing accounts |
 | [recipe_reviews.sql](tests/recipe_reviews.sql) | Review authorship, visibility and aggregates |
 | [public_recipe_groups.sql](tests/public_recipe_groups.sql) | Read-only public vs account group visibility |
-| [recipe_views.sql](tests/recipe_views.sql) | Recent view ownership and visibility; two users and private/public recipes |
 | [my_recipe_page.sql](tests/my_recipe_page.sql) | Owner-scoped search, count, sorting and paging; two users and existing recipe |
 | [sync_shopping_amounts.sql](tests/sync_shopping_amounts.sql) | Owner, recipe and previous-value checks, preservation of purchase state |
 
