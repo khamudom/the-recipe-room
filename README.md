@@ -88,15 +88,20 @@ AI output should be reviewed before use, especially extracted quantities and coo
 | Layer                  | Implementation                                                                                                                                                      |
 | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Framework              | Next.js 15.2.8 (App Router), React 18, TypeScript 5                                                                                                                 |
-| Design system          | [`@khamudom/lumen-ui-react`](https://github.com/khamudom/lumen-react) ^0.6.0, CSS Modules, cookbook CSS custom properties, locally hosted serif fonts, Lucide icons |
-| Server state           | TanStack React Query v5, server prefetch and hydration, component-local state and context (no Redux)                                                                |
+| Design system          | [`@khamudom/lumen-ui-react`](https://github.com/khamudom/lumen-react) ^0.7.0, CSS Modules, cookbook CSS custom properties, locally hosted serif fonts, Lucide icons |
+| Server state           | TanStack React Query v5 with client-side account-aware queries, component-local state and context (no Redux)                                                        |
 | Backend                | Supabase PostgreSQL, Auth, Storage, RPCs and Row Level Security (RLS)                                                                                               |
 | AI                     | OpenAI SDK, server-side photo/text recipe extraction and streaming chef route                                                                                                    |
+| Localization           | `next-intl`, English and Spanish message catalogs, account-menu language picker                                                                                    |
 | Rendering and feedback | Next Image, route-level error/empty/loading states, Lottie loaders, React Markdown                                                                                  |
 | PWA                    | next-pwa, manifest, custom service worker and update prompt                                                                                                         |
 | Hosting                | Vercel-compatible Next.js app                                                                                                                                       |
 
-The active home shelf uses responsive CSS layouts and horizontal scrolling; the older Swiper featured carousel remains in the codebase. The cookbook has bottom navigation on mobile and a side rail on wider screens, a full-width home banner, and a Lumen Popover account panel. Directional page transitions retain an inert outgoing page while the next page slides in and respect reduced-motion preferences. Opening a category from home or a recipe from a list slides the destination in from the right, including when reopening it. Recipe cards display compact times (e.g. 30 min) and icon-based prep, cook and servings metadata without changing stored quantities. The installable app uses the new Recipe Room favicon, Apple touch icon and PWA icons.
+The active home shelf uses responsive CSS layouts and horizontal scrolling; the older Swiper featured carousel remains in the codebase. The cookbook has bottom navigation on mobile and a side rail on wider screens, a full-width home banner, and a Lumen Popover account panel. Core navigation destinations are prefetched, and the selected destination updates immediately while navigation completes. Directional page transitions retain an inert outgoing page while the next page slides in and respect reduced-motion preferences. Opening a category from home or a recipe from a list slides the destination in from the right, including when reopening it. Shared first-paint skeletons cover cookbook lists and recipe detail. Recipe cards display compact times (e.g. 30 min) and icon-based prep, cook and servings metadata without changing stored quantities. The cookbook deliberately keeps its light paper palette when the operating system requests dark mode. The installable app uses the new Recipe Room favicon, Apple touch icon and PWA icons.
+
+### Languages
+
+The application UI supports English (`en`) and Spanish (`es`). The language picker in the account popover stores the selection in the `recipe-room-locale` cookie for one year and refreshes the current route. Without a saved selection, the server chooses from the request's `Accept-Language` header and falls back to English. The root document language and supported browser voice-dictation language follow the active locale. Privacy Policy, Terms of Service and Data Deletion Instructions currently remain English-only.
 
 ## Getting started
 
@@ -153,7 +158,7 @@ npm run build           # Production build
 npm start               # Serve the production build
 ```
 
-The tracked tests cover Google/Facebook OAuth requests and callback redirects, Chef Milo authentication/model/streaming, recipe quantity scaling and shopping aggregation, navigation direction, compact recipe times, image intake and camera preparation, Instagram and website imports, recipe notes and sharing, and cookbook spotlight selection. External services are mocked where needed. There is no npm test, coverage or watch script currently defined. Database access and RPC tests live in [supabase/tests/](supabase/tests/) and require a compatible test project with appropriately seeded accounts and recipes. See the [database guide](supabase/README.md) for test prerequisites and commands.
+The tracked tests cover Google/Facebook OAuth requests and callback redirects, localization and legal pages, public/private recipe visibility and administration, Chef Milo authentication/model/streaming, recipe quantity scaling and shopping aggregation, navigation direction, compact recipe times, image intake and camera preparation, Instagram and website imports, recipe notes and sharing, and cookbook spotlight selection. External services are mocked where needed. There is no npm test, coverage or watch script currently defined. Database access and RPC tests live in [supabase/tests/](supabase/tests/) and require a compatible test project with appropriately seeded accounts and recipes. See the [database guide](supabase/README.md) for test prerequisites and commands.
 
 For UI changes, smoke-test guest and signed-in flows, keyboard/focus behavior, reduced motion, responsive layouts, account switching, loading/error recovery and private data access. See the [redesign implementation record](docs/design/redesign-plan.md) for the regression checklist.
 
@@ -175,20 +180,22 @@ components/
   ui/                    Account popover, feedback, transitions and utilities
 design-system/tokens/    Cookbook tokens and legacy color definitions
 hooks/                   Recipe and personal-data queries/mutations
+i18n/                    Supported locales, cookie and request negotiation
 lib/                     Database, auth, recipe utilities and OpenAI settings
+messages/                English and Spanish UI message catalogs
 types/                   Recipe types
 public/                  Artwork, manifest, icons and worker assets
 supabase/                 Baseline SQL, versioned migrations and policy tests
 tests/                   Node regression tests
 docs/design/             Design system, routes, assets and implementation record
-middleware.ts            Session refresh and redirects
+middleware.ts            Legacy category redirects and auth-route session checks
 next.config.mjs          Image, build and PWA configuration
 ```
 
 ## Deployment and security
 
 - Connect the GitHub repository to a Next.js-capable Vercel project and configure the environment variables above; use the project dashboard to verify which branch publishes to production.
-- Apply required database migrations to the target Supabase project before releasing dependent app features, including the December 20 migrations for Instagram and website sources, recipe-level notes and cookbook spotlights. Verify RLS and storage access using separate guest, member and admin fixtures; a client-side admin check is not a substitute for database authorization.
+- Apply all required database migrations to the target Supabase project in order, including recipe sources and notes, cookbook spotlights, recipe visibility, public-catalog administration, hidden-recipe policy fixes and the removal of recipe-view tracking. Verify RLS and storage access using separate guest, member and admin fixtures; a client-side admin check is not a substitute for database authorization.
 - The service worker is disabled in development. In a production build it caches static resources and images, uses network-only handling for account-dependent pages, Supabase REST requests and API routes, and supports an update prompt. Offline availability depends on cached content; full offline search, sync, editing and AI are not guaranteed.
 - Chef chat, Instagram import and website import enforce non-anonymous authentication server-side. Photo analysis is available in the signed-in editor, but its API route does not yet independently enforce authentication. Account deletion requires a verified manual email request; standalone barcode scanning, notifications, and assistant-driven cookbook updates are not implemented.
 

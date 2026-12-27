@@ -5,7 +5,7 @@ The implemented visual language is a warm, illustrated cookbook: wine-red bindin
 ## Source of truth
 
 - [Cookbook tokens](../../design-system/tokens/cookbook.css) define the current paper, binding, ink, type, spacing and motion values. [Global styles](../../app/globals.css) import them, alias older variables and define reusable cookbook classes.
-- [LumenProvider](../../components/providers/LumenProvider.tsx) imports `@khamudom/lumen-ui-react/styles.css` and sets the light theme with global theme management disabled. The dependency is ^0.6.0. Keep the cookbook's appearance in app tokens and scoped styles; preserve library control contracts rather than creating duplicate primitives.
+- [LumenProvider](../../components/providers/LumenProvider.tsx) imports `@khamudom/lumen-ui-react/styles.css` and sets the light theme with global theme management disabled. The dependency is ^0.7.0. Keep the cookbook's appearance in app tokens and scoped styles; preserve library control contracts rather than creating duplicate primitives.
 - `design-system/tokens/colors.css` contains older definitions and is not the active imported cookbook token source.
 - Individual `*.module.css` files define page layout and scoped component styles. Shared implementations live primarily in [components/features/cookbook/](../../components/features/cookbook/).
 
@@ -52,6 +52,7 @@ Keep meaningful headings and labels as HTML, not baked into illustration pixels.
 | Brand and chapter header | `Masthead`, `Sprig`, `Chapter`; illustrated chapter variants for journal, favorites, collections, history and profile |
 | Navigation | `BookNavigation`: Home, My Recipes/Search, Add Recipe, Chef Milo, Profile/Sign In; mobile bottom bar and desktop side rail |
 | Account panel | Controlled Lumen `Popover`, `PopoverTrigger`, `PopoverContent` with Avatar and Separator. Native links for navigation, buttons for actions. Not a details/summary disclosure and not an ARIA menu. |
+| Language picker | Native select in the account popover for English and Spanish. It stores `recipe-room-locale`, updates the document language and refreshes the current route. |
 | About | Lumen Dialog with focus return to the account trigger, scrollable body and branded headings; concise user-facing feature overview for guests and members |
 | Confirmation and form controls | Lumen dialogs, alert dialogs, buttons, inputs and other primitives where used; native controls for simple contextual interactions |
 | Paper surfaces | Global `.book-page`, `.book-width` (68rem), `.book-sheet`, `.book-panel`, `.book-action`; layout managed in modules |
@@ -62,6 +63,8 @@ Keep meaningful headings and labels as HTML, not baked into illustration pixels.
 | Image intake | Shared PhotoUploader and useImageIntake support file picker, native camera, drag/drop and clipboard (keyboard paste fallback); one cover or multiple analysis images, busy/error states and preview/removal |
 | Recipe import | Photo analyzer plus Instagram and website import panels; shared text-import styles, review notices and source fields in the editor. |
 | Recipe detail | `RecipeFacts`, `RecipeMethod`, Lumen `Tabs`, serving controls, checklist, Add to Shopping List, cooking mode, source links, reviews and recipe-level/private notes |
+| Loading skeletons | Shared `LoadingSkeleton` variants backed by Lumen `Skeleton` for stories, shelves, lists, forms and recipe detail first paints |
+| Chef composer | Auto-growing multiline textarea with an optional browser SpeechRecognition control that follows the active app language |
 | Guest chef access | Lumen Toast styled with raised paper and a separate `milo-signin.webp` portrait; nonmodal, status-announced, no auto sign-in |
 
 Account popover items close on ordinary navigation, outside focus/click and Escape through component behavior; modified link clicks can open elsewhere without closing. About opens separately. Verify focus restoration and keyboard navigation when upgrading Lumen.
@@ -72,6 +75,7 @@ The guest chef toast has explicit sign-in, continue browsing and close actions. 
 
 - Home uses a full-width kitchen header/background within the available content area, with constrained inner art and content on wide screens; the recipe content below is centered and responsive. Do not constrain the entire header to the inner content max-width.
 - At 900px the cookbook switches between bottom navigation and a side rail. Shared pages reserve space for navigation and safe areas. Auth and offline are standalone screens. Home and feature modules contain additional breakpoints.
+- The root metadata and global CSS declare `color-scheme: only light`; the cream paper and wine binding remain unchanged when the browser or operating system prefers dark mode.
 - Use responsive `next/image` sizes, avoid redundant artwork announcements, and keep meaningful information and controls outside decorative imagery.
 - [PageTransition](../../components/ui/page-transition/page-transition.tsx) uses [usePageTransition](../../hooks/use-page-transition.ts) for directional 300ms slides. For eligible same-origin links and browser history navigation it captures the previous page as an inert, aria-hidden visual clone with duplicate IDs removed. It retains that layer during the incoming animation, then clears it. Reduced motion skips the effect; query-only navigation does not trigger a pathname slide. Direction rules live in `lib/page-transition.ts`: home-to-category and list-to-detail openings slide from the right, including repeat visits; returning from edit to detail slides from the left. Recipe openings slide in immediately with the current view, whether that is the loading skeleton or the loaded recipe.
 - Use the centralized overlay scroll-lock helpers for dialogs and chat, and do not animate focus changes. Global reduced-motion styles suppress optional animation and smooth scrolling.
