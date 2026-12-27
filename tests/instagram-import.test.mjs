@@ -1,7 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { registerHooks } from "node:module";
-import { normalizeInstagramUrl, MAX_INSTAGRAM_CAPTION_LENGTH } from "../lib/instagram-url.ts";
+import { MAX_INSTAGRAM_SCREENSHOT_DATA_LENGTH, MAX_INSTAGRAM_SCREENSHOTS } from "../lib/instagram-screenshots.ts";
+import { normalizeInstagramUrl } from "../lib/instagram-url.ts";
 
 const mockModule = (source) => `data:text/javascript,${encodeURIComponent(source)}`;
 const authUrl = mockModule(`
@@ -34,7 +35,7 @@ const { parseImportedRecipe } = await import("../lib/imported-recipe.ts");
 hooks.deregister();
 const { auth } = await import(authUrl);
 const { model, calls } = await import(openAIUrl);
-const caption = "Crispy potatoes\nIngredients: 2 potatoes, 1 tbsp olive oil\nBake until golden.";
+const screenshot = "data:image/png;base64,aW1hZ2U=";
 const url = "https://www.instagram.com/reel/ABC_12/?igsh=tracking";
 const source = "https://www.instagram.com/reel/ABC_12/";
 const modelRecipe = {
@@ -95,39 +96,47 @@ test("keeps a partial caption editable when instructions or category are missing
 test("requires authentication before reading the body or calling OpenAI", async () => {
   for (const user of [null, {id: "anonymous", is_anonymous: true}]) {
     auth.user = user;
-    const req = request({ instagramUrl: url, caption });
+    const req = request({ instagramUrl: url, screenshots: [screenshot] });
     assert.equal((await POST(req)).status, 401);
     assert.equal(req.bodyUsed, false);
     assert.equal(calls.length, 0);
   }
 });
 
-test("rejects invalid links and missing or oversized captions before calling AI", async () => {
+test("rejects invalid links and missing, remote, oversized, or excessive screenshots before calling AI", async () => {
   auth.user = {id: "member", is_anonymous: false};
-  for (const body of [{instagramUrl: "https://evil.test", caption}, {instagramUrl: url, caption: " "}, {instagramUrl: url, caption: "a".repeat(MAX_INSTAGRAM_CAPTION_LENGTH + 1)}]) {
+  for (const body of [
+    {instagramUrl: "https://evil.test", screenshots: [screenshot]},
+    {instagramUrl: url, screenshots: []},
+    {instagramUrl: url, screenshots: ["https://example.com/image.jpg"]},
+    {instagramUrl: url, screenshots: [`data:image/png;base64,${"a".repeat(MAX_INSTAGRAM_SCREENSHOT_DATA_LENGTH)}`]},
+    {instagramUrl: url, screenshots: Array(MAX_INSTAGRAM_SCREENSHOTS + 1).fill(screenshot)},
+  ]) {
     assert.equal((await POST(request(body))).status, 400);
   }
   assert.equal(calls.length, 0);
 });
 
-test("uses only the caption for extraction, preserving user-supplied attribution", async () => {
+test("uses only inline screenshots for extraction, preserving user-supplied attribution", async () => {
   auth.user = {id: "member", is_anonymous: false};
   model.content = JSON.stringify(modelRecipe);
-  const response = await POST(request({instagramUrl: url, caption}));
+  const response = await POST(request({instagramUrl: url, screenshots: [screenshot]}));
   assert.equal(response.status, 200);
   const {recipe} = await response.json();
   assert.equal(recipe.instagramUrl, source);
   assert.equal(recipe.title, modelRecipe.title);
-  assert.deepEqual(calls.at(-1).messages.at(-1), {role: "user", content: caption});
+  const userContent = calls.at(-1).messages.at(-1).content;
+  assert.equal(userContent[1].type, "image_url");
+  assert.equal(userContent[1].image_url.url, screenshot);
   assert.equal(JSON.stringify(calls.at(-1).messages).includes(url), false);
   assert.equal(recipe.image, undefined);
 });
 
 test("returns a recoverable error for non-recipe and invalid model output", async () => {
   model.content = "invalid JSON";
-  assert.equal((await POST(request({instagramUrl: url, caption}))).status, 422);
+  assert.equal((await POST(request({instagramUrl: url, screenshots: [screenshot]}))).status, 422);
   model.content = JSON.stringify({title: "Not a recipe"});
-  assert.equal((await POST(request({instagramUrl: url, caption}))).status, 422);
+  assert.equal((await POST(request({instagramUrl: url, screenshots: [screenshot]}))).status, 422);
 });
 
 function mockDatabase() {
@@ -188,11 +197,11 @@ test("website source is saved, retrieved and editable independently of Instagram
   await assert.rejects(database.updateRecipe(db, "recipe-id", {sourceUrl: "javascript:alert(1)"}), /invalid recipe website/i);
 });
 
-test("recipe notes and nutritional data from a caption are retained as editable plain text", async () => {
+test("recipe notes and nutritional data from screenshots are retained as editable plain text", async () => {
   const notes = "Chef's tip\nChill before serving.\n\nNutrition Facts (per serving)\nCalories: 250\nProtein: 8 g";
   model.content = JSON.stringify({ ...modelRecipe, notes });
   auth.user = {id: "member", is_anonymous: false};
-  const result = await POST(request({ instagramUrl: url, caption: caption + "\n" + notes }));
+  const result = await POST(request({ instagramUrl: url, screenshots: [screenshot] }));
   assert.equal(result.status, 200);
   assert.equal((await result.json()).recipe.notes, notes);
   assert.match(calls.at(-1).messages[0].content, /never estimate, calculate, infer/);

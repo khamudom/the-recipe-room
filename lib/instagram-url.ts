@@ -32,5 +32,3 @@ export function normalizeInstagramUrl(value: unknown): string | null {
     return null;
   }
 }
-
-export const MAX_INSTAGRAM_CAPTION_LENGTH = 16_000;

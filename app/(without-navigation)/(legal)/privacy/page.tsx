@@ -35,7 +35,8 @@ export default function PrivacyPage() {
         <li>
           <strong>AI features:</strong> questions and conversation history you
           send to Chef Milo, photos and text you submit for recipe extraction,
-          and recipe website links or captions you choose to import.
+          and recipe website or Instagram links and screenshots you choose to
+          import.
         </li>
         <li>
           <strong>Technical information:</strong> our hosting and authentication

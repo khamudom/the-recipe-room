@@ -2,9 +2,13 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
-import { ArrowLeft, Instagram, Sparkles } from "lucide-react";
-import { Button, Input, Textarea } from "@khamudom/lumen-ui-react";
-import { MAX_INSTAGRAM_CAPTION_LENGTH, normalizeInstagramUrl } from "@/lib/instagram-url";
+import Image from "next/image";
+import { ArrowLeft, ClipboardPaste, ImagePlus, Instagram, Sparkles, X } from "lucide-react";
+import { Button, Input } from "@khamudom/lumen-ui-react";
+import { useImageIntake } from "@/hooks/use-image-intake";
+import { prepareCapturedPhoto } from "@/lib/recipe-photo";
+import { MAX_INSTAGRAM_SCREENSHOTS } from "@/lib/instagram-screenshots";
+import { normalizeInstagramUrl } from "@/lib/instagram-url";
 import type { AIRecipeAnalysisResult } from "@/types/recipe";
 import styles from "../recipe-importer/importer.module.css";
 import { useTranslations } from "next-intl";
@@ -17,12 +21,35 @@ interface InstagramRecipeImporterProps {
 export function InstagramRecipeImporter({ onImportComplete, onCancel }: InstagramRecipeImporterProps) {
   const t = useTranslations("InstagramImporter");
   const [instagramUrl, setInstagramUrl] = useState("");
-  const [caption, setCaption] = useState("");
+  const [screenshots, setScreenshots] = useState<string[]>([]);
   const [urlError, setUrlError] = useState("");
   const [error, setError] = useState("");
   const [importing, setImporting] = useState(false);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const requestRef = useRef<AbortController | null>(null);
+  const addScreenshots = async (files: File[]) => {
+    if (screenshots.length + files.length > MAX_INSTAGRAM_SCREENSHOTS) {
+      setError(t("tooManyScreenshots", { max: MAX_INSTAGRAM_SCREENSHOTS }));
+      return;
+    }
+    const prepared = await Promise.all(files.map(prepareCapturedPhoto));
+    setScreenshots((current) => [...current, ...prepared]);
+  };
+  const intake = useImageIntake({
+    multiple: true,
+    disabled: importing,
+    onFiles: addScreenshots,
+    onError: setError,
+    messages: {
+      invalidImage: t("errors.invalidImage"),
+      singlePhoto: t("errors.singlePhoto"),
+      imageTooLarge: t("errors.imageTooLarge"),
+      addError: t("errors.addError"),
+      clipboardUnavailable: t("errors.clipboardUnavailable"),
+      clipboardEmpty: t("errors.clipboardEmpty"),
+    },
+  });
+  const isBusy = importing || intake.isBusy;
 
   useEffect(() => {
     headingRef.current?.focus();
@@ -38,9 +65,9 @@ export function InstagramRecipeImporter({ onImportComplete, onCancel }: Instagra
       document.getElementById("instagram-import-url")?.focus();
       return;
     }
-    if (!caption.trim()) {
-      setError(t("captionError"));
-      document.getElementById("instagram-import-caption")?.focus();
+    if (!screenshots.length) {
+      setError(t("screenshotError"));
+      document.getElementById("instagram-screenshots")?.focus();
       return;
     }
 
@@ -52,12 +79,12 @@ export function InstagramRecipeImporter({ onImportComplete, onCancel }: Instagra
       const response = await fetch("/api/import-instagram", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ instagramUrl: url, caption: caption.trim() }),
+        body: JSON.stringify({ instagramUrl: url, screenshots }),
         signal: controller.signal,
       });
       const data = await response.json().catch(() => null);
       if (!response.ok || !data?.recipe) {
-        throw new Error(t("importError"));
+        throw new Error(response.status === 422 ? t("noRecipeError") : t("importError"));
       }
       if (!controller.signal.aborted) onImportComplete(data.recipe);
     } catch (err) {
@@ -90,26 +117,82 @@ export function InstagramRecipeImporter({ onImportComplete, onCancel }: Instagra
           error={urlError || undefined}
           maxLength={2048}
           required
-          disabled={importing}
+          disabled={isBusy}
           helperText={t("linkHelp")}
         />
-        <Textarea
-          id="instagram-import-caption"
-          label={t("captionLabel")}
-          placeholder={t("captionPlaceholder")}
-          value={caption}
-          onChange={(event) => { setCaption(event.target.value); setError(""); }}
-          rows={12}
-          maxLength={MAX_INSTAGRAM_CAPTION_LENGTH}
-          required
-          disabled={importing}
-          helperText={t("captionHelp")}
-        />
+        <div
+          id="instagram-screenshots"
+          className={`${styles.screenshotPicker} ${intake.isDragOver ? styles.dragOver : ""}`}
+          role="group"
+          aria-label={t("screenshotsLabel")}
+          tabIndex={0}
+          onPaste={intake.onPaste}
+          {...intake.dropZoneProps}
+        >
+          <input
+            ref={intake.fileInputRef}
+            type="file"
+            accept="image/*"
+            multiple
+            disabled={isBusy}
+            onChange={intake.onInputChange}
+            className={styles.hiddenInput}
+          />
+          <div className={styles.screenshotHeading}>
+            <strong>{t("screenshotsLabel")}</strong>
+            <span>{t("screenshotsHelp", { max: MAX_INSTAGRAM_SCREENSHOTS })}</span>
+          </div>
+          {screenshots.length ? (
+            <div className={styles.screenshotGrid}>
+              {screenshots.map((screenshot, index) => (
+                <div className={styles.screenshotPreview} key={`${index}-${screenshot.length}`}>
+                  <Image src={screenshot} alt={t("screenshotAlt", { number: index + 1 })} fill sizes="160px" />
+                  <button
+                    type="button"
+                    aria-label={t("removeScreenshot", { number: index + 1 })}
+                    onClick={() => {
+                      setScreenshots((current) => current.filter((_, itemIndex) => itemIndex !== index));
+                      setError("");
+                    }}
+                    disabled={isBusy}
+                  >
+                    <X aria-hidden="true" />
+                  </button>
+                  <span>{index + 1}</span>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className={styles.screenshotEmpty}>
+              <ImagePlus aria-hidden="true" />
+              <span>{t("dropScreenshots")}</span>
+            </div>
+          )}
+          <div className={styles.screenshotActions}>
+            <Button
+              type="button"
+              onClick={intake.chooseFiles}
+              disabled={isBusy || screenshots.length >= MAX_INSTAGRAM_SCREENSHOTS}
+              icon={<ImagePlus aria-hidden="true" />}
+            >
+              {screenshots.length ? t("addMore") : t("chooseScreenshots")}
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={intake.pastePhoto}
+              disabled={isBusy || screenshots.length >= MAX_INSTAGRAM_SCREENSHOTS}
+              icon={<ClipboardPaste aria-hidden="true" />}
+            >
+              {t("pasteScreenshot")}
+            </Button>
+          </div>
+        </div>
         <p className={styles.info}>{t("privacyInfo")}</p>
         {error && <p className={styles.error} role="alert">{error}</p>}
         <div className={styles.actions}>
-          <Button type="button" variant="outline" onClick={onCancel}>{t("cancel")}</Button>
-          <Button type="submit" disabled={importing} loading={importing} icon={!importing ? <Sparkles aria-hidden="true" /> : undefined}>
+          <Button type="button" variant="outline" onClick={onCancel} disabled={isBusy}>{t("cancel")}</Button>
+          <Button type="submit" disabled={isBusy} loading={importing} icon={!importing ? <Sparkles aria-hidden="true" /> : undefined}>
             {importing ? t("importing") : t("importRecipe")}
           </Button>
         </div>
