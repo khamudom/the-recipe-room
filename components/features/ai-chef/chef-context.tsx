@@ -32,12 +32,23 @@ export function ChefProvider({ children }: { children: ReactNode }) {
   const signInTrigger = useRef<HTMLButtonElement | null>(null);
   const signInToast = useRef<HTMLDivElement | null>(null);
   const signInVisible = showSignIn && !loading && !userId;
+  const [signInMounted, setSignInMounted] = useState(signInVisible);
+  const [isSignInClosing, setIsSignInClosing] = useState(false);
   const open = userId !== null && openFor === userId;
 
   useEffect(() => {
     if (openFor && openFor !== userId) setOpenFor(null);
     if (userId) setShowSignIn(false);
   }, [openFor, userId]);
+
+  useEffect(() => {
+    if (signInVisible) {
+      setSignInMounted(true);
+      setIsSignInClosing(false);
+    } else if (signInMounted) {
+      setIsSignInClosing(true);
+    }
+  }, [signInMounted, signInVisible]);
 
   const setOpen = useCallback(
     (nextOpen: boolean, trigger?: HTMLButtonElement) => {
@@ -49,7 +60,11 @@ export function ChefProvider({ children }: { children: ReactNode }) {
       if (!userId) {
         const sameTrigger = !!trigger && signInTrigger.current === trigger;
         signInTrigger.current = trigger ?? null;
-        setShowSignIn((visible) => !(visible && sameTrigger));
+        setShowSignIn((visible) => {
+          const nextVisible = !(visible && sameTrigger);
+          setIsSignInClosing(!nextVisible);
+          return nextVisible;
+        });
         return;
       }
       setShowSignIn(false);
@@ -58,12 +73,28 @@ export function ChefProvider({ children }: { children: ReactNode }) {
     [loading, userId],
   );
 
-  const dismissSignIn = useCallback(() => {
+  const closeSignIn = useCallback(() => {
+    setIsSignInClosing(true);
     setShowSignIn(false);
+  }, []);
+
+  const dismissSignIn = useCallback(() => {
+    closeSignIn();
     if (signInTrigger.current?.isConnected) {
       signInTrigger.current.focus({ preventScroll: true });
     }
-  }, []);
+  }, [closeSignIn]);
+
+  const handleSignInCloseAnimationEnd = useCallback(() => {
+    if (isSignInClosing) setSignInMounted(false);
+  }, [isSignInClosing]);
+
+  useEffect(() => {
+    if (!isSignInClosing) return;
+
+    const timeout = window.setTimeout(handleSignInCloseAnimationEnd, 450);
+    return () => window.clearTimeout(timeout);
+  }, [handleSignInCloseAnimationEnd, isSignInClosing]);
 
   useEffect(() => {
     if (!signInVisible) return;
@@ -79,7 +110,7 @@ export function ChefProvider({ children }: { children: ReactNode }) {
       }
 
       // Let the clicked element keep its normal action and focus.
-      setShowSignIn(false);
+      closeSignIn();
     }
 
     function handleEscape(event: KeyboardEvent) {
@@ -90,7 +121,7 @@ export function ChefProvider({ children }: { children: ReactNode }) {
         event.preventDefault();
         dismissSignIn();
       } else {
-        setShowSignIn(false);
+        closeSignIn();
       }
     }
 
@@ -100,35 +131,45 @@ export function ChefProvider({ children }: { children: ReactNode }) {
       document.removeEventListener("click", handleOutsideClick, true);
       document.removeEventListener("keydown", handleEscape);
     };
-  }, [signInVisible, dismissSignIn]);
+  }, [signInVisible, closeSignIn, dismissSignIn]);
 
   return (
     <ChefContext.Provider value={{ open, setOpen }}>
       {children}
       <div role="status" aria-atomic="true">
-        {signInVisible && (
-          <Toast
-            ref={signInToast}
-            role="group"
-            className={styles.signInToast}
-            title={t("signInRequired")}
-            description={t("signInDescription")}
-            action={
-              <div className={styles.actions}>
-                <Link href="/auth/signin" onClick={() => setShowSignIn(false)}>
-                  {t("signIn")}
-                </Link>
-                <button
-                  type="button"
-                  className={styles.guestButton}
-                  onClick={dismissSignIn}
-                >
-                  {t("continueAsGuest")}
-                </button>
-              </div>
-            }
-            onClose={dismissSignIn}
-          />
+        {signInMounted && (
+          <div
+            onAnimationEnd={(event) => {
+              if (event.target === signInToast.current && isSignInClosing) {
+                handleSignInCloseAnimationEnd();
+              }
+            }}
+          >
+            <Toast
+              ref={signInToast}
+              role="group"
+              className={`${styles.signInToast} ${
+                isSignInClosing ? styles.closing : styles.opening
+              }`}
+              title={t("signInRequired")}
+              description={t("signInDescription")}
+              action={
+                <div className={styles.actions}>
+                  <Link href="/auth/signin" onClick={closeSignIn}>
+                    {t("signIn")}
+                  </Link>
+                  <button
+                    type="button"
+                    className={styles.guestButton}
+                    onClick={dismissSignIn}
+                  >
+                    {t("continueAsGuest")}
+                  </button>
+                </div>
+              }
+              onClose={dismissSignIn}
+            />
+          </div>
         )}
       </div>
     </ChefContext.Provider>
