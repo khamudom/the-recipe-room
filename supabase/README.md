@@ -66,6 +66,8 @@ These are the canonical incremental SQL scripts in `migrations/`; source presenc
 | [20261222180500_hidden_recipe_insert_policy.sql](migrations/20261222180500_hidden_recipe_insert_policy.sql) | Lets members hide a public recipe without recursive RLS between `hidden_recipes` and `recipes` |
 | [20261227063000_drop_recipe_views.sql](migrations/20261227063000_drop_recipe_views.sql) | Removes recipe visit tracking and its stored account history |
 
+The `recipe_views` creation migration appears earlier because the list preserves the full incremental migration history. After the complete migration chain runs, the database table does not exist and the application does not track recipe openings.
+
 `proposals/` and `../docs/design/*.sql` are historical SQL drafts corresponding to shipped migration files. They are preserved for context, not operational setup instructions. Use the dated versions above instead.
 
 ## Recipe import and spotlight data
