@@ -96,7 +96,7 @@ Source fields and recipe notes are mapped to `instagramUrl`, `sourceUrl` and `no
 - The legacy `my_recipe_page` remains owner-scoped for compatibility; the current library uses `visible_recipe_page` with the same caller-derived identity.
 - `sync_shopping_amounts` updates matching rows for the signed-in owner/recipe with an expected previous value; it preserves purchase status and does not edit recipes. Account shopping changes are distinct from guest local changes.
 - The app uses `NEXT_PUBLIC_ADMIN_USER_ID` to offer admin public/featured controls. The migration enforces matching publishing authorization at the database level. Verify actual policies and grants on the target database before release.
-- Chef chat route verifies an authenticated non-anonymous user; conversation persistence uses separate owner-scoped chat tables and RPC. Instagram caption import independently verifies an authenticated non-anonymous user and never fetches the supplied URL. Website import also verifies a non-anonymous user; it checks website policy and public IPv4 DNS addresses before sending bounded requests. Other AI routes require separate security review.
+- Chef chat route verifies an authenticated non-anonymous user; conversation persistence uses separate owner-scoped chat tables and RPC. Instagram screenshot import independently verifies an authenticated non-anonymous user and never fetches the supplied URL. Website import also verifies a non-anonymous user; it checks website policy and public IPv4 DNS addresses before sending bounded requests. Other AI routes require separate security review.
 
 ## Public catalog administration
 

@@ -51,7 +51,7 @@ The public [Privacy Policy](https://www.thereciperoom.net/privacy), [Terms of Se
 Choose Add Recipe and use one of the three import options:
 
 - **Import a recipe from photos:** Scan one or more pages, using the file picker, camera, drag-and-drop or clipboard paste. Chef Milo extracts the recipe for you to review; the first scan can become the cover photo.
-- **Import from Instagram:** Paste a post or Reel link and its recipe caption. Chef Milo reads the caption, not the post or video itself. The app does not log in to Instagram, fetch posts or download media.
+- **Import from Instagram:** Add a post or Reel link plus up to three screenshots of its expanded recipe caption. Chef Milo reads only the supplied screenshots, not the post or video itself. Screenshots are used for extraction and are not saved as the cover photo. The app does not log in to Instagram, fetch posts or download media.
 - **Import from a website:** Paste a public HTTPS recipe link. Supported pages use structured recipe metadata first, then AI extraction of permitted visible text if needed. If the page cannot be imported or restricts automated access, choose **Paste recipe text instead** with the original URL. No third-party photo is automatically copied.
 - **Cover photo:** Add or replace a single photo in the create/edit editor using files, camera, drag-and-drop or clipboard. Camera capture and the Paste button depend on browser support; the normal file picker and keyboard paste provide alternatives. Each selected image must be 20 MB or smaller.
 
@@ -79,7 +79,7 @@ Chef Milo is a cooking assistant, not a cookbook agent. Ask about ingredients, s
 - Reopening starts a fresh conversation. Saved history is account-scoped in Supabase and can be revisited; old owner-specific browser chats can be imported.
 - Guests receive a nonmodal **Sign in required** notification with dedicated Milo artwork, a Sign in link, Continue browsing as a guest, close button, Escape and outside-click dismissal. The notification stays near the launcher and does not interrupt browsing or grant guest chat access.
 - The server rejects missing or anonymous sessions at `/api/chef` before contacting OpenAI. The UI also clears the active chat when the account changes.
-- Recipe photo analysis, Instagram caption extraction and Chef Milo chat use the centralized model configuration in [lib/openai-model.ts](lib/openai-model.ts): `gpt-6-luna`, with `reasoning_effort: "none"`. Website imports use structured recipe metadata first and the same model configuration for text extraction when needed.
+- Recipe photo analysis, Instagram screenshot extraction and Chef Milo chat use the centralized model configuration in [lib/openai-model.ts](lib/openai-model.ts): `gpt-6-luna`, with `reasoning_effort: "none"`. Website imports use structured recipe metadata first and the same model configuration for text extraction when needed.
 
 AI output should be reviewed before use, especially extracted quantities and cooking instructions.
 
