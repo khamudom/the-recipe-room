@@ -8,9 +8,9 @@ Next.js 15.2.8 App Router, React 18, TypeScript 5. The root layout loads local P
 
 The route group names are not URL segments. The with-navigation layout adds a Chapter header to search; other pages compose their own kitchen/Chapter headers. The root cookbook navigation is shared across both groups except auth, legal and offline. It switches between bottom navigation and desktop side rail at 900px.
 
-Account access uses a controlled Lumen Popover (v0.6.x), not details/summary or a menu widget. Profile, Recipe Journal and Recently Viewed are signed-in destinations; Shopping List and About are accessible to guests as well. The panel offers Sign Out for members or Sign In/Sign Up for guests, and About opens a separate dialog (not a route) explaining recipe imports, personal spotlight, cookbook organization, shopping/cooking, private journal and signed-in Chef Milo access.
+Account access uses a controlled Lumen Popover (v0.6.x), not details/summary or a menu widget. Profile and Recipe Journal are signed-in destinations; Shopping List and About are accessible to guests as well. The panel offers Sign Out for members or Sign In/Sign Up for guests, and About opens a separate dialog (not a route) explaining recipe imports, personal spotlight, cookbook organization, shopping/cooking, private journal and signed-in Chef Milo access.
 
-## 19 page routes
+## 18 page routes
 
 ### With-navigation group
 
@@ -27,9 +27,8 @@ Account access uses a controlled Lumen Popover (v0.6.x), not details/summary or 
 | `/collections/[id]` | Private collection detail: view, organize/remove recipes and edit or delete the collection. Does not duplicate or delete original recipes when removing membership. |
 | `/history` | Signed-in cooking history, individual date/note entries and recipe-scoped view via `?recipe=`. Repeated cooks are distinct entries. |
 | `/journal` | Signed-in searchable private recipe notes and cooking notes; cooking notes are sourced from history, not copied. |
-| `/recently-viewed` | Account recent recipe openings, one latest visit per recipe, limit 30, removal/clear and explicit legacy browser history import when available. |
 | `/shopping-list` | Guest local list or private account list, recipe items and extras, combined compatible quantities, check purchased, remove/clear purchased, optional previous browser list import. |
-| `/profile` | Guest sign-in fallback; member inside-cover profile with identity, own counts, name/bio editing, password and email changes, journal/recently-viewed access. Request Account Deletion links to public email-based instructions; no automated deletion. |
+| `/profile` | Guest sign-in fallback; member inside-cover profile with identity, own counts, name/bio editing, password and email changes, and journal access. Request Account Deletion links to public email-based instructions; no automated deletion. |
 
 ### Without-navigation group
 
@@ -40,7 +39,7 @@ Account access uses a controlled Lumen Popover (v0.6.x), not details/summary or 
 | `/auth/callback` | Cookie-aware server PKCE code exchange. Fixed same-origin redirects to home on success or sign-in on cancellation/failure; never cached. |
 | `/auth/reset-password` | New/confirmation password fields, show/hide, validation, Supabase password update, return to sign-in. |
 | `/category/[category]` | Category slug lookup, back to home categories, visible results, invalid/empty/loading/error states and contextual Add or Sign In. |
-| `/recipe/[slug]` | Slug detail, facts, serving/batch scaling, ingredient checklist, section tabs, favorites/share, original Instagram/website links, recipe notes for all authorized viewers, private journal notes for members, ratings and reviews, Add to Shopping List, cooking mode and Mark as Cooked. Public read and account-private ownership badge; owner-only edit/private delete and per-account removal of public recipes with confirmation. Signed-in visits update Recently Viewed. |
+| `/recipe/[slug]` | Slug detail, facts, serving/batch scaling, ingredient checklist, section tabs, favorites/share, original Instagram/website links, recipe notes for all authorized viewers, private journal notes for members, ratings and reviews, Add to Shopping List, cooking mode and Mark as Cooked. Public read and account-private ownership badge; owner-only edit/private delete and per-account removal of public recipes with confirmation. |
 | `/recipe/[slug]/edit` | Protected prefilled RecipeForm, update by ID, editable cover, recipe notes and existing source links; save/cancel return to detail. Import actions are creation-only; retains slug/back behavior and grouped/legacy models. |
 | `/privacy`, `/terms`, `/data-deletion` | Standalone public legal pages with no sign-in requirement; linked from the auth layout and About panel, with deletion instructions linked from profile. |
 | `/offline` | Standalone connection notice and retry; reconnect to load current recipes and save changes. |
@@ -60,7 +59,7 @@ Account access uses a controlled Lumen Popover (v0.6.x), not details/summary or 
 - **Cookbook spotlight:** The account-scoped preference in `cookbook_spotlights` overrides automatic home selection. The Lumen Popover/Menu offers Choose a recipe (searchable, paginated dialog using the owner-filtered visible library RPC), Surprise me (random different owned recipe), and Reset to automatic. A deleted selected recipe cascades to automatic selection; absent a personal recipe the public featured or invitation cover remains available. See [database guide](../../supabase/README.md).
 - **Scaling:** `lib/recipe-scaling.ts` recognizes serving counts/ranges and ingredient quantities; ambiguous quantities and cooking time/temperature remain unchanged. RecipeMethod uses local progress, renders scaled ingredients and directions, syncs matching shopping records only on explicit serving change, and leaves the stored recipe intact.
 - **Cooking mode:** Escape/close pauses; step, checkboxes and chosen yield are sessionStorage-backed by account, recipe and version. Finishing resets progress. Signed-in cooks can separately save a date/note in history; guests can cook without saving.
-- **Personal data:** Favorites, collections, history, notes, reviews, viewed records and shopping items have separate query hooks and Supabase tables/RLS. Recently Viewed and shopping list reads refresh on focus and periodically while visible. Earlier browser-only entries can be imported where offered; guest shopping remains separate. Public ratings aggregate shared reviews only, with star-only votes contributing to the average but not the written-review count.
+- **Personal data:** Favorites, collections, history, notes, reviews and shopping items have separate query hooks and Supabase tables/RLS. Shopping list reads refresh on focus and periodically while visible. Earlier browser-only shopping entries can be imported where offered; guest shopping remains separate. Public ratings aggregate shared reviews only, with star-only votes contributing to the average but not the written-review count.
 - **Sharing:** Public recipes use a canonical live link; owners can share text copies of private recipes without modifying visibility. Text copies include recipe-level notes and original source links, but no private journal notes. The share preview supports copy/download and native share where available.
 - **Chef:** ChefProvider gates chat for non-anonymous signed-in users and ties the open state to the account identity. Guests get a nonmodal sign-in toast with a dedicated illustration, sign-in link, continue browsing, close, outside-click and Escape. Chat is lazy loaded, starts fresh on each opening, supports maximize/restore, Markdown, streamed replies, history selection/deletion and persistence retry. Preserve `chef-gusto:v1:` legacy local keys, `chat_sessions`, `chat_messages`, owner policies and `append_chef_messages`. Pending replies belong to their original chat. Chat sends conversation text, not cookbook records or tools.
 

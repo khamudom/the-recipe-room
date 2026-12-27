@@ -23,7 +23,6 @@
     "admin": "Admin",
     "profile": "Profile",
     "recipeJournal": "Recipe Journal",
-    "recentlyViewed": "Recently Viewed",
     "shoppingList": "Shopping List",
     "about": "About",
     "signOut": "Sign Out",
@@ -173,9 +172,7 @@
     "emptyTitle": "Every dish has a story",
     "viewRecipe": "View Recipe",
     "addRecipe": "Add a Recipe",
-    "myRecipe": "My Recipe",
-    "removeRecent": "Remove {title} from Recently Viewed",
-    "remove": "Remove"
+    "myRecipe": "My Recipe"
   },
   "Auth": {
     "createAccount": "Create Account",
@@ -269,7 +266,7 @@
     "collectionHeading": "Build your collection",
     "collectionBody": "Sign in to write your own recipes or import them from photos, a recipe website or an Instagram link and caption. Keep source links, cooking tips and supplied nutrition facts in your cookbook. Recipes you add are private to your account. Add a cover photo from your camera, device or clipboard.",
     "personalizeHeading": "Make it your own",
-    "personalizeBody": "Choose one of your recipes for your home page spotlight, or let Surprise me pick another from your cookbook. Save favorites, organize collections, share recipes and return to recently viewed dishes. You can also remove public recipes from your own cookbook without removing them for other cooks, and restore them whenever you like.",
+    "personalizeBody": "Choose one of your recipes for your home page spotlight, or let Surprise me pick another from your cookbook. Save favorites, organize collections and share recipes. You can also remove public recipes from your own cookbook without removing them for other cooks, and restore them whenever you like.",
     "rememberHeading": "Cook and remember",
     "rememberBody": "Browse public recipes, adjust servings, add ingredients to your shopping list and follow each step in cooking mode, even as a guest. Sign in to keep a cooking history, rate recipes and record private notes in your Recipe Journal about what worked, what you’d change, or who came back for seconds.",
     "chefHeading": "Meet Chef Milo",
@@ -556,25 +553,6 @@
     "delete": "Delete",
     "moreNotes": "More notes"
   },
-  "RecentlyViewed": {
-    "title": "Recently Viewed",
-    "openingCookbook": "Opening your cookbook…",
-    "signIn": "Sign in to view your recent recipes",
-    "continue": "Continue where you left off",
-    "viewAll": "View All",
-    "lastRecipes": "Your last {count} recipes across devices",
-    "clearHistory": "Clear history",
-    "importHistory": "Import previous browser history",
-    "updating": "Updating history…",
-    "updateError": "Couldn’t update your viewing history. Please try again.",
-    "openingRecipes": "Opening your recipes…",
-    "retry": "Retry loading recently viewed recipes",
-    "empty": "Recipes you open will appear here.",
-    "browseRecipes": "Browse recipes",
-    "clearQuestion": "Clear viewing history?",
-    "clearDescription": "Remove all recently viewed recipes from your account on all devices? Your cookbook, favorites and cooking history will stay unchanged.",
-    "cancel": "Cancel"
-  },
   "ShoppingList": {
     "title": "Shopping List",
     "openingList": "Opening your list…",
@@ -633,7 +611,6 @@
   },
   "RecipeDetail": {
     "publicRecipe": "Public Recipe",
-    "recentlyViewedError": "Couldn’t sync this visit to Recently Viewed.",
     "myPrivateRecipe": "My Recipe · Private",
     "editRecipe": "Edit recipe",
     "edit": "Edit",

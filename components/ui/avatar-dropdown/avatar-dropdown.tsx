@@ -15,7 +15,6 @@ import {
 } from "@khamudom/lumen-ui-react";
 import {
   BookOpen,
-  Clock,
   Info,
   LogIn,
   LogOut,
@@ -134,9 +133,6 @@ export function AvatarDropdown() {
               </Link>
               <Link href="/journal" className={styles.popoverItem} onClick={closeForNavigation}>
                 <BookOpen size={19} aria-hidden /> {t("recipeJournal")}
-              </Link>
-              <Link href="/recently-viewed" className={styles.popoverItem} onClick={closeForNavigation}>
-                <Clock size={19} aria-hidden /> {t("recentlyViewed")}
               </Link>
             </>
           )}

@@ -189,34 +189,6 @@
   }
 }
 
-.history {
-  display: grid;
-  gap: var(--book-gap);
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 11.5rem), 1fr));
-}
-.history .card {
-  display: flex;
-  flex-direction: column;
-}
-.remove {
-  margin-top: auto;
-  min-height: 44px;
-  border: 0;
-  border-top: 1px solid #c693524d;
-  color: var(--wine);
-  background: transparent;
-  font: 600 1rem var(--book-text);
-  cursor: pointer;
-}
-.remove:hover {
-  text-decoration: underline;
-}
-@media (max-width: 500px) {
-  .history {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
 .shelf[data-view="grid"] {
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 12rem), 1fr));
 }

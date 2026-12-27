@@ -16,7 +16,7 @@ The Recipe Room is a responsive recipe management and cooking app built with Nex
 | Create, edit and delete your own recipes; import from photos, Instagram or websites      | Sign in first            | Yes                                           |
 | Remove/restore public recipes in your own cookbook                                       | Sign in first            | Yes (account only)                           |
 | Customize your cookbook spotlight                                                       | Sign in first            | Yes (your own recipes)                        |
-| My Recipes, favorites, collections, cooking history, private journal and recently viewed | Sign in first            | Yes                                           |
+| My Recipes, favorites, collections, cooking history and private journal                  | Sign in first            | Yes                                           |
 | Ratings and reviews                                                                      | Read shared reviews      | Rate, review, edit and delete your own review |
 | Chat with Chef Milo and revisit saved chats                                              | Sign in first            | Yes                                           |
 
@@ -44,7 +44,6 @@ The public [Privacy Policy](https://www.thereciperoom.net/privacy), [Terms of Se
 - **Add Recipe** lets you build a recipe by hand or start with an import. Recipes support a cover photo, description, category, free-text yield and times, named ingredient and instruction groups, and optional recipe notes. Legacy flat recipes still render. See the import options below.
 - **Favorites and Collections** let you organize visible recipes without duplicating them. Collections are private and user named.
 - **My Recipe Journal** combines private recipe notes and cooking notes. Mark as Cooked records a date and optional private note; Cooking History lists each cook, including repeated cooks of the same recipe. The home Recently Cooked count measures distinct recipes.
-- **Recently Viewed** tracks the latest opening of each recipe for an account, up to 30 entries. Reopening moves it to the front. Remove one entry or clear the list across devices; this does not delete recipes or other personal records.
 - **Ratings & Reviews** allows one rating of 1–5 stars and optional text (up to 2,000 characters) per account and recipe. On public recipes, choose whether to share. Reviews on personal recipes are private. Only shared ratings contribute to the public average.
 
 ### Import recipes and add photos
