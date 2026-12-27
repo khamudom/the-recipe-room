@@ -2,7 +2,10 @@
   position: fixed;
   bottom: calc(5.75rem + env(safe-area-inset-bottom));
   left: 50%;
-  transform: translateX(-50%);
+  --sign-in-translate-x: -50%;
+  transform: translateX(var(--sign-in-translate-x));
+  transform-origin: center bottom;
+  will-change: transform, opacity;
   width: min(27rem, calc(100% - 2rem));
   max-height: calc(100dvh - 6.75rem - env(safe-area-inset-bottom) - env(safe-area-inset-top));
   overflow-y: auto;
@@ -23,6 +26,37 @@
     0 0 0 3px var(--cream),
     0 12px 28px #5c29063b;
   font-family: var(--book-text);
+}
+
+.opening {
+  animation: dockOpen 400ms cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+.closing {
+  pointer-events: none;
+  animation: dockClose 400ms cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+@keyframes dockOpen {
+  from {
+    opacity: 0;
+    transform: translate(var(--sign-in-translate-x), 4.5rem) scale(0.14, 0.06);
+  }
+  to {
+    opacity: 1;
+    transform: translate(var(--sign-in-translate-x), 0) scale(1);
+  }
+}
+
+@keyframes dockClose {
+  from {
+    opacity: 1;
+    transform: translate(var(--sign-in-translate-x), 0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translate(var(--sign-in-translate-x), 4.5rem) scale(0.14, 0.06);
+  }
 }
 
 .signInToast::before {
@@ -134,6 +168,7 @@
 
 @media (min-width: 900px) {
   .signInToast:global(.lumen-toast) {
+    --sign-in-translate-x: 0%;
     bottom: calc(1.5rem + env(safe-area-inset-bottom));
     right: var(--book-nav-clearance);
     left: auto;
@@ -160,5 +195,12 @@
 
   .signInToast::before {
     display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .opening,
+  .closing {
+    animation-duration: 0.01ms;
   }
 }
