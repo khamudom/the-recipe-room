@@ -425,6 +425,50 @@ button.stopButton:hover:not(:disabled) {
   height: min(42rem, 78dvh);
   box-shadow: 0 14px 50px #38180944;
   overflow: hidden;
+  transform-origin: right bottom;
+  will-change: transform, opacity;
+}
+
+.opening {
+  animation: dockOpen 480ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.closing {
+  pointer-events: none;
+  animation: dockClose 340ms cubic-bezier(0.7, 0, 0.84, 0) both;
+}
+
+@keyframes dockOpen {
+  0% {
+    opacity: 0;
+    transform: translate(2rem, 4.5rem) scale(0.14, 0.06);
+  }
+  62% {
+    opacity: 1;
+    transform: translate(0, -0.35rem) scale(1.025, 0.96);
+  }
+  82% {
+    transform: translate(0, 0.1rem) scale(0.99, 1.015);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(0) scale(1);
+  }
+}
+
+@keyframes dockClose {
+  0% {
+    opacity: 1;
+    transform: translate(0) scale(1);
+  }
+  32% {
+    opacity: 1;
+    transform: translate(0, 0.2rem) scale(1.02, 0.92);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(2rem, 4.5rem) scale(0.14, 0.06);
+  }
 }
 .header {
   background: var(--binding);
@@ -466,6 +510,11 @@ button.stopButton:hover:not(:disabled) {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .opening,
+  .closing {
+    animation-duration: 0.01ms;
+  }
+
   .soundWave span {
     animation: none;
   }

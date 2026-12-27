@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useRef } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useAuth } from "@/lib/auth-context";
 import { usePathname } from "next/navigation";
 import { useChef } from "./chef-context";
@@ -25,6 +25,31 @@ export function AIChefWidget() {
 
   const handleCloseChat = useCallback(() => setOpen(false), [setOpen]);
   const canShowChat = !isLegalPage(path) && isChatOpen && !loading && !!user && !user.is_anonymous;
+  const canAnimateChat = !isLegalPage(path) && !loading && !!user && !user.is_anonymous;
+  const [chatMounted, setChatMounted] = useState(canShowChat);
+  const [isClosing, setIsClosing] = useState(false);
+
+  useEffect(() => {
+    if (canShowChat) {
+      setChatMounted(true);
+      setIsClosing(false);
+    } else if (chatMounted && canAnimateChat) {
+      setIsClosing(true);
+    } else {
+      setChatMounted(false);
+    }
+  }, [canAnimateChat, canShowChat, chatMounted]);
+
+  const handleCloseAnimationEnd = useCallback(() => {
+    if (isClosing) setChatMounted(false);
+  }, [isClosing]);
+
+  useEffect(() => {
+    if (!isClosing) return;
+
+    const timeout = window.setTimeout(handleCloseAnimationEnd, 400);
+    return () => window.clearTimeout(timeout);
+  }, [handleCloseAnimationEnd, isClosing]);
 
   return (
     <>
@@ -35,7 +60,7 @@ export function AIChefWidget() {
           disabled={loading}
         />
       )}
-      {canShowChat && (
+      {chatMounted && (
         <div
           className="ai-chef-overlay"
           onClick={handleCloseChat}
@@ -53,12 +78,14 @@ export function AIChefWidget() {
         />
       )}
       {/* Each opening gets fresh state while pending replies save to their original chat. */}
-      {canShowChat && (
+      {chatMounted && user && !user.is_anonymous && (
         <AIChefChatWindow
           key={user.id}
           owner={user.id}
           onClose={handleCloseChat}
           buttonRef={buttonRef}
+          isClosing={isClosing}
+          onCloseAnimationEnd={handleCloseAnimationEnd}
         />
       )}
     </>

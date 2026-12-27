@@ -43,6 +43,8 @@ interface Props {
   owner: string;
   onClose: () => void;
   buttonRef: RefObject<HTMLButtonElement | null>;
+  isClosing: boolean;
+  onCloseAnimationEnd: () => void;
 }
 
 interface SpeechRecognitionEvent extends Event {
@@ -74,7 +76,13 @@ type SpeechRecognitionWindow = Window & {
   webkitSpeechRecognition?: SpeechRecognitionConstructor;
 };
 
-export function AIChefChatWindow({ owner, onClose, buttonRef }: Props) {
+export function AIChefChatWindow({
+  owner,
+  onClose,
+  buttonRef,
+  isClosing,
+  onCloseAnimationEnd,
+}: Props) {
   const t = useTranslations("AIChef");
   const format = useFormatter();
   const [chats, setChats] = useState<Summary[]>([]);
@@ -381,10 +389,17 @@ export function AIChefChatWindow({ owner, onClose, buttonRef }: Props) {
 
   return (
     <div
-      className={`${styles.chatWindow} ${isMaximized ? styles.maximized : ""}`}
+      className={`${styles.chatWindow} ${isMaximized ? styles.maximized : ""} ${
+        isClosing ? styles.closing : styles.opening
+      }`}
       role="dialog"
       aria-modal="true"
       aria-label={t("dialogLabel")}
+      onAnimationEnd={(event) => {
+        if (event.target === event.currentTarget && isClosing) {
+          onCloseAnimationEnd();
+        }
+      }}
       onKeyDown={(event) => {
         if (event.key === "Escape") onClose();
         if (event.key !== "Tab") return;
