@@ -23,11 +23,14 @@ export function AIChefWidget() {
   const showButton = path === "/offline";
   const buttonRef = useRef<HTMLButtonElement>(null);
 
-  const handleCloseChat = useCallback(() => setOpen(false), [setOpen]);
   const canShowChat = !isLegalPage(path) && isChatOpen && !loading && !!user && !user.is_anonymous;
   const canAnimateChat = !isLegalPage(path) && !loading && !!user && !user.is_anonymous;
   const [chatMounted, setChatMounted] = useState(canShowChat);
   const [isClosing, setIsClosing] = useState(false);
+  const handleCloseChat = useCallback(() => {
+    setIsClosing(true);
+    setOpen(false);
+  }, [setOpen]);
 
   useEffect(() => {
     if (canShowChat) {
@@ -47,7 +50,7 @@ export function AIChefWidget() {
   useEffect(() => {
     if (!isClosing) return;
 
-    const timeout = window.setTimeout(handleCloseAnimationEnd, 400);
+    const timeout = window.setTimeout(handleCloseAnimationEnd, 450);
     return () => window.clearTimeout(timeout);
   }, [handleCloseAnimationEnd, isClosing]);
 
