@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { useEffect, useState, type MouseEvent } from "react";
 import {
   ChevronLeft,
   CirclePlus,
@@ -11,7 +12,7 @@ import {
   User,
   ChefHat,
 } from "lucide-react";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { AvatarDropdown } from "@/components/ui/avatar-dropdown/avatar-dropdown";
 import { useAuth } from "@/lib/auth-context";
@@ -30,6 +31,8 @@ type ChapterVariant =
   | "history"
   | "collections"
   | "profile";
+
+type BookNavigationItem = "home" | "library" | "add" | "profile";
 
 export function Chapter({
   onBack,
@@ -95,17 +98,73 @@ export function BookNavigation() {
   const { user, loading } = useAuth();
   const { setOpen } = useChef();
   const path = usePathname();
+  const router = useRouter();
+  const [pending, setPending] = useState<{
+    from: string;
+    item: BookNavigationItem;
+  } | null>(null);
+  const userId = user?.id;
+  const currentItem: BookNavigationItem | null =
+    path === "/"
+      ? "home"
+      : path === "/my-recipes" || path === "/search"
+        ? "library"
+        : path === "/add"
+          ? "add"
+          : path === "/profile"
+            ? "profile"
+            : null;
+  const activeItem = pending?.from === path ? pending.item : currentItem;
+
+  useEffect(() => {
+    setPending(null);
+  }, [path]);
+
+  useEffect(() => {
+    router.prefetch("/");
+    if (loading) return;
+
+    if (userId) {
+      router.prefetch("/my-recipes");
+      router.prefetch("/add");
+      router.prefetch("/profile");
+    } else {
+      router.prefetch("/search");
+      router.prefetch("/auth/signin");
+    }
+  }, [loading, router, userId]);
+
+  const select =
+    (nextPath: string, item: BookNavigationItem) =>
+    (event: MouseEvent<HTMLAnchorElement>) => {
+      if (
+        nextPath !== path &&
+        event.button === 0 &&
+        !event.metaKey &&
+        !event.altKey &&
+        !event.ctrlKey &&
+        !event.shiftKey
+      ) {
+        setPending({ from: path, item });
+      }
+    };
+
   if (isStandalonePage(path)) return null;
   return (
     <nav className={styles.nav} aria-label={t("cookbook")}>
-      <Link href="/" aria-current={path === "/" ? "page" : undefined}>
+      <Link
+        href="/"
+        aria-current={activeItem === "home" ? "page" : undefined}
+        onClick={select("/", "home")}
+      >
         <House />
         {t("home")}
       </Link>
       {user ? (
         <Link
           href="/my-recipes"
-          aria-current={path === "/my-recipes" ? "page" : undefined}
+          aria-current={activeItem === "library" ? "page" : undefined}
+          onClick={select("/my-recipes", "library")}
         >
           <BookOpenText aria-hidden />
           {t("myRecipes")}
@@ -113,7 +172,8 @@ export function BookNavigation() {
       ) : (
         <Link
           href="/search"
-          aria-current={path === "/search" ? "page" : undefined}
+          aria-current={activeItem === "library" ? "page" : undefined}
+          onClick={select("/search", "library")}
         >
           <Search aria-hidden />
           {t("search")}
@@ -127,7 +187,8 @@ export function BookNavigation() {
       ) : (
         <Link
           href={user ? "/add" : "/auth/signin"}
-          aria-current={path === "/add" ? "page" : undefined}
+          aria-current={activeItem === "add" ? "page" : undefined}
+          onClick={select(user ? "/add" : "/auth/signin", "add")}
         >
           <CirclePlus />
           {t("addRecipe")}
@@ -145,7 +206,8 @@ export function BookNavigation() {
       ) : (
         <Link
           href={user ? "/profile" : "/auth/signin"}
-          aria-current={path === "/profile" ? "page" : undefined}
+          aria-current={activeItem === "profile" ? "page" : undefined}
+          onClick={select(user ? "/profile" : "/auth/signin", "profile")}
         >
           <User />
           {user ? t("profile") : t("signIn")}
