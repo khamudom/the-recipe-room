@@ -521,7 +521,7 @@ button.stopButton:hover:not(:disabled) {
   .inputArea {
     position: relative;
     z-index: 1;
-    background: var(--raised-paper);
+    background: var(--page-texture);
     translate: 0 calc(-1 * var(--keyboard-inset, 0px));
   }
   .inputArea::before {
@@ -529,7 +529,7 @@ button.stopButton:hover:not(:disabled) {
     position: absolute;
     z-index: -1;
     inset: 0 0 calc(-1 * var(--keyboard-inset, 0px));
-    background: var(--raised-paper);
+    background: var(--page-texture);
   }
   .introduction {
     padding: 0.25rem;
