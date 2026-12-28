@@ -115,6 +115,7 @@ export function AIChefChatWindow({
   const initialDictationInputRef = useRef("");
   const recordingStartedAtRef = useRef(0);
   const focusedViewportHeightRef = useRef<number | null>(null);
+  const focusedPanelBottomInsetRef = useRef(0);
   const keyboardOpenRef = useRef(false);
   const mountedRef = useRef(true);
 
@@ -162,10 +163,14 @@ export function AIChefChatWindow({
 
       const keyboardInset = Math.max(0, focusedHeight - viewport.height);
       if (keyboardInset > 100) {
+        const composerOffset = Math.max(
+          0,
+          keyboardInset - focusedPanelBottomInsetRef.current,
+        );
         keyboardOpenRef.current = true;
         chatWindowRef.current?.style.setProperty(
           "--keyboard-inset",
-          `${keyboardInset}px`,
+          `${composerOffset}px`,
         );
         chatWindowRef.current?.style.setProperty(
           "--keyboard-viewport-offset",
@@ -189,13 +194,23 @@ export function AIChefChatWindow({
 
   const handleComposerFocus = () => {
     setComposerFocused(true);
-    focusedViewportHeightRef.current = window.visualViewport?.height ?? null;
+    const viewport = window.visualViewport;
+    focusedViewportHeightRef.current = viewport?.height ?? null;
+    focusedPanelBottomInsetRef.current =
+      viewport && chatWindowRef.current
+        ? Math.max(
+            0,
+            viewport.height -
+              chatWindowRef.current.getBoundingClientRect().bottom,
+          )
+        : 0;
     keyboardOpenRef.current = false;
   };
 
   const handleComposerBlur = () => {
     setComposerFocused(false);
     focusedViewportHeightRef.current = null;
+    focusedPanelBottomInsetRef.current = 0;
     keyboardOpenRef.current = false;
     clearKeyboardLayout();
   };
