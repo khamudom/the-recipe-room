@@ -31,11 +31,14 @@ export function useOverlayScrollLock() {
         return;
       }
 
+      const previousScrollBehavior = html.style.scrollBehavior;
+      html.style.scrollBehavior = "auto";
       html.classList.remove("overlay-open");
       body.style.top = "";
       body.style.paddingRight = "";
       locked = false;
       window.scrollTo(0, scrollY);
+      html.style.scrollBehavior = previousScrollBehavior;
     };
 
     const sync = () => {

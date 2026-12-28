@@ -1,5 +1,10 @@
 import Image from "next/image";
-import React, { useState, useRef, useEffect, RefObject } from "react";
+import React, {
+  useCallback,
+  useState,
+  useRef,
+  useEffect,
+} from "react";
 import { useFormatter, useTranslations } from "next-intl";
 import {
   X,
@@ -42,7 +47,6 @@ function dateGroup(timestamp: number) {
 interface Props {
   owner: string;
   onClose: () => void;
-  buttonRef: RefObject<HTMLButtonElement | null>;
   isClosing: boolean;
   onCloseAnimationEnd: () => void;
 }
@@ -79,7 +83,6 @@ type SpeechRecognitionWindow = Window & {
 export function AIChefChatWindow({
   owner,
   onClose,
-  buttonRef,
   isClosing,
   onCloseAnimationEnd,
 }: Props) {
@@ -108,7 +111,15 @@ export function AIChefChatWindow({
   const recognitionRef = useRef<SpeechRecognition | null>(null);
   const initialDictationInputRef = useRef("");
   const recordingStartedAtRef = useRef(0);
+  const focusedViewportHeightRef = useRef<number | null>(null);
+  const focusedPanelBottomInsetRef = useRef(0);
+  const keyboardOpenRef = useRef(false);
   const mountedRef = useRef(true);
+
+  const clearKeyboardLayout = useCallback(() => {
+    chatWindowRef.current?.style.removeProperty("--keyboard-inset");
+    chatWindowRef.current?.style.removeProperty("--keyboard-viewport-offset");
+  }, []);
 
   useEffect(() => {
     mountedRef.current = true;
@@ -136,7 +147,70 @@ export function AIChefChatWindow({
     return () => window.clearInterval(timer);
   }, [recording]);
 
+  useEffect(() => {
+    const viewport = window.visualViewport;
+    if (!viewport) return;
+
+    const handleViewportChange = () => {
+      const textarea = textareaRef.current;
+      if (!textarea || document.activeElement !== textarea) return;
+
+      const focusedHeight = focusedViewportHeightRef.current;
+      if (focusedHeight === null) return;
+
+      const keyboardInset = Math.max(0, focusedHeight - viewport.height);
+      if (keyboardInset > 100) {
+        const composerOffset = Math.max(
+          0,
+          keyboardInset - focusedPanelBottomInsetRef.current,
+        );
+        keyboardOpenRef.current = true;
+        chatWindowRef.current?.style.setProperty(
+          "--keyboard-inset",
+          `${composerOffset}px`,
+        );
+        chatWindowRef.current?.style.setProperty(
+          "--keyboard-viewport-offset",
+          `${viewport.offsetTop}px`,
+        );
+      } else if (keyboardOpenRef.current) {
+        clearKeyboardLayout();
+        textarea.blur();
+      }
+    };
+
+    viewport.addEventListener("resize", handleViewportChange);
+    viewport.addEventListener("scroll", handleViewportChange);
+    return () => {
+      viewport.removeEventListener("resize", handleViewportChange);
+      viewport.removeEventListener("scroll", handleViewportChange);
+    };
+  }, [clearKeyboardLayout]);
+
   const messages = active?.messages ?? [];
+
+  const handleComposerFocus = () => {
+    setComposerFocused(true);
+    const viewport = window.visualViewport;
+    focusedViewportHeightRef.current = viewport?.height ?? null;
+    focusedPanelBottomInsetRef.current =
+      viewport && chatWindowRef.current
+        ? Math.max(
+            0,
+            viewport.height -
+              chatWindowRef.current.getBoundingClientRect().bottom,
+          )
+        : 0;
+    keyboardOpenRef.current = false;
+  };
+
+  const handleComposerBlur = () => {
+    setComposerFocused(false);
+    focusedViewportHeightRef.current = null;
+    focusedPanelBottomInsetRef.current = 0;
+    keyboardOpenRef.current = false;
+    clearKeyboardLayout();
+  };
 
   async function updateChat(id: string, messages: Message[]) {
     const chat = { id, updatedAt: Date.now(), messages };
@@ -233,24 +307,6 @@ export function AIChefChatWindow({
   useEffect(() => {
     adjustTextareaHeight();
   }, [input, showHistory]);
-
-  useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (
-        chatWindowRef.current &&
-        !chatWindowRef.current.contains(event.target as Node) &&
-        buttonRef.current &&
-        !buttonRef.current.contains(event.target as Node)
-      ) {
-        onClose();
-      }
-    };
-
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
-    };
-  }, [onClose, buttonRef]);
 
   // Auto-scroll to bottom when messages change or loading starts, but not during streaming
   useEffect(() => {
@@ -598,8 +654,8 @@ export function AIChefChatWindow({
                   ref={textareaRef}
                   value={input}
                   onChange={(e) => setInput(e.target.value)}
-                  onFocus={() => setComposerFocused(true)}
-                  onBlur={() => setComposerFocused(false)}
+                  onFocus={handleComposerFocus}
+                  onBlur={handleComposerBlur}
                   placeholder={t("placeholder")}
                   className={styles.input}
                   rows={1}
@@ -619,7 +675,14 @@ export function AIChefChatWindow({
                 />
               ) : composerFocused || input.trim() ? (
                 <Button
-                  onClick={handleSend}
+                  onClick={(event) => {
+                    if (event.detail === 0) void handleSend();
+                  }}
+                  onPointerDown={(event) => {
+                    if (event.button !== 0) return;
+                    event.preventDefault();
+                    void handleSend();
+                  }}
                   disabled={loading || !input.trim()}
                   loading={loading}
                   className={`${styles.composerButton} ${styles.sendButton}`}

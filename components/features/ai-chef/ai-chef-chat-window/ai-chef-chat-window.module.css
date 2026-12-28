@@ -15,7 +15,8 @@
     width 0.3s ease,
     height 0.3s ease,
     max-height 0.3s ease,
-    inset 0.3s ease;
+    inset 0.3s ease,
+    translate 0.3s ease;
 }
 
 .maximized {
@@ -495,7 +496,40 @@ button.stopButton:hover:not(:disabled) {
   .chatWindow {
     height: min(82dvh, 42rem);
     max-height: calc(100dvh - 2rem);
-    bottom: 1rem;
+    top: 50dvh;
+    left: 50vw;
+    right: auto;
+    bottom: auto;
+    margin: var(--keyboard-viewport-offset, 0px) 0 0;
+    translate: -50% -50%;
+  }
+  .chatWindow.maximized {
+    box-sizing: border-box;
+    width: 100vw !important;
+    height: 100dvh !important;
+    max-height: none !important;
+    top: 50dvh !important;
+    left: 50vw !important;
+    right: auto !important;
+    bottom: auto !important;
+    border-radius: 0;
+    translate: -50% -50%;
+  }
+  .chatWindow.maximized .header {
+    border-radius: 0;
+  }
+  .inputArea {
+    position: relative;
+    z-index: 1;
+    background: var(--page-texture);
+    translate: 0 calc(-1 * var(--keyboard-inset, 0px));
+  }
+  .inputArea::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0 0 calc(-1 * var(--keyboard-inset, 0px));
+    background: var(--page-texture);
   }
   .introduction {
     padding: 0.25rem;

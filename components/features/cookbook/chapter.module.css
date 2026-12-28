@@ -137,9 +137,15 @@
   cursor: pointer;
 }
 .nav [aria-current],
-.nav > *:hover {
+.nav > button[aria-pressed="true"] {
   color: var(--wine);
   box-shadow: inset 0 3px var(--wine);
+}
+@media (hover: hover) {
+  .nav > *:hover {
+    color: var(--wine);
+    box-shadow: inset 0 3px var(--wine);
+  }
 }
 .nav > :nth-child(3) svg {
   background: var(--binding);
@@ -164,9 +170,15 @@
     border-radius: 1.3rem;
   }
   .nav [aria-current],
-  .nav > *:hover {
+  .nav > button[aria-pressed="true"] {
     box-shadow: none;
     background: #efd8b7;
+  }
+  @media (hover: hover) {
+    .nav > *:hover {
+      box-shadow: none;
+      background: #efd8b7;
+    }
   }
   .header:not(.bar) {
     --mast-size: 4.15rem;

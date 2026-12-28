@@ -66,7 +66,14 @@ export function AIChefWidget() {
       {chatMounted && (
         <div
           className="ai-chef-overlay"
-          onClick={handleCloseChat}
+          onPointerDown={(event) => {
+            event.stopPropagation();
+          }}
+          onClick={(event) => {
+            event.preventDefault();
+            event.stopPropagation();
+            handleCloseChat();
+          }}
           style={{
             position: "fixed",
             top: 0,
@@ -86,7 +93,6 @@ export function AIChefWidget() {
           key={user.id}
           owner={user.id}
           onClose={handleCloseChat}
-          buttonRef={buttonRef}
           isClosing={isClosing}
           onCloseAnimationEnd={handleCloseAnimationEnd}
         />
