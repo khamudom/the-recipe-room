@@ -696,8 +696,14 @@ export function AIChefChatWindow({
                 />
               ) : composerFocused || input.trim() ? (
                 <Button
-                  onClick={handleSend}
-                  onPointerDown={(event) => event.preventDefault()}
+                  onClick={(event) => {
+                    if (event.detail === 0) void handleSend();
+                  }}
+                  onPointerDown={(event) => {
+                    if (event.button !== 0) return;
+                    event.preventDefault();
+                    void handleSend();
+                  }}
                   disabled={loading || !input.trim()}
                   loading={loading}
                   className={`${styles.composerButton} ${styles.sendButton}`}
