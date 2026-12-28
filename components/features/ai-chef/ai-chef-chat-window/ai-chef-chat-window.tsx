@@ -1,5 +1,11 @@
 import Image from "next/image";
-import React, { useState, useRef, useEffect, RefObject } from "react";
+import React, {
+  useCallback,
+  useState,
+  useRef,
+  useEffect,
+  RefObject,
+} from "react";
 import { useFormatter, useTranslations } from "next-intl";
 import {
   X,
@@ -109,8 +115,13 @@ export function AIChefChatWindow({
   const initialDictationInputRef = useRef("");
   const recordingStartedAtRef = useRef(0);
   const focusedViewportHeightRef = useRef<number | null>(null);
-  const keyboardViewportHeightRef = useRef<number | null>(null);
+  const keyboardOpenRef = useRef(false);
   const mountedRef = useRef(true);
+
+  const clearKeyboardLayout = useCallback(() => {
+    chatWindowRef.current?.style.removeProperty("--keyboard-inset");
+    chatWindowRef.current?.style.removeProperty("--keyboard-viewport-offset");
+  }, []);
 
   useEffect(() => {
     mountedRef.current = true;
@@ -142,43 +153,51 @@ export function AIChefChatWindow({
     const viewport = window.visualViewport;
     if (!viewport) return;
 
-    const handleViewportResize = () => {
+    const handleViewportChange = () => {
       const textarea = textareaRef.current;
       if (!textarea || document.activeElement !== textarea) return;
 
       const focusedHeight = focusedViewportHeightRef.current;
-      const keyboardHeight = keyboardViewportHeightRef.current;
+      if (focusedHeight === null) return;
 
-      if (keyboardHeight === null) {
-        if (focusedHeight !== null && focusedHeight - viewport.height > 100) {
-          keyboardViewportHeightRef.current = viewport.height;
-        }
-        return;
-      }
-
-      if (viewport.height < keyboardHeight) {
-        keyboardViewportHeightRef.current = viewport.height;
-      } else if (viewport.height - keyboardHeight > 100) {
+      const keyboardInset = Math.max(0, focusedHeight - viewport.height);
+      if (keyboardInset > 100) {
+        keyboardOpenRef.current = true;
+        chatWindowRef.current?.style.setProperty(
+          "--keyboard-inset",
+          `${keyboardInset}px`,
+        );
+        chatWindowRef.current?.style.setProperty(
+          "--keyboard-viewport-offset",
+          `${viewport.offsetTop}px`,
+        );
+      } else if (keyboardOpenRef.current) {
+        clearKeyboardLayout();
         textarea.blur();
       }
     };
 
-    viewport.addEventListener("resize", handleViewportResize);
-    return () => viewport.removeEventListener("resize", handleViewportResize);
-  }, []);
+    viewport.addEventListener("resize", handleViewportChange);
+    viewport.addEventListener("scroll", handleViewportChange);
+    return () => {
+      viewport.removeEventListener("resize", handleViewportChange);
+      viewport.removeEventListener("scroll", handleViewportChange);
+    };
+  }, [clearKeyboardLayout]);
 
   const messages = active?.messages ?? [];
 
   const handleComposerFocus = () => {
     setComposerFocused(true);
     focusedViewportHeightRef.current = window.visualViewport?.height ?? null;
-    keyboardViewportHeightRef.current = null;
+    keyboardOpenRef.current = false;
   };
 
   const handleComposerBlur = () => {
     setComposerFocused(false);
     focusedViewportHeightRef.current = null;
-    keyboardViewportHeightRef.current = null;
+    keyboardOpenRef.current = false;
+    clearKeyboardLayout();
   };
 
   async function updateChat(id: string, messages: Message[]) {

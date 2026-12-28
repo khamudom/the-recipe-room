@@ -500,7 +500,7 @@ button.stopButton:hover:not(:disabled) {
     left: 50vw;
     right: auto;
     bottom: auto;
-    margin: 0;
+    margin: var(--keyboard-viewport-offset, 0px) 0 0;
     translate: -50% -50%;
   }
   .chatWindow.maximized {
@@ -517,6 +517,9 @@ button.stopButton:hover:not(:disabled) {
   }
   .chatWindow.maximized .header {
     border-radius: 0;
+  }
+  .inputArea {
+    translate: 0 calc(-1 * var(--keyboard-inset, 0px));
   }
   .introduction {
     padding: 0.25rem;
