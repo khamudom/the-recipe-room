@@ -15,7 +15,8 @@
     width 0.3s ease,
     height 0.3s ease,
     max-height 0.3s ease,
-    inset 0.3s ease;
+    inset 0.3s ease,
+    translate 0.3s ease;
 }
 
 .maximized {
