@@ -4,7 +4,6 @@ import React, {
   useState,
   useRef,
   useEffect,
-  RefObject,
 } from "react";
 import { useFormatter, useTranslations } from "next-intl";
 import {
@@ -48,7 +47,6 @@ function dateGroup(timestamp: number) {
 interface Props {
   owner: string;
   onClose: () => void;
-  buttonRef: RefObject<HTMLButtonElement | null>;
   isClosing: boolean;
   onCloseAnimationEnd: () => void;
 }
@@ -85,7 +83,6 @@ type SpeechRecognitionWindow = Window & {
 export function AIChefChatWindow({
   owner,
   onClose,
-  buttonRef,
   isClosing,
   onCloseAnimationEnd,
 }: Props) {
@@ -310,24 +307,6 @@ export function AIChefChatWindow({
   useEffect(() => {
     adjustTextareaHeight();
   }, [input, showHistory]);
-
-  useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (
-        chatWindowRef.current &&
-        !chatWindowRef.current.contains(event.target as Node) &&
-        buttonRef.current &&
-        !buttonRef.current.contains(event.target as Node)
-      ) {
-        onClose();
-      }
-    };
-
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
-    };
-  }, [onClose, buttonRef]);
 
   // Auto-scroll to bottom when messages change or loading starts, but not during streaming
   useEffect(() => {
