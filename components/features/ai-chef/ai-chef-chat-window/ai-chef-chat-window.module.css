@@ -519,6 +519,9 @@ button.stopButton:hover:not(:disabled) {
     border-radius: 0;
   }
   .inputArea {
+    position: relative;
+    z-index: 1;
+    background: var(--raised-paper);
     translate: 0 calc(-1 * var(--keyboard-inset, 0px));
   }
   .introduction {
