@@ -504,11 +504,19 @@ button.stopButton:hover:not(:disabled) {
     translate: -50% -50%;
   }
   .chatWindow.maximized {
+    box-sizing: border-box;
+    width: 100vw !important;
+    height: 100dvh !important;
+    max-height: none !important;
     top: 50dvh !important;
     left: 50vw !important;
     right: auto !important;
     bottom: auto !important;
+    border-radius: 0;
     translate: -50% -50%;
+  }
+  .chatWindow.maximized .header {
+    border-radius: 0;
   }
   .introduction {
     padding: 0.25rem;
