@@ -108,6 +108,8 @@ export function AIChefChatWindow({
   const recognitionRef = useRef<SpeechRecognition | null>(null);
   const initialDictationInputRef = useRef("");
   const recordingStartedAtRef = useRef(0);
+  const focusedViewportHeightRef = useRef<number | null>(null);
+  const keyboardViewportHeightRef = useRef<number | null>(null);
   const mountedRef = useRef(true);
 
   useEffect(() => {
@@ -136,7 +138,48 @@ export function AIChefChatWindow({
     return () => window.clearInterval(timer);
   }, [recording]);
 
+  useEffect(() => {
+    const viewport = window.visualViewport;
+    if (!viewport) return;
+
+    const handleViewportResize = () => {
+      const textarea = textareaRef.current;
+      if (!textarea || document.activeElement !== textarea) return;
+
+      const focusedHeight = focusedViewportHeightRef.current;
+      const keyboardHeight = keyboardViewportHeightRef.current;
+
+      if (keyboardHeight === null) {
+        if (focusedHeight !== null && focusedHeight - viewport.height > 100) {
+          keyboardViewportHeightRef.current = viewport.height;
+        }
+        return;
+      }
+
+      if (viewport.height < keyboardHeight) {
+        keyboardViewportHeightRef.current = viewport.height;
+      } else if (viewport.height - keyboardHeight > 100) {
+        textarea.blur();
+      }
+    };
+
+    viewport.addEventListener("resize", handleViewportResize);
+    return () => viewport.removeEventListener("resize", handleViewportResize);
+  }, []);
+
   const messages = active?.messages ?? [];
+
+  const handleComposerFocus = () => {
+    setComposerFocused(true);
+    focusedViewportHeightRef.current = window.visualViewport?.height ?? null;
+    keyboardViewportHeightRef.current = null;
+  };
+
+  const handleComposerBlur = () => {
+    setComposerFocused(false);
+    focusedViewportHeightRef.current = null;
+    keyboardViewportHeightRef.current = null;
+  };
 
   async function updateChat(id: string, messages: Message[]) {
     const chat = { id, updatedAt: Date.now(), messages };
@@ -598,8 +641,8 @@ export function AIChefChatWindow({
                   ref={textareaRef}
                   value={input}
                   onChange={(e) => setInput(e.target.value)}
-                  onFocus={() => setComposerFocused(true)}
-                  onBlur={() => setComposerFocused(false)}
+                  onFocus={handleComposerFocus}
+                  onBlur={handleComposerBlur}
                   placeholder={t("placeholder")}
                   className={styles.input}
                   rows={1}
