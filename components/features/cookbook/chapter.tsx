@@ -96,7 +96,7 @@ export function Chapter({
 export function BookNavigation() {
   const t = useTranslations("Navigation");
   const { user, loading } = useAuth();
-  const { setOpen } = useChef();
+  const { open: isChefOpen, setOpen } = useChef();
   const path = usePathname();
   const router = useRouter();
   const [pending, setPending] = useState<{
@@ -194,7 +194,12 @@ export function BookNavigation() {
           {t("addRecipe")}
         </Link>
       )}
-      <button type="button" disabled={loading} onClick={(event) => setOpen(true, event.currentTarget)}>
+      <button
+        type="button"
+        aria-pressed={isChefOpen}
+        disabled={loading}
+        onClick={(event) => setOpen(true, event.currentTarget)}
+      >
         <ChefHat />
         {t("chefMilo")}
       </button>
