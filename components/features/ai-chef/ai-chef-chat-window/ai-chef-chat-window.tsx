@@ -350,6 +350,7 @@ export function AIChefChatWindow({
         setStreamingMessage(fullResponse);
       }
 
+      setStreamingMessage("");
       await updateChat(id, [...pending, { sender: "ai", text: fullResponse }]);
     } catch (error) {
       console.error("Error sending message:", error);
@@ -612,16 +613,18 @@ export function AIChefChatWindow({
                 isTyping={true}
               />
             )}
-            {loading && !streamingMessage && (
-              <div className={styles.loadingContainer}>
-                <LoadingSpinner
-                  size="medium"
-                  label={t("thinking")}
-                  centered={false}
-                  animationPath="/assets/lottie/chat-bubble/Animation - 1751394047556.json"
-                />
-              </div>
-            )}
+            {loading &&
+              !streamingMessage &&
+              messages.at(-1)?.sender !== "ai" && (
+                <div className={styles.loadingContainer}>
+                  <LoadingSpinner
+                    size="medium"
+                    label={t("thinking")}
+                    centered={false}
+                    animationPath="/assets/lottie/chat-bubble/Animation - 1751394047556.json"
+                  />
+                </div>
+              )}
             {loading && streamingMessage && (
               <div className={styles.typingIndicator}>
                 <span className={styles.typingText}>{t("typing")}</span>
