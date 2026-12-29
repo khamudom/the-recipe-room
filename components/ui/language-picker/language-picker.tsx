@@ -3,7 +3,7 @@
 import { useTransition, type ChangeEvent } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
-import { Languages } from "lucide-react";
+import { ChevronDown, Languages } from "lucide-react";
 import {
   isAppLocale,
   localeCookie,
@@ -41,6 +41,7 @@ export function LanguagePicker() {
         <option value="en">{t("english")}</option>
         <option value="es">{t("spanish")}</option>
       </select>
+      <ChevronDown className={styles.chevron} size={16} aria-hidden="true" />
     </label>
   );
 }
