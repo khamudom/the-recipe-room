@@ -122,13 +122,48 @@
   padding-bottom: env(safe-area-inset-bottom);
   border-radius: 0;
 }
+.nav::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 20%;
+  height: 3px;
+  background: var(--wine);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(0);
+  transition:
+    transform 280ms cubic-bezier(0.4, 0, 0.2, 1),
+    opacity 120ms ease-out;
+}
+.nav[data-active-index="0"]::before {
+  opacity: 1;
+}
+.nav[data-active-index="1"]::before {
+  opacity: 1;
+  transform: translateX(100%);
+}
+.nav[data-active-index="2"]::before {
+  opacity: 1;
+  transform: translateX(200%);
+}
+.nav[data-active-index="3"]::before {
+  opacity: 1;
+  transform: translateX(300%);
+}
+.nav[data-active-index="4"]::before {
+  opacity: 1;
+  transform: translateX(400%);
+}
 .nav > * {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 0.25rem;
-  min-width: 18%;
+  flex: 1 1 20%;
+  min-width: 0;
   min-height: 4rem;
   font: 600 clamp(0.8rem, 2vw, 1rem) / 1 var(--book-text);
   background: transparent;
@@ -139,12 +174,10 @@
 .nav [aria-current],
 .nav > button[aria-pressed="true"] {
   color: var(--wine);
-  box-shadow: inset 0 3px var(--wine);
 }
 @media (hover: hover) {
   .nav > *:hover {
     color: var(--wine);
-    box-shadow: inset 0 3px var(--wine);
   }
 }
 .nav > :nth-child(3) svg {
@@ -160,6 +193,9 @@
     padding: 0.5rem;
     border-radius: 2rem;
     border: 1px solid var(--foil);
+  }
+  .nav::before {
+    display: none;
   }
   .nav > * {
     min-width: 5.5rem;
@@ -185,6 +221,12 @@
   }
   .header:not(.bar) > img {
     object-position: 50% 10%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav::before {
+    transition: none;
   }
 }
 @media (max-width: 410px) {

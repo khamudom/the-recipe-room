@@ -115,6 +115,17 @@ export function BookNavigation() {
             ? "profile"
             : null;
   const activeItem = pending?.from === path ? pending.item : currentItem;
+  const activeIndex = isChefOpen
+    ? 3
+    : activeItem === "home"
+      ? 0
+      : activeItem === "library"
+        ? 1
+        : activeItem === "add"
+          ? 2
+          : activeItem === "profile"
+            ? 4
+            : undefined;
 
   useEffect(() => {
     setPending(null);
@@ -151,10 +162,16 @@ export function BookNavigation() {
 
   if (isStandalonePage(path)) return null;
   return (
-    <nav className={styles.nav} aria-label={t("cookbook")}>
+    <nav
+      className={styles.nav}
+      aria-label={t("cookbook")}
+      data-active-index={activeIndex}
+    >
       <Link
         href="/"
-        aria-current={activeItem === "home" ? "page" : undefined}
+        aria-current={
+          !isChefOpen && activeItem === "home" ? "page" : undefined
+        }
         onClick={select("/", "home")}
       >
         <House />
@@ -163,7 +180,9 @@ export function BookNavigation() {
       {user ? (
         <Link
           href="/my-recipes"
-          aria-current={activeItem === "library" ? "page" : undefined}
+          aria-current={
+            !isChefOpen && activeItem === "library" ? "page" : undefined
+          }
           onClick={select("/my-recipes", "library")}
         >
           <BookOpenText aria-hidden />
@@ -172,7 +191,9 @@ export function BookNavigation() {
       ) : (
         <Link
           href="/search"
-          aria-current={activeItem === "library" ? "page" : undefined}
+          aria-current={
+            !isChefOpen && activeItem === "library" ? "page" : undefined
+          }
           onClick={select("/search", "library")}
         >
           <Search aria-hidden />
@@ -187,7 +208,9 @@ export function BookNavigation() {
       ) : (
         <Link
           href={user ? "/add" : "/auth/signin"}
-          aria-current={activeItem === "add" ? "page" : undefined}
+          aria-current={
+            !isChefOpen && activeItem === "add" ? "page" : undefined
+          }
           onClick={select(user ? "/add" : "/auth/signin", "add")}
         >
           <CirclePlus />
@@ -211,7 +234,9 @@ export function BookNavigation() {
       ) : (
         <Link
           href={user ? "/profile" : "/auth/signin"}
-          aria-current={activeItem === "profile" ? "page" : undefined}
+          aria-current={
+            !isChefOpen && activeItem === "profile" ? "page" : undefined
+          }
           onClick={select(user ? "/profile" : "/auth/signin", "profile")}
         >
           <User />
