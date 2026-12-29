@@ -55,6 +55,7 @@ function KitchenHeader({
           alt={t("heroAlt")}
           fill
           priority
+          fetchPriority="high"
           sizes="(min-width: 900px) 70vw, 100vw"
         />
       </div>
