@@ -82,7 +82,6 @@ export function CategoriesSection({
               onMouseEnter={() => handleCategoryHover(category)}
               onFocus={() => handleCategoryHover(category)}
               className={`${styles.categoryCard} category-card`}
-              aria-label={t("viewRecipes", { category: translatedCategory })}
             >
               <IconComponent
                 aria-hidden="true"
