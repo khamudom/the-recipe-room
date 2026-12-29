@@ -2,8 +2,9 @@
   position: fixed;
   bottom: calc(5.75rem + env(safe-area-inset-bottom));
   left: 50%;
-  --sign-in-translate-x: -50%;
-  transform: translateX(var(--sign-in-translate-x));
+  /* Chef Milo is centered in the fourth of five equal mobile nav slots. */
+  --chef-button-transform: translate(calc(-50% + 20vw), 3.75rem) scale(0.04);
+  transform: translateX(-50%);
   transform-origin: center bottom;
   will-change: transform, opacity;
   width: min(27rem, calc(100% - 2rem));
@@ -28,35 +29,21 @@
   font-family: var(--book-text);
 }
 
+.opening,
+.closing {
+  animation-duration: 240ms;
+  animation-timing-function: cubic-bezier(0.4, 0, 0.8, 0.4);
+  animation-fill-mode: both;
+}
+
 .opening {
-  animation: dockOpen 400ms cubic-bezier(0.4, 0, 0.2, 1) both;
+  animation-name: signInFromChef;
+  animation-direction: reverse;
 }
 
 .closing {
   pointer-events: none;
-  animation: dockClose 400ms cubic-bezier(0.4, 0, 0.2, 1) both;
-}
-
-@keyframes dockOpen {
-  from {
-    opacity: 0;
-    transform: translate(var(--sign-in-translate-x), 4.5rem) scale(0.14, 0.06);
-  }
-  to {
-    opacity: 1;
-    transform: translate(var(--sign-in-translate-x), 0) scale(1);
-  }
-}
-
-@keyframes dockClose {
-  from {
-    opacity: 1;
-    transform: translate(var(--sign-in-translate-x), 0) scale(1);
-  }
-  to {
-    opacity: 0;
-    transform: translate(var(--sign-in-translate-x), 4.5rem) scale(0.14, 0.06);
-  }
+  animation-name: signInToChef;
 }
 
 .signInToast::before {
@@ -168,12 +155,28 @@
 
 @media (min-width: 900px) {
   .signInToast:global(.lumen-toast) {
-    --sign-in-translate-x: 0%;
+    --chef-button-transform: translateX(4rem) scale(0.04);
+    transform-origin: right 35%;
     bottom: calc(1.5rem + env(safe-area-inset-bottom));
     right: var(--book-nav-clearance);
     left: auto;
     transform: none;
     max-height: calc(100dvh - 3rem - env(safe-area-inset-bottom) - env(safe-area-inset-top));
+  }
+}
+
+/* Separate names restart the animation when the user changes direction. */
+@keyframes signInFromChef {
+  to {
+    opacity: 0;
+    transform: var(--chef-button-transform);
+  }
+}
+
+@keyframes signInToChef {
+  to {
+    opacity: 0;
+    transform: var(--chef-button-transform);
   }
 }
 
