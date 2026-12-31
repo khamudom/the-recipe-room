@@ -1,6 +1,7 @@
 export async function sendMessageToAIStream(
-  message: string, 
-  conversationHistory: Array<{ sender: "user" | "ai"; text: string }> = []
+  message: string,
+  conversationHistory: Array<{ sender: "user" | "ai"; text: string }> = [],
+  image?: string,
 ): Promise<ReadableStream<Uint8Array>> {
   try {
     const response = await fetch("/api/chef", {
@@ -8,7 +9,14 @@ export async function sendMessageToAIStream(
       headers: {
         "Content-Type": "application/json",
       },
-      body: JSON.stringify({ message, conversationHistory }),
+      body: JSON.stringify({
+        message,
+        conversationHistory: conversationHistory.map(({ sender, text }) => ({
+          sender,
+          text,
+        })),
+        image,
+      }),
     });
 
     if (!response.ok) {

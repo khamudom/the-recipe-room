@@ -17,11 +17,16 @@ import {
   ArrowUp,
   Mic,
   Square,
+  Plus,
+  Camera,
+  ImageIcon,
 } from "lucide-react";
 import { AIChefMessage } from "../ai-chef-message/ai-chef-message";
 import { LoadingSpinner } from "../../../ui/loading-spinner/loading-spinner";
 import { Button, Textarea } from "@khamudom/lumen-ui-react";
 import { sendMessageToAIStream } from "../utils/openai";
+import { useImageIntake } from "@/hooks/use-image-intake";
+import { prepareCapturedPhoto } from "@/lib/recipe-photo";
 import {
   loadHistory,
   appendMessages,
@@ -104,10 +109,13 @@ export function AIChefChatWindow({
   const [recording, setRecording] = useState(false);
   const [stoppingRecording, setStoppingRecording] = useState(false);
   const [recordingSeconds, setRecordingSeconds] = useState(0);
+  const [attachmentMenuOpen, setAttachmentMenuOpen] = useState(false);
+  const [attachedImage, setAttachedImage] = useState<string>();
   const chatWindowRef = useRef<HTMLDivElement>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const stopButtonRef = useRef<HTMLButtonElement>(null);
+  const attachmentControlRef = useRef<HTMLDivElement>(null);
   const recognitionRef = useRef<SpeechRecognition | null>(null);
   const initialDictationInputRef = useRef("");
   const recordingStartedAtRef = useRef(0);
@@ -115,6 +123,22 @@ export function AIChefChatWindow({
   const focusedPanelBottomInsetRef = useRef(0);
   const keyboardOpenRef = useRef(false);
   const mountedRef = useRef(true);
+  const imageIntake = useImageIntake({
+    disabled: loading || recording,
+    onFiles: async ([file]) => {
+      setAttachedImage(await prepareCapturedPhoto(file));
+      setAttachmentMenuOpen(false);
+    },
+    onError: setWarning,
+    messages: {
+      invalidImage: t("imageErrors.invalid"),
+      singlePhoto: t("imageErrors.single"),
+      imageTooLarge: t("imageErrors.tooLarge"),
+      addError: t("imageErrors.add"),
+      clipboardUnavailable: t("imageErrors.clipboardUnavailable"),
+      clipboardEmpty: t("imageErrors.clipboardEmpty"),
+    },
+  });
 
   const clearKeyboardLayout = useCallback(() => {
     chatWindowRef.current?.style.removeProperty("--keyboard-inset");
@@ -146,6 +170,18 @@ export function AIChefChatWindow({
 
     return () => window.clearInterval(timer);
   }, [recording]);
+
+  useEffect(() => {
+    if (!attachmentMenuOpen) return;
+
+    const closeMenu = (event: PointerEvent) => {
+      if (!attachmentControlRef.current?.contains(event.target as Node)) {
+        setAttachmentMenuOpen(false);
+      }
+    };
+    document.addEventListener("pointerdown", closeMenu);
+    return () => document.removeEventListener("pointerdown", closeMenu);
+  }, [attachmentMenuOpen]);
 
   useEffect(() => {
     const viewport = window.visualViewport;
@@ -257,7 +293,11 @@ export function AIChefChatWindow({
     setBusy(true);
     try {
       const chat = summary && (await readChat(owner, summary));
-      if (!chat || chat.id !== activeId) setInput("");
+      if (!chat || chat.id !== activeId) {
+        setInput("");
+        setAttachedImage(undefined);
+        setAttachmentMenuOpen(false);
+      }
       setActive(chat);
       saved.current = chat?.messages.length ?? 0;
       setShowHistory(false);
@@ -282,6 +322,8 @@ export function AIChefChatWindow({
         setActive(undefined);
         saved.current = 0;
         setInput("");
+        setAttachedImage(undefined);
+        setAttachmentMenuOpen(false);
         setWarning("");
       }
     } catch {
@@ -317,13 +359,17 @@ export function AIChefChatWindow({
   }, [activeId, showHistory, loading, streamingMessage]);
 
   const handleSend = async () => {
-    if (busy || loading || !input.trim()) return;
+    const message = input.trim() || (attachedImage ? t("imageOnlyMessage") : "");
+    if (busy || loading || !message) return;
 
-    const userMessage: Message = { sender: "user", text: input };
+    const image = attachedImage;
+    const userMessage: Message = { sender: "user", text: message, image };
     const id = activeId ?? crypto.getRandomValues(new Uint32Array(4)).join("-");
     const pending = [...messages, userMessage];
 
     setInput("");
+    setAttachedImage(undefined);
+    setAttachmentMenuOpen(false);
     setLoading(true);
     setStreamingMessage("");
 
@@ -336,7 +382,11 @@ export function AIChefChatWindow({
       await updateChat(id, pending);
       // Pass the current conversation history (excluding the user message we just added)
       const conversationHistory = messages;
-      const stream = await sendMessageToAIStream(input, conversationHistory);
+      const stream = await sendMessageToAIStream(
+        message,
+        conversationHistory,
+        image,
+      );
       const reader = stream.getReader();
       const decoder = new TextDecoder();
 
@@ -458,7 +508,14 @@ export function AIChefChatWindow({
         }
       }}
       onKeyDown={(event) => {
-        if (event.key === "Escape") onClose();
+        if (event.key === "Escape") {
+          if (attachmentMenuOpen) {
+            event.stopPropagation();
+            setAttachmentMenuOpen(false);
+          } else {
+            onClose();
+          }
+        }
         if (event.key !== "Tab") return;
         const controls = event.currentTarget.querySelectorAll<HTMLElement>(
           "button:enabled, textarea:enabled, a[href]",
@@ -604,7 +661,13 @@ export function AIChefChatWindow({
               </div>
             )}
             {messages.map((msg, index) => (
-              <AIChefMessage key={index} sender={msg.sender} text={msg.text} />
+              <AIChefMessage
+                key={index}
+                sender={msg.sender}
+                text={msg.text}
+                image={msg.image}
+                imageAlt={t("sentImageAlt")}
+              />
             ))}
             {streamingMessage && (
               <AIChefMessage
@@ -633,9 +696,95 @@ export function AIChefChatWindow({
             <div ref={messagesEndRef} />
           </div>
           <div className={styles.inputArea}>
+            {attachedImage && (
+              <div className={styles.attachmentPreview}>
+                <Image
+                  src={attachedImage}
+                  width={72}
+                  height={72}
+                  unoptimized
+                  alt={t("attachedImageAlt")}
+                />
+                <Button
+                  variant="ghost"
+                  onClick={() => setAttachedImage(undefined)}
+                  disabled={loading}
+                  className={styles.removeAttachment}
+                  aria-label={t("removeImage")}
+                  icon={<X size={16} />}
+                />
+              </div>
+            )}
             <div
               className={`${styles.composer} ${recording ? styles.recordingComposer : ""}`}
             >
+              {!recording && (
+                <div
+                  className={styles.attachmentControl}
+                  ref={attachmentControlRef}
+                >
+                  <input
+                    hidden
+                    ref={imageIntake.fileInputRef}
+                    type="file"
+                    accept="image/*"
+                    disabled={loading || imageIntake.isBusy}
+                    onChange={imageIntake.onInputChange}
+                  />
+                  <input
+                    hidden
+                    ref={imageIntake.cameraInputRef}
+                    type="file"
+                    accept="image/*"
+                    capture="environment"
+                    disabled={loading || imageIntake.isBusy}
+                    onChange={imageIntake.onInputChange}
+                  />
+                  <Button
+                    variant="ghost"
+                    onClick={() => setAttachmentMenuOpen((open) => !open)}
+                    disabled={loading || imageIntake.isBusy}
+                    loading={imageIntake.isBusy}
+                    className={`${styles.composerButton} ${styles.attachmentButton}`}
+                    aria-label={t("addImage")}
+                    aria-expanded={attachmentMenuOpen}
+                    aria-haspopup="menu"
+                    aria-controls="chef-attachment-menu"
+                    icon={<Plus size={21} />}
+                  />
+                  {attachmentMenuOpen && (
+                    <div
+                      id="chef-attachment-menu"
+                      className={styles.attachmentMenu}
+                      role="menu"
+                      aria-label={t("attachmentMenu")}
+                    >
+                      <button
+                        type="button"
+                        role="menuitem"
+                        onClick={() => {
+                          setAttachmentMenuOpen(false);
+                          imageIntake.takePhoto();
+                        }}
+                      >
+                        <Camera size={19} aria-hidden="true" />
+                        {t("camera")}
+                      </button>
+                      <button
+                        type="button"
+                        role="menuitem"
+                        onClick={() => {
+                          setAttachmentMenuOpen(false);
+                          imageIntake.chooseFiles();
+                        }}
+                      >
+                        <ImageIcon size={19} aria-hidden="true" />
+                        {t("photos")}
+                      </button>
+                    </div>
+                  )}
+                </div>
+              )}
               {recording ? (
                 <div
                   className={styles.recordingStatus}
@@ -676,7 +825,7 @@ export function AIChefChatWindow({
                   aria-label={t("stopDictation")}
                   icon={<Square size={16} fill="currentColor" />}
                 />
-              ) : composerFocused || input.trim() ? (
+              ) : composerFocused || input.trim() || attachedImage ? (
                 <Button
                   onClick={(event) => {
                     if (event.detail === 0) void handleSend();
@@ -686,7 +835,7 @@ export function AIChefChatWindow({
                     event.preventDefault();
                     void handleSend();
                   }}
-                  disabled={loading || !input.trim()}
+                  disabled={loading || (!input.trim() && !attachedImage)}
                   loading={loading}
                   className={`${styles.composerButton} ${styles.sendButton}`}
                   aria-label={t("send")}
