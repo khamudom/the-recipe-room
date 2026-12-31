@@ -19,6 +19,19 @@
   color: white;
   border: 1px solid #78350f;
   box-shadow: 0 2px 8px rgba(139, 69, 19, 0.2);
+  display: grid;
+  gap: 0.5rem;
+  max-width: min(80%, 19rem);
+}
+
+.attachedImage {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 15rem;
+  object-fit: contain;
+  border-radius: calc(var(--radius-large) - 0.35rem);
+  background: #fff;
 }
 
 .messageBubble.ai {

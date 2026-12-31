@@ -3,6 +3,7 @@ import { supabase } from "@/lib/supabase";
 export type Message = {
   sender: "user" | "ai";
   text: string;
+  image?: string;
 };
 
 export type Chat = {
@@ -76,7 +77,9 @@ export async function appendMessages(
     p_user_id: owner,
     p_id: chat.id,
     p_expected: saved,
-    p_messages: chat.messages.slice(saved),
+    p_messages: chat.messages
+      .slice(saved)
+      .map(({ sender, text }) => ({ sender, text })),
     ...(importing && { p_imported_at: new Date(chat.updatedAt).toISOString() }),
   });
   if (error) throw error;

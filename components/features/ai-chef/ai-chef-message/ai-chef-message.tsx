@@ -1,4 +1,5 @@
 import React from "react";
+import Image from "next/image";
 import ReactMarkdown from "react-markdown";
 import styles from "./ai-chef-message.module.css";
 
@@ -11,10 +12,18 @@ interface CodeComponentProps {
 interface Props {
   sender: "user" | "ai";
   text: string;
+  image?: string;
+  imageAlt?: string;
   isTyping?: boolean;
 }
 
-export function AIChefMessage({ sender, text, isTyping = false }: Props) {
+export function AIChefMessage({
+  sender,
+  text,
+  image,
+  imageAlt = "",
+  isTyping = false,
+}: Props) {
   const isUser = sender === "user";
   return (
     <div className={`${styles.messageContainer} ${isUser ? "" : styles.ai}`}>
@@ -24,7 +33,19 @@ export function AIChefMessage({ sender, text, isTyping = false }: Props) {
         }`}
       >
         {isUser ? (
-          text
+          <>
+            {image && (
+              <Image
+                className={styles.attachedImage}
+                src={image}
+                width={240}
+                height={180}
+                unoptimized
+                alt={imageAlt}
+              />
+            )}
+            <span>{text}</span>
+          </>
         ) : (
           <>
             <ReactMarkdown
